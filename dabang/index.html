@@ -364,7 +364,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars{max-height:min(62vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;scrollbar-gutter:stable;align-content:flex-start}#alRef pre.al-bar{margin:0;font-size:1em;line-height:1.3;flex:0 0 auto;overflow:visible}#alRefTr td{max-width:0}#alRefTr .al-ref{width:calc(100vw - 48px);max-width:100%;box-sizing:border-box}@media (min-width:700px){#alRefTr .al-ref{width:auto}}#alRef pre{max-width:100%}
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
-.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.cmp-l{border-top:1px solid var(--line);padding:6px 0}.cmp-l.same{opacity:.75}.cmp-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}.cmp-b{margin-left:auto;display:flex;gap:4px}
+.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.cmp-sec{position:sticky;top:0;z-index:1;margin-top:8px;padding:4px 8px;border-radius:8px;font-size:.85rem;background:#e8eefc}.cmp-sec.inst{background:#fff0d6}.cmp-l{border-top:1px solid var(--line);padding:6px 0}.cmp-l.same{opacity:.75}.cmp-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}.cmp-b{margin-left:auto;display:flex;gap:4px}
 .cmp-g{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:stretch}.cmp-lb{font-size:.7rem;color:var(--muted);min-width:3.6em;line-height:1.35;align-self:center}
 .cmp-c{display:inline-flex;flex-direction:column;align-items:center;padding:2px 6px;border-radius:7px;border:1.5px solid transparent;min-width:2.6em;font:600 .82rem/1.3 ui-monospace,monospace;cursor:pointer;background:none}
 .cmp-c.ok{background:#dff3e4;border-color:#9fd3ad}.cmp-c.type{background:#fff4c9;border-color:#e6cf73}.cmp-c.diff{background:#fde2df;border-color:#e9a39b}.cmp-c.ch{box-shadow:0 0 0 2px #1a73e8}
@@ -1173,7 +1173,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-01 10:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-01 10:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3890,12 +3890,20 @@ function edRhyCompare(song){
     const nz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,'');
     const wlOf=L=>{const a=nz(L.ly);if(a.length<2)return null;let b=null,bv=0;(CE.wl||[]).forEach(w=>{if(Math.abs(w.s-L.s)>48)return;const y=nz(w.text);let p=new Array(y.length+1).fill(0);for(const cx of a){const c=[0];for(let j=1;j<=y.length;j++)c[j]=cx===y[j-1]?p[j-1]+1:Math.max(p[j],c[j-1]);p=c}const v=p[y.length]/a.length;if(v>bv){bv=v;b=w}});return bv>=0.3?b:null};
     const draw=()=>{const R=CE.rhy;let n3=0,n2=0,n1=0;R.lines.forEach(L=>L.chords.forEach(c=>{const k=K(c.sim);if(k==='ok')n3++;else if(k==='type')n2++;else n1++}));
-      const rows=R.lines.map((L,li)=>{if(L.gone)return '';const cs=L.chords.map((c,j)=>({c,j,a:audName(c),k:K(c.sim)}));const dif=cs.some(x=>x.k!=='ok');if(onlyDiff&&!dif)return '';
+      const one=(L,li)=>{if(L.gone)return '';const cs=L.chords.map((c,j)=>({c,j,a:audName(c),k:K(c.sim)}));const dif=cs.some(x=>x.k!=='ok');if(onlyDiff&&!dif)return '';
         const w=L.ly?wlOf(L):null;
         return `<div class="cmp-l${dif?'':' same'}"><div class="cmp-h"><b>${Math.floor(L.s/16)+1}~${Math.ceil(L.e/16)}마디</b> ${esc((L.ly||L.label||'연주').slice(0,30))}
           <span class="cmp-b"><button class="ghost sm" data-cmpl="${li}" data-to="a">이 줄 원곡 코드로</button><button class="ghost sm" data-cmpl="${li}" data-to="r">리듬악보 그대로</button></span></div>
           <div class="cmp-g"><span class="cmp-lb">원곡<br>리듬악보</span>${cs.map(x=>`<button class="cmp-c ${x.k}${x.c.o!=null?' ch':''}" data-cmpc="${li},${x.j}" title="${x.c.o!=null?'고침 — 리듬악보 원래: '+esc(x.c.o):'누르면 원곡 코드로'}"><span class="a">${esc(x.a||'·')}</span><span class="r">${esc(x.c.n)}</span><span class="n">${x.c.len}</span></button>`).join('')}</div>
-          ${L.ly?`<div class="cmp-y"><span class="cmp-lb">가사</span>${esc(L.ly)}</div>${w?`<div class="cmp-y mt"><span class="cmp-lb">받아적기</span>${esc(w.text)}</div>`:''}`:''}</div>`}).join('');
+          ${L.ly?`<div class="cmp-y"><span class="cmp-lb">가사</span>${esc(L.ly)}</div>${w?`<div class="cmp-y mt"><span class="cmp-lb">받아적기</span>${esc(w.text)}</div>`:''}`:''}</div>`};
+      /* 구간으로 나눔: 원곡(노래 트랙) 구조 — 전주 · 노래1 · 간주 · 노래2 · 후주 */
+      let rows='';const ST=(R.struct||[]).slice();
+      if(ST.length){let n=0;const secs=ST.map((x,i)=>({...x,nm:x.sing?'노래'+(++n):i===0?'전주':i===ST.length-1?'후주':'간주'}));
+        const used=new Set();secs.forEach((x,si)=>{const ls=R.lines.map((L,li)=>[L,li]).filter(([L,li])=>!used.has(li)&&!L.gone&&(si===secs.length-1||Math.floor(L.s/16)<x.e)&&(si===0||Math.floor(L.s/16)>=x.s));ls.forEach(([,li])=>used.add(li));
+          const body=ls.map(([L,li])=>one(L,li)).join('');
+          let ac='';if(!ls.length){const o=[];for(const d of CE.D){if(d.s>=x.e*16)break;if(d.s<x.s*16&&o.length)continue;const nm=chAlias(ceRK(d.audio||d.name));if(d.s<x.s*16)o.length=0;if(!o.length||o[o.length-1]!==nm)o.push(nm)}ac=`<div class="cmp-y mt">리듬악보 줄 없음 — 원곡 코드: ${esc(o.join(' '))} (저장할 때 원곡 코드로 들어감)</div>`}
+          rows+=`<div class="cmp-sec ${x.sing?'sing':'inst'}"><b>${x.nm}</b> ${x.s+1}~${x.e}마디</div>`+body+ac})}
+      else rows=R.lines.map((L,li)=>one(L,li)).join('');
       const sk=(R.skipped||[]).length?`<p class="pk-sum">리듬악보에 있지만 이 녹음에서 부르지 않은 줄 (빼고 맞춤): ${R.skipped.map(esc).join(' · ')}</p>`:'';
       box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b> <span class="mt">${esc(R.file||'')}</span>
         <p class="pk-sum">코드 칸 <span class="cmp-c ok sm">같음 ${n3}</span> <span class="cmp-c type sm">비슷 ${n2}</span> <span class="cmp-c diff sm">다름 ${n1}</span> · 칸을 누르면 원곡 코드 ↔ 리듬악보 코드 · 가사는 리듬악보 글자 · 원곡에만 있는 전주 · 간주 · 후주는 저장할 때 원곡 코드로 들어감</p>${sk}
