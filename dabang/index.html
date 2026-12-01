@@ -364,7 +364,12 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars{max-height:min(62vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;scrollbar-gutter:stable;align-content:flex-start}#alRef pre.al-bar{margin:0;font-size:1em;line-height:1.3;flex:0 0 auto;overflow:visible}#alRefTr td{max-width:0}#alRefTr .al-ref{width:calc(100vw - 48px);max-width:100%;box-sizing:border-box}@media (min-width:700px){#alRefTr .al-ref{width:auto}}#alRef pre{max-width:100%}
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
-.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.cmp-sec{position:sticky;top:0;z-index:1;margin-top:8px;padding:4px 8px;border-radius:8px;font-size:.85rem;background:#e8eefc}.cmp-sec.inst{background:#fff0d6}.cmp-l{border-top:1px solid var(--line);padding:6px 0}.cmp-l.same{opacity:.75}.cmp-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}.cmp-b{margin-left:auto;display:flex;gap:4px}
+.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick>div.cmp{max-width:min(1500px,98vw)}.cmp .cmp-ls{max-height:72vh}
+.cmp-hd{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-size:.8rem;margin-top:6px}
+.cmp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;border-top:1px solid var(--line);padding:4px 0}.cmp-row.same{opacity:.6}
+.cmp-blk{font:13px/1.45 ui-monospace,'D2Coding',monospace;white-space:pre;overflow-x:auto;min-width:0}.cmp-blk.none{color:var(--muted);font-style:italic}
+.cmp-ln.df{background:#fde3e3}.cmp-ln s.dx{text-decoration:none;color:#d11;font-weight:800;background:#ffd0d0}.cmp-mid{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:5.5em}
+@media (max-width:699px){.cmp-hd{display:none}.cmp-row{grid-template-columns:1fr}.cmp-row>.cmp-blk:last-child{border-left:3px solid #9fc3ff;padding-left:4px}.cmp-blk{font-size:11px}}.cmp-sec{position:sticky;top:0;z-index:1;margin-top:8px;padding:4px 8px;border-radius:8px;font-size:.85rem;background:#e8eefc}.cmp-sec.inst{background:#fff0d6}.cmp-l{border-top:1px solid var(--line);padding:6px 0}.cmp-l.same{opacity:.75}.cmp-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}.cmp-b{margin-left:auto;display:flex;gap:4px}
 .cmp-g{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:stretch}.cmp-lb{font-size:.7rem;color:var(--muted);min-width:3.6em;line-height:1.35;align-self:center}
 .cmp-c{display:inline-flex;flex-direction:column;align-items:center;padding:2px 6px;border-radius:7px;border:1.5px solid transparent;min-width:2.6em;font:600 .82rem/1.3 ui-monospace,monospace;cursor:pointer;background:none}
 .cmp-c.ok{background:#dff3e4;border-color:#9fd3ad}.cmp-c.type{background:#fff4c9;border-color:#e6cf73}.cmp-c.diff{background:#fde2df;border-color:#e9a39b}.cmp-c.ch{box-shadow:0 0 0 2px #1a73e8}
@@ -1173,7 +1178,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-01 10:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-01 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3871,56 +3876,54 @@ function edZanzan(song){
     };
   });
 }
-/* ⚖ 원곡과 비교: 쓰고 있는 리듬악보를 원곡 분석(박자 · 코드 · 노래 트랙 · 받아 적기)에 맞춰 놓고 줄마다 나란히
-   코드 칸: 위 = 원곡 · 아래 = 리듬악보 (초록 같음 · 노랑 비슷 · 빨강 다름) · 칸을 누르면 원곡 코드 ↔ 리듬악보 코드
-   가사: 리듬악보 글자 그대로 (받아 적은 가사는 비교용) · 저장하면 '… (원곡 비교).txt' 로 새로 넣고 그것을 사용 (원본은 그대로) */
+/* ⚖ 원곡과 비교 (글자 나란히): 왼쪽 = 쓰고 있는 리듬악보(잔잔 등) · 오른쪽 = 원곡 분석으로 만든 리듬악보(같은 3줄 형식, 코드는 왼쪽 키로)
+   묶음(빈 줄로 나뉜 코드 · 가사 · 숫자)끼리 짝지어 나란히 · 다른 줄 분홍 · 다른 글자 빨강 · [← 원곡 것으로] 로 왼쪽 묶음을 바꿈 · 저장 = 왼쪽 글 → '(원곡 비교).txt' */
 function edRhyCompare(song){
   return new Promise(res=>{
-    const box=sgEl('edPick');box.hidden=false;let onlyDiff=false;
+    const box=sgEl('edPick');box.hidden=false;let onlyDiff=false,L=[],Rb=[],pairs=[],Ltxt0='';
     const done=v=>{box.hidden=true;box.innerHTML='';res(v)};
     box.innerHTML=`<div><b>${esc(song)} — ⚖ 원곡과 비교</b><p class="pk-sum" id="cmpSay">원곡 분석과 맞추는 중…</p><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">닫기</button></div></div>`;
     box.onclick=e=>{const t=e.target.closest('[data-pk]');if(t&&t.dataset.pk==='cancel')done(false)};
     const say=m=>{const x=box.querySelector('#cmpSay');if(x)x.innerHTML=m};
-    const K=c=>c>=3?'ok':c>=2?'type':'diff';
-    const audioAt=sl=>{let c=null;for(const x of CE.D){if(x.s<=sl)c=x;else break}return c};
-    const audName=c=>{const a=audioAt(Math.floor((c.s+c.e)/2));return a?chAlias(ceRK(a.audio||a.name)):''};
-    const audSeq=c=>{const o=[];for(const x of CE.D){if(x.s>=c.e)break;const e=x;if(e.s<c.s&&o.length)continue;const n=chAlias(ceRK(x.audio||x.name));if(x.s<c.s){o.length=0}if(!o.length||o[o.length-1]!==n)o.push(n)}return o};
-    const setName=(L,j,n)=>{const c=L.chords[j];if(c.o==null)c.o=c.n;c.n=n;if(c.n===c.o)delete c.o;L.edCh=true;
-      let k=0;L.cl=L.cl.replace(/[^\s|]+/g,m=>{const r=k===j?n.padEnd(m.length):m;k++;return r});try{ceRhyEval(L)}catch(er){}};
+    const isCh=l=>{const t=l.trim().split(/[\s|]+/).filter(Boolean);return t.length&&t.every(x=>CH.test(chAlias(x)))},isNum=l=>/^[\d\s|]+$/.test(l.trim())&&/\d/.test(l),kind=l=>isCh(l)?'c':isNum(l)?'n':'t';
+    const blocks=t=>{const o=[];let cur=[];String(t).replace(/\r/g,'').split('\n').forEach(l=>{if(/^\s*#/.test(l))return;if(!l.trim()){if(cur.length){o.push(cur);cur=[]}return}cur.push(l.replace(/\s+$/,''))});if(cur.length)o.push(cur);return o};
     const nz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,'');
-    const wlOf=L=>{const a=nz(L.ly);if(a.length<2)return null;let b=null,bv=0;(CE.wl||[]).forEach(w=>{if(Math.abs(w.s-L.s)>48)return;const y=nz(w.text);let p=new Array(y.length+1).fill(0);for(const cx of a){const c=[0];for(let j=1;j<=y.length;j++)c[j]=cx===y[j-1]?p[j-1]+1:Math.max(p[j],c[j-1]);p=c}const v=p[y.length]/a.length;if(v>bv){bv=v;b=w}});return bv>=0.3?b:null};
-    const draw=()=>{const R=CE.rhy;let n3=0,n2=0,n1=0;R.lines.forEach(L=>L.chords.forEach(c=>{const k=K(c.sim);if(k==='ok')n3++;else if(k==='type')n2++;else n1++}));
-      const one=(L,li)=>{if(L.gone)return '';const cs=L.chords.map((c,j)=>({c,j,a:audName(c),k:K(c.sim)}));const dif=cs.some(x=>x.k!=='ok');if(onlyDiff&&!dif)return '';
-        const w=L.ly?wlOf(L):null;
-        return `<div class="cmp-l${dif?'':' same'}"><div class="cmp-h"><b>${Math.floor(L.s/16)+1}~${Math.ceil(L.e/16)}마디</b> ${esc((L.ly||L.label||'연주').slice(0,30))}
-          <span class="cmp-b"><button class="ghost sm" data-cmpl="${li}" data-to="a">이 줄 원곡 코드로</button><button class="ghost sm" data-cmpl="${li}" data-to="r">리듬악보 그대로</button></span></div>
-          <div class="cmp-g"><span class="cmp-lb">원곡<br>리듬악보</span>${cs.map(x=>`<button class="cmp-c ${x.k}${x.c.o!=null?' ch':''}" data-cmpc="${li},${x.j}" title="${x.c.o!=null?'고침 — 리듬악보 원래: '+esc(x.c.o):'누르면 원곡 코드로'}"><span class="a">${esc(x.a||'·')}</span><span class="r">${esc(x.c.n)}</span><span class="n">${x.c.len}</span></button>`).join('')}</div>
-          ${L.ly?`<div class="cmp-y"><span class="cmp-lb">가사</span>${esc(L.ly)}</div>${w?`<div class="cmp-y mt"><span class="cmp-lb">받아적기</span>${esc(w.text)}</div>`:''}`:''}</div>`};
-      /* 구간으로 나눔: 원곡(노래 트랙) 구조 — 전주 · 노래1 · 간주 · 노래2 · 후주 */
-      let rows='';const ST=(R.struct||[]).slice();
-      if(ST.length){let n=0;const secs=ST.map((x,i)=>({...x,nm:x.sing?'노래'+(++n):i===0?'전주':i===ST.length-1?'후주':'간주'}));
-        const used=new Set();secs.forEach((x,si)=>{const ls=R.lines.map((L,li)=>[L,li]).filter(([L,li])=>!used.has(li)&&!L.gone&&(si===secs.length-1||Math.floor(L.s/16)<x.e)&&(si===0||Math.floor(L.s/16)>=x.s));ls.forEach(([,li])=>used.add(li));
-          const body=ls.map(([L,li])=>one(L,li)).join('');
-          let ac='';if(!ls.length){const o=[];for(const d of CE.D){if(d.s>=x.e*16)break;if(d.s<x.s*16&&o.length)continue;const nm=chAlias(ceRK(d.audio||d.name));if(d.s<x.s*16)o.length=0;if(!o.length||o[o.length-1]!==nm)o.push(nm)}ac=`<div class="cmp-y mt">리듬악보 줄 없음 — 원곡 코드: ${esc(o.join(' '))} (저장할 때 원곡 코드로 들어감)</div>`}
-          rows+=`<div class="cmp-sec ${x.sing?'sing':'inst'}"><b>${x.nm}</b> ${x.s+1}~${x.e}마디</div>`+body+ac})}
-      else rows=R.lines.map((L,li)=>one(L,li)).join('');
-      const sk=(R.skipped||[]).length?`<p class="pk-sum">리듬악보에 있지만 이 녹음에서 부르지 않은 줄 (빼고 맞춤): ${R.skipped.map(esc).join(' · ')}</p>`:'';
-      box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b> <span class="mt">${esc(R.file||'')}</span>
-        <p class="pk-sum">코드 칸 <span class="cmp-c ok sm">같음 ${n3}</span> <span class="cmp-c type sm">비슷 ${n2}</span> <span class="cmp-c diff sm">다름 ${n1}</span> · 칸을 누르면 원곡 코드 ↔ 리듬악보 코드 · 가사는 리듬악보 글자 · 원곡에만 있는 전주 · 간주 · 후주는 저장할 때 원곡 코드로 들어감</p>${sk}
-        <div class="pk-bar"><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만 보기</label><span style="flex:1"></span><button class="ghost sm" data-pk="cancel">닫기</button><button class="play" data-pk="save">💾 이대로 리듬악보 저장</button></div>
-        <div class="cmp-ls">${rows||'<p class="mt">다른 곳이 없습니다.</p>'}</div></div>`};
+    const lcs=(a,b)=>{let p=new Array(b.length+1).fill(0);for(const x of a){const c=[0];for(let j=1;j<=b.length;j++)c[j]=x===b[j-1]?p[j-1]+1:Math.max(p[j],c[j-1]);p=c}return p[b.length]};
+    const txtOf=B=>nz(B.filter(l=>kind(l)==='t').join('')),chOf=B=>B.filter(l=>kind(l)==='c').join(' ').trim().split(/\s+/).filter(Boolean).map(x=>{const b=blChord(chAlias(x));return b?b.r:-1});
+    const sim=(A,B)=>{const a=txtOf(A),b=txtOf(B);if(a.length>=2&&b.length>=2)return lcs(a,b)/Math.max(a.length,b.length);if(!a.length&&!b.length){const x=chOf(A),y=chOf(B);return x.length&&y.length?0.8*lcs(x,y)/Math.max(x.length,y.length):0}return 0};
+    const align=()=>{const n=L.length,m=Rb.length,D=[...Array(n+1)].map(()=>new Float32Array(m+1)),B=[...Array(n+1)].map(()=>new Int8Array(m+1));
+      for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const sm=sim(L[i-1],Rb[j-1]),v=sm>=0.35?D[i-1][j-1]+sm:-1;let best=D[i-1][j],b=1;if(D[i][j-1]>best){best=D[i][j-1];b=2}if(v>best){best=v;b=3}D[i][j]=best;B[i][j]=b}
+      const o=[];let i=n,j=m;while(i>0||j>0){if(i>0&&j>0&&B[i][j]===3){o.push([i-1,j-1]);i--;j--}else if(j>0&&(i===0||B[i][j]===2)){o.push([null,j-1]);j--}else{o.push([i-1,null]);i--}}return o.reverse()};
+    const mark=(a,b)=>{   /* a 의 글자 중 b 와 다른 곳 빨강 */
+      const x=[...a],y=[...b],n=x.length,m=y.length,D=[...Array(n+1)].map(()=>new Int16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=x[i]===y[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+      let i=0,j=0,o='';while(i<n){if(j<m&&x[i]===y[j]){o+=esc(x[i]);i++;j++}else if(j<m&&D[i][j+1]>=D[i+1][j])j++;else{o+=x[i]===' '?'<s class="dx"> </s>':'<s class="dx">'+esc(x[i])+'</s>';i++}}return o};
+    const side=(A,O)=>{if(!A)return '<div class="cmp-blk none">(없음)</div>';const ok=O?O.slice():[];
+      return '<div class="cmp-blk">'+A.map(l=>{const k=kind(l),q=ok.findIndex(z=>kind(z)===k),o=q>=0?ok.splice(q,1)[0]:null,same=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
+        return `<div class="cmp-ln ${same?'':'df'}">${o==null?esc(l)||'&nbsp;':same?esc(l):mark(l,o)}</div>`}).join('')+'</div>'};
+    const draw=()=>{pairs=align();let nd=0;
+      const rows=pairs.map(([a,b],k)=>{const A=a!=null?L[a]:null,B=b!=null?Rb[b]:null,same=A&&B&&A.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===B.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';
+        return `<div class="cmp-row${same?' same':''}">${side(A,B)}<div class="cmp-mid">${B&&!same?`<button class="ghost sm" data-cmpu="${k}" title="왼쪽 묶음을 오른쪽(원곡) 것으로">← 원곡 것으로</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}" title="왼쪽에서 이 묶음 빼기">빼기</button>`:''}</div>${side(B,A)}</div>`}).join('');
+      box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b>
+        <div class="pk-bar"><span class="mt">왼쪽 = ${esc(CE.rhy.file||'리듬악보')} · 오른쪽 = 원곡 분석으로 만든 리듬악보 (코드는 왼쪽 키로) · 다른 곳 ${nd}묶음</span><span style="flex:1"></span><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-pk="cancel">닫기</button><button class="play" data-pk="save">💾 왼쪽을 리듬악보로 저장</button></div>
+        <div class="cmp-hd"><b>리듬악보 (왼쪽 · 고칠 것)</b><span></span><b>원곡에서 만든 것</b></div><div class="cmp-ls">${rows}</div></div>`};
     box.onchange=e=>{if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}};
-    box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpc],[data-cmpl]');if(!t)return;const R=CE.rhy;
+    box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx]');if(!t)return;
       if(t.dataset.pk==='cancel')return done(false);
-      if(t.dataset.cmpc){const [li,j]=t.dataset.cmpc.split(',').map(Number),L=R.lines[li],c=L.chords[j];if(c.o!=null)setName(L,j,c.o);else{const a=audName(c);if(a&&a!==c.n)setName(L,j,a)}draw();return}
-      if(t.dataset.cmpl){const L=R.lines[+t.dataset.cmpl];L.chords.forEach((c,j)=>{if(t.dataset.to==='a'){const a=audName(c);if(a&&a!==c.n&&K(c.sim)!=='ok')setName(L,j,a)}else if(c.o!=null)setName(L,j,c.o)});draw();return}
+      if(t.dataset.cmpu!=null){const [a,b]=pairs[+t.dataset.cmpu];if(a!=null)L[a]=Rb[b].slice();else{let ins=0;for(let k=+t.dataset.cmpu-1;k>=0;k--)if(pairs[k][0]!=null){ins=pairs[k][0]+1;break}L.splice(ins,0,Rb[b].slice())}draw();return}
+      if(t.dataset.cmpx!=null){const [a]=pairs[+t.dataset.cmpx];if(a!=null)L.splice(a,1);draw();return}
       if(t.dataset.pk==='save'){t.disabled=true;t.textContent='저장하는 중…';
-        try{const txt=ceRhyText(),base=String(R.file||'리듬악보').replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'').replace(/\s*\(원곡 비교\)$/,'').replace(/[\\/:*?"<>|]/g,' ').trim();
+        try{const txt='\ufeff'+L.map(B=>B.join('\r\n')).join('\r\n\r\n')+'\r\n',base=String(CE.rhy.file||'리듬악보').replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'').replace(/\s*\(원곡 비교\)$/,'').replace(/[\\/:*?"<>|]/g,' ').trim();
           const r=await edApi('/song-file',{song,kind:'jj',name:base+' (원곡 비교).txt'},new Blob([txt],{type:'text/plain;charset=utf-8'}));
           const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null),mine=r&&r.file?r.file.split(/[\\/]/).pop():'';
           for(const x of (m&&m.inputs)||[])if((x.kind==='jj'||x.kind==='chords')&&x.file!==mine&&x.use!==false)await edApi('/song-use',{song,file:x.file,use:'0'},'').catch(()=>{});
-          done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent='💾 이대로 리듬악보 저장'}}};
-    ceOpen(song,false,{quiet:true,say:m=>say(m),done:()=>{if(!CE.rhy||CE.rhy.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}draw()}}).then(ok=>{if(ok===false)say('원곡 분석 결과를 읽지 못했습니다 — [분석] 탭에서 곡 분석을 먼저 하세요.')});
+          done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent='💾 왼쪽을 리듬악보로 저장'}}};
+    ceOpen(song,false,{quiet:true,say:m=>say(m),done:async()=>{const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
+      try{const dec=rhyDecode(await (await fetch(ceUrl('입력',Rs.file),{cache:'no-store'})).arrayBuffer());Ltxt0=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)}).text}catch(er){say('리듬악보 파일을 읽지 못했습니다: '+esc(er.message||er));return}
+      /* 원곡으로 만든 리듬악보 (박 자리 그대로) → 글 · 코드는 왼쪽 키로 */
+      const keep={rhy:CE.rhy,ly:CE.song.lyrics,ln:CE.song.lines,lf:CE.lyFromRhy};let at='';
+      try{CE.rhy=ceRhyGen();ceRhyPlace();at=ceRhyText()}catch(er){console.error(er)}finally{CE.rhy=keep.rhy;CE.song.lyrics=keep.ly;CE.song.lines=keep.ln;CE.lyFromRhy=keep.lf}
+      at=at.replace(/\r/g,'').split('\n').map(l=>{if(!isCh(l))return l;let o='';const re=/\S+/g;let mm;while((mm=re.exec(l))){const n=chAlias(ceRK(mm[0]));o=o.padEnd(mm.index)+(o.length&&o.length>=mm.index?' ':'')+n}return o}).join('\n');
+      L=blocks(Ltxt0);Rb=blocks(at);if(!Rb.length){say('원곡 분석으로 리듬악보를 만들지 못했습니다.');return}draw()}}).then(ok=>{if(ok===false)say('원곡 분석 결과를 읽지 못했습니다 — [분석] 탭에서 곡 분석을 먼저 하세요.')});
   });
 }
 async function edAdd(k,i){
