@@ -1182,7 +1182,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 16:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 16:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3905,7 +3905,10 @@ function edRhyCompare(song,pick){
       return '<div class="cmp-blk" contenteditable="plaintext-only" spellcheck="false" data-sd="'+sd+'" data-ix="'+ix+'" title="눌러서 글 고치기">'+A.map(l=>{const k=kind(l),q=ok.findIndex(z=>kind(z)===k),o=q>=0?ok.splice(q,1)[0]:null,same=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
         return `<div class="cmp-ln ${same?'':'df'}">${o==null?esc(l)||'&nbsp;':same?esc(l):mark(l,o)}</div>`}).join('')+'</div>'};
     const au=sgEl('ceAudio');au.addEventListener('timeupdate',()=>{if(!PL)return;if(au.currentTime>=PL.t1){if(loop){au.currentTime=PL.t0}else{au.pause();PL=null;box.querySelectorAll('[data-cmpp].on').forEach(x=>x.classList.remove('on'))}}});
-    const rngOf=k=>{const [a,b]=pairs[k]||[];return (a!=null&&LR[a])||(b!=null&&RR[b])||null};
+    const rng0=k=>{const [a,b]=pairs[k]||[];return (a!=null&&LR[a])||(b!=null&&RR[b])||null};
+    const rngOf=k=>{const r=rng0(k);if(r)return r;if(!pairs[k])return null;   /* 자리를 못 찾은 묶음: 앞뒤 묶음 사이 원곡 구간 */
+      let pe=null,ns=null;for(let q=k-1;q>=0;q--){const x=rng0(q);if(x){pe=x.e;break}}for(let q=k+1;q<pairs.length;q++){const x=rng0(q);if(x){ns=x.s;break}}
+      if(pe!=null&&ns!=null&&ns-pe>=4)return {s:pe,e:ns};if(pe!=null)return {s:pe,e:pe+64};if(ns!=null)return {s:Math.max(0,ns-64),e:ns};return null};
     const playK=k=>{const r=rngOf(k);if(!r)return;if(PL&&PL.k===k&&!au.paused){au.pause();PL=null;box.querySelectorAll('[data-cmpp].on').forEach(x=>x.classList.remove('on'));return}
       CE.stopAt=0;const t0=Math.max(0,scTime(CE.song,r.s)-0.15),t1=scTime(CE.song,r.e)+0.1;PL={k,t0,t1};au.currentTime=t0;au.play().catch(()=>{});box.querySelectorAll('[data-cmpp]').forEach(x=>x.classList.toggle('on',+x.dataset.cmpp===k))};
     const vwid=l=>{let w=0;for(const ch of l)w+=ceVW(ch);return w},colW=Bs=>Math.max(20,...Bs.map(B=>Math.max(0,...B.map(vwid))))+1;
