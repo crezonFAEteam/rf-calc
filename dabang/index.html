@@ -365,9 +365,9 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
 .cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick>div.cmp{max-width:min(1500px,98vw)}.cmp .cmp-ls{max-height:72vh}
-.cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);font-size:.8rem;border-top:0!important}
+.cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);border-top:0!important}.cmp-hd b{font-size:12px;white-space:nowrap}
 .cmp-row{display:grid;grid-template-columns:var(--lw) auto var(--rw);gap:6px;border-top:1px solid var(--line);padding:4px 0;width:max-content;min-width:100%}.cmp-row.same{opacity:.6}
-.cmp-blk{font:13px/1.45 ui-monospace,'D2Coding',monospace;white-space:pre;overflow:visible;min-width:0}.cmp-blk.none{color:var(--muted);font-style:italic}
+.cmp-blk{font:inherit;line-height:1.45;font-family:ui-monospace,'D2Coding',monospace;white-space:pre;overflow:visible;min-width:0;outline:none;border-radius:4px}.cmp-blk[data-sd]:focus{box-shadow:0 0 0 2px #1a73e8;background:#fff}.cmp .cmp-ls:not(.u){font-size:13px}.cmp-mid .ghost{padding:2px 9px;min-width:2.4em}.u-ta{width:100%;font:12.5px/1.5 ui-monospace,monospace}.cmp-blk.none{color:var(--muted);font-style:italic}
 .cmp-ln.df{background:#fde3e3}.cmp-ln s.dx{text-decoration:none;color:#d11;font-weight:800;background:#ffd0d0}.cmp-mid{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:5.5em}
 .cmp-ls.u{font:12.5px/1.5 ui-monospace,'D2Coding',monospace}.u-lg{position:sticky;top:0;background:var(--surface);z-index:2;padding:2px 0;font-size:.8rem}.u-blk{border-top:1px solid var(--line);padding:4px 0}.u-blk.same{opacity:.55}
 .u-hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.u-hd:empty{display:none}.u-ln{white-space:pre-wrap;word-break:break-all}.u-ln s.dx{text-decoration:none;font-weight:800}.u-ln.m s.dx{color:#d11;background:#ffc9c9}.u-hd .ghost{font-family:var(--font,system-ui)}.u-ln.m{background:#fde3e3}.u-ln.p{background:#e1f5e6}.u-ln.p s.dx{color:#0a7d33;background:#bfeccc}
@@ -1181,7 +1181,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-01 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 10:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3900,24 +3900,32 @@ function edRhyCompare(song){
     const mark=(a,b)=>{   /* a 의 글자 중 b 와 다른 곳 빨강 */
       const x=[...a],y=[...b],n=x.length,m=y.length,D=[...Array(n+1)].map(()=>new Int16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=x[i]===y[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
       let i=0,j=0,o='';while(i<n){if(j<m&&x[i]===y[j]){o+=esc(x[i]);i++;j++}else if(j<m&&D[i][j+1]>=D[i+1][j])j++;else{o+=x[i]===' '?'<s class="dx"> </s>':'<s class="dx">'+esc(x[i])+'</s>';i++}}return o};
-    const side=(A,O)=>{if(!A)return '<div class="cmp-blk none">(없음)</div>';const ok=O?O.slice():[];
-      return '<div class="cmp-blk">'+A.map(l=>{const k=kind(l),q=ok.findIndex(z=>kind(z)===k),o=q>=0?ok.splice(q,1)[0]:null,same=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
+    const side=(A,O,sd,ix)=>{if(!A)return '<div class="cmp-blk none">(없음)</div>';const ok=O?O.slice():[];
+      return '<div class="cmp-blk" contenteditable="plaintext-only" spellcheck="false" data-sd="'+sd+'" data-ix="'+ix+'" title="눌러서 글 고치기">'+A.map(l=>{const k=kind(l),q=ok.findIndex(z=>kind(z)===k),o=q>=0?ok.splice(q,1)[0]:null,same=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
         return `<div class="cmp-ln ${same?'':'df'}">${o==null?esc(l)||'&nbsp;':same?esc(l):mark(l,o)}</div>`}).join('')+'</div>'};
     const vwid=l=>{let w=0;for(const ch of l)w+=ceVW(ch);return w},colW=Bs=>Math.max(20,...Bs.map(B=>Math.max(0,...B.map(vwid))))+1;
-    const draw=()=>{pairs=align();let nd=0;const lw=colW(L),rw=colW(Rb);
+    let draw=()=>{pairs=align();let nd=0;const lw=colW(L),rw=colW(Rb);
       const NAR=(window.innerWidth||1000)<700;   /* 폰: 한 줄씩 위아래 (− 리듬악보 / + 원곡) */
       const uni=(A,B,k,same)=>{const ln=[],ob=B?B.slice():[];(A||[]).forEach(l=>{const t=kind(l),q=ob.findIndex(z=>kind(z)===t),o=q>=0?ob.splice(q,1)[0]:null,eq=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
           if(eq)ln.push(`<div class="u-ln"> ${esc(l)}</div>`);else{ln.push(`<div class="u-ln m">−${o!=null?mark(l,o):esc(l)}</div>`);if(o!=null)ln.push(`<div class="u-ln p">+${mark(o,l)}</div>`)}});
         ob.forEach(o=>ln.push(`<div class="u-ln p">+${esc(o)}</div>`));
-        const bt=`${B&&!same?`<button class="ghost sm" data-cmpu="${k}">← 원곡 것으로</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}">✕ 빼기</button>`:''}`;
+        const bt=`${B&&!same?`<button class="ghost sm" data-cmpu="${k}">← 원곡 것으로</button>`:''}${A&&!same?`<button class="ghost sm" data-cmpr="${k}">→</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}">✕ 빼기</button>`:''}${A?`<button class="ghost sm" data-cmped="${k}">✎ 고치기</button>`:''}`;
         return `<div class="u-blk${same?' same':''}"><div class="u-hd">${A?'':'<span class="p">원곡에만</span>'}${B?'':'<span class="m">리듬악보에만</span>'}${bt}</div>${ln.join('')}</div>`};
       const rows=pairs.map(([a,b],k)=>{const A=a!=null?L[a]:null,B=b!=null?Rb[b]:null,same=A&&B&&A.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===B.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';if(NAR)return uni(A,B,k,same);
-        return `<div class="cmp-row${same?' same':''}">${side(A,B)}<div class="cmp-mid">${B&&!same?`<button class="ghost sm" data-cmpu="${k}" title="왼쪽 묶음을 오른쪽(원곡) 것으로">←<span class="pc-only"> 원곡 것</span></button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}" title="왼쪽에서 이 묶음 빼기">✕<span class="pc-only"> 빼기</span></button>`:''}</div>${side(B,A)}</div>`}).join('');
+        return `<div class="cmp-row${same?' same':''}">${side(A,B,'L',a)}<div class="cmp-mid">${B&&!same?`<button class="ghost sm" data-cmpu="${k}" title="오른쪽(원곡) 묶음을 왼쪽으로 복사">←</button>`:''}${A&&!same?`<button class="ghost sm" data-cmpr="${k}" title="왼쪽 묶음을 오른쪽으로 복사">→</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}" title="왼쪽에서 이 묶음 빼기">✕</button>`:''}</div>${side(B,A,'R',b)}</div>`}).join('');
       box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b>
         <div class="pk-bar"><span class="mt"><span class="pc-only">왼쪽 = ${esc(CE.rhy.file||'리듬악보')} · 오른쪽 = 원곡 분석으로 만든 리듬악보 (코드는 왼쪽 키로) · </span>다른 곳 ${nd}묶음</span><span style="flex:1"></span><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-pk="cancel">닫기</button><button class="play" data-pk="save">💾 왼쪽을 리듬악보로 저장</button></div>
         ${NAR?`<div class="cmp-ls u"><div class="u-lg"><span class="m">− 리듬악보 (고칠 것)</span> <span class="p">+ 원곡에서 만든 것</span></div>${rows}</div>`:`<div class="cmp-ls" style="--lw:${lw}ch;--rw:${rw}ch"><div class="cmp-row cmp-hd"><b>리듬악보 (고칠 것)</b><span></span><b>원곡에서 만든 것</b></div>${rows}</div>`}</div>`};
+    const fit=()=>{const ls=box.querySelector('.cmp-ls:not(.u)');if(!ls)return;ls.style.fontSize='13px';const rw=[...ls.querySelectorAll('.cmp-row')].reduce((a,r)=>Math.max(a,r.scrollWidth),0),cw=ls.clientWidth-4,mid=(ls.querySelector('.cmp-mid')||{offsetWidth:40}).offsetWidth+12;
+      if(rw>cw){let fs=Math.max(6,13*(cw-mid)/(rw-mid));ls.style.fontSize=fs.toFixed(2)+'px';for(let t=0;t<5&&ls.scrollWidth>ls.clientWidth+1&&fs>6;t++){fs=Math.max(6,fs*(ls.clientWidth-mid)/(ls.scrollWidth-mid)*0.98);ls.style.fontSize=fs.toFixed(2)+'px'}}};   /* 실제로 재서 다시 맞춤 */   /* 창 폭에 맞춤 */
+    const draw0=draw;draw=()=>{draw0();requestAnimationFrame(fit)};
     box.onchange=e=>{if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}};
-    box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx]');if(!t)return;
+    box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b)return;const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
+      const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix])return;if(ls.join('\n')===arr[ix].join('\n'))return;if(ls.length)arr[ix]=ls;else arr.splice(ix,1);setTimeout(draw,0)});
+    box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx],[data-cmpr],[data-cmped],[data-cmpok]');if(!t)return;
+      if(t.dataset.cmpr!=null){const [a,b]=pairs[+t.dataset.cmpr];if(b!=null)Rb[b]=L[a].slice();else{let ins=0;for(let k=+t.dataset.cmpr-1;k>=0;k--)if(pairs[k][1]!=null){ins=pairs[k][1]+1;break}Rb.splice(ins,0,L[a].slice())}draw();return}
+      if(t.dataset.cmped!=null){const [a]=pairs[+t.dataset.cmped];const blk=t.closest('.u-blk');blk.innerHTML=`<textarea class="ed-paste u-ta" spellcheck="false" rows="${L[a].length+1}">${esc(L[a].join('\n'))}</textarea><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-cmpok="${a}">확인</button></div>`;blk.querySelector('textarea').focus();return}
+      if(t.dataset.cmpok!=null){const a=+t.dataset.cmpok,v=t.closest('.u-blk').querySelector('textarea').value.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(v.length)L[a]=v;else L.splice(a,1);draw();return}
       if(t.dataset.pk==='cancel')return done(false);
       if(t.dataset.cmpu!=null){const [a,b]=pairs[+t.dataset.cmpu];if(a!=null)L[a]=Rb[b].slice();else{let ins=0;for(let k=+t.dataset.cmpu-1;k>=0;k--)if(pairs[k][0]!=null){ins=pairs[k][0]+1;break}L.splice(ins,0,Rb[b].slice())}draw();return}
       if(t.dataset.cmpx!=null){const [a]=pairs[+t.dataset.cmpx];if(a!=null)L.splice(a,1);draw();return}
