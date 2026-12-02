@@ -1182,7 +1182,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 20:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3843,9 +3843,14 @@ function zzHead(s){   /* 잔잔 곡 정보 → 리듬악보 맨 위 '#' 줄 (악
   return '# 잔잔: '+(s.title||'')+(s.singer?' — '+s.singer:'')+'\n'+(a.length?'# '+a.join(' · ')+'\n':'')+'\n'}
 function zzInfo(s){const m=zzMetaOf(s);return '참고 · 잔잔: <b>'+esc(s.title||'')+'</b>'+(s.singer?' — '+esc(s.singer):'')+[m.key?' · 원래 키 <b>'+m.key+'</b>':'',m.easy?' · 권장 키 '+m.easy:'',m.bpm?' · BPM <b>'+m.bpm+'</b>':''].join('')}
 function zzMetaOf(s){const k=v=>(v>=0&&v<12)?ZZ_KEYS[v]:'';return {key:k(s.key),easy:k(s.easy),bpm:+s.bpm>0?+s.bpm:0,src:'잔잔',title:s.title||''}}
+/* 잔잔 목록: IndexedDB 에 (잔잔 악보 전체 5MB 도 들어가게) · 시작할 때 메모리로 읽어 둠 · 예전 localStorage 것은 옮김 */
+let ZZC=null;
+function zzGet(){if(ZZC)return ZZC;try{const d=JSON.parse(localStorage.getItem('sg-zz')||'null');if(d&&Array.isArray(d.songs))ZZC=d}catch(e){}return ZZC}
+function zzPut(d){ZZC=d;sgDB.set('zz',d);try{localStorage.removeItem('sg-zz')}catch(e){}}
+(async()=>{try{const d=await sgDB.get('zz');if(d&&Array.isArray(d.songs)){ZZC=d;return}const o=zzGet();if(o)zzPut(o)}catch(e){}})();
 function zzLookup(file){   /* 리듬악보 파일 이름(… 잔잔 - 곡명.txt) → 받아 둔 잔잔 곡 정보 (파일 안에는 넣지 않음 — 참고용) */
   const m=String(file||'').match(/잔잔 - (.+?)(?: \(원본\))?\.txt$/i);if(!m)return null;
-  let D=null;try{D=JSON.parse(localStorage.getItem('sg-zz')||'null')}catch(e){}if(!D||!Array.isArray(D.songs))return null;
+  const D=zzGet();if(!D||!Array.isArray(D.songs))return null;
   const nz=x=>String(x||'').toLowerCase().replace(/[^0-9a-z가-힣]/g,''),t=nz(m[1]),s=D.songs.find(x=>nz(x.title)===t);
   if(!s)return null;const r=zzMetaOf(s);return r.key||r.bpm?r:null}
 function rhyMeta(t){   /* 리듬악보 '#' 줄의 곡 정보 */
@@ -3855,7 +3860,7 @@ function rhyMeta(t){   /* 리듬악보 '#' 줄의 곡 정보 */
   return m.key||m.bpm?m:null}
 const ZZ_BM='javascript:'+encodeURIComponent('('+zzGrab+')()'),ZZ_BM_ALL='javascript:'+encodeURIComponent('('+zzGrab+')(1)'),ZZ_BM_EVERY='javascript:'+encodeURIComponent('('+zzGrab+')(2)'),ZZ_BM_SRCH='javascript:'+encodeURIComponent('('+zzGrab+')(3)'),ZZ_BM_FULL='javascript:'+encodeURIComponent('('+zzGrab+')(4)');
 function edZanzan(song){
-  let D=null;try{D=JSON.parse(localStorage.getItem('sg-zz')||'null')}catch(e){}
+  let D=zzGet();
   const fixMine=j=>{(j.songs||[]).forEach(x=>{if(x.mine==null)x.mine=(j.kind==='zanzan-mine'||/내가\s*만든/.test(x.group||''))?1:0});return j};if(D&&Array.isArray(D.songs))fixMine(D);else D=null;
   const nz=s=>String(s||'').toLowerCase().replace(/[^0-9a-z가-힣]/g,'');
   return new Promise(res=>{
@@ -3895,7 +3900,7 @@ function edZanzan(song){
           if(!j||!Array.isArray(j.songs))throw new Error('잔잔 악보 파일이 아님 (songs 없음)');
           j.songs=j.songs.filter(x=>x&&typeof x.music==='string');fixMine(j);
           if(D&&Array.isArray(D.songs)){const key=x=>x.title+'|'+String(x.music||'').length,M=new Map(D.songs.map(x=>[key(x),x]));j.songs.forEach(x=>{const o=M.get(key(x));M.set(key(x),o?Object.assign({},o,x,{mine:(o.mine===1||x.mine===1)?1:0}):x)});j={kind:'zanzan',at:j.at,songs:[...M.values()]}}
-          D=j;try{localStorage.setItem('sg-zz',JSON.stringify(j))}catch(er){}draw();setTimeout(()=>{const tb=box.querySelector('[data-pk="txtall"]');if(tb)tb.click()},50)}catch(er){console.error(er);alert('「'+f.name+'」 을 읽지 못했습니다: '+(er&&er.message||er))}return}
+          D=j;zzPut(j);draw();setTimeout(()=>{const tb=box.querySelector('[data-pk="txtall"]');if(tb)tb.click()},50)}catch(er){console.error(er);alert('「'+f.name+'」 을 읽지 못했습니다: '+(er&&er.message||er))}return}
       if(t.dataset.zz!=null){const s=D.songs[+t.dataset.zz];box.innerHTML='';if(!song){const ti=String(s.title||'잔잔 곡').replace(/[\/:*?"<>|]/g,' ').trim();try{await edApi('/song-new',{song:ti},'')}catch(er){alert('곡 폴더를 만들지 못했습니다: '+(er.message||er));return done(false)}song=ti;ED.song=ti;store.set('chordcalc-edsong',ti)}res(await edPasteRhy(song,String(s.music||''),'잔잔 - '+String(s.title||song).replace(/[\\/:*?"<>|]/g,' '),zzInfo(s)))}
     };
   });
@@ -5433,16 +5438,29 @@ function sgRhyIn(){
   box.innerHTML=`<div><b>${esc(s.title)} — 리듬악보 넣기</b>
     <p class="pk-sum">코드 줄 / 가사 줄(또는 [전주] 같은 구간 이름) / 길이 숫자 줄(4 = 반 마디, 8 = 한 마디)을 묶음마다 빈 줄로 나눠 붙여넣으세요. 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로 바꿉니다 (키 · 박자 비율은 자동).</p>
     <textarea class="ed-paste" spellcheck="false" placeholder="G     D        Ema9 G      D          Ema9&#10; 그대 보내고 멀리    가을 새와 작별하듯&#10;4 4 8 4 4 8">${esc(s.rhyTxt||'')}</textarea>
-    <div class="pk-bar"><button class="ghost sm" data-rk="file">📄 TXT 파일에서</button><input type="file" accept=".txt,text/plain" hidden><span class="pk-sum" data-rk="info"></span></div>
+    <div class="pk-bar"><button class="ghost sm" data-rk="zz">🎼 잔잔 악보에서 고르기</button><button class="ghost sm" data-rk="file">📄 TXT 파일에서</button><input type="file" accept=".txt,text/plain" hidden><input type="file" class="zzj" accept=".json,application/json" hidden><span class="pk-sum" data-rk="info"></span></div>
+    <div class="zzp" hidden></div>
     <div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-rk="cancel">취소</button><button class="play" data-rk="ok">맞추기</button></div></div>`;
   const ta=box.querySelector('textarea'),info=box.querySelector('[data-rk="info"]'),fi=box.querySelector('input[type=file]');
   const chk=()=>{const L=ceRhyParse(ta.value).filter(x=>x.chords.length);info.textContent=ta.value.trim()?(L.length?`읽힌 묶음 ${L.length}개 · 가사 줄 ${L.filter(x=>x.ly).length}개`:'코드 줄을 찾지 못했습니다'):'';return L.length};
   ta.addEventListener('input',chk);chk();
+  /* 잔잔 악보 목록 (이 기기에 기억 — 구글 드라이브 등의 '잔잔 … .json' 을 한 번 열면 됨) */
+  const zzL=()=>{const d=zzGet();return d&&Array.isArray(d.songs)?d.songs:[]};
+  const zzDraw=()=>{const p=box.querySelector('.zzp'),L=zzL();p.hidden=false;const tq=String(s.title||'').replace(/[^가-힣a-zA-Z0-9]/g,'');
+    p.innerHTML=`<div class="pk-bar"><button class="ghost sm" data-rk="zzj">📂 잔잔 json 열기 (구글 드라이브 등)</button><span class="pk-sum">${L.length?L.length+'곡 기억됨':'아직 없음 — 잔잔에서 북마크로 받은 json 을 열어 주세요'}</span></div>${L.length?`<input type="search" class="zz-q" placeholder="곡 찾기"><div class="zz-list" style="max-height:40vh;overflow:auto">${L.map((x,i)=>({x,i,h:tq&&String(x.title||'').replace(/[^가-힣a-zA-Z0-9]/g,'').includes(tq.slice(0,4))?1:0})).sort((a,b)=>b.h-a.h||(b.x.mine===1)-(a.x.mine===1)).map(o=>`<button class="ghost sm zz-it${o.h?' on':''}" data-rk="zzi" data-i="${o.i}">${o.x.mine===1?'★ ':''}${esc(o.x.title||'(제목 없음)')}${o.x.singer?' <span class="mt">'+esc(o.x.singer)+'</span>':''}</button>`).join('')}</div>`:''}`;
+    const qi=p.querySelector('.zz-q');if(qi){qi.oninput=()=>{const v=qi.value.replace(/\s/g,'').toLowerCase();p.querySelectorAll('[data-rk="zzi"]').forEach(b=>b.hidden=!!v&&!b.textContent.replace(/\s/g,'').toLowerCase().includes(v))};setTimeout(()=>qi.focus(),50)}};
+  box.querySelector('input.zzj').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.songs))throw new Error('잔잔 악보 파일이 아님');
+      let D=zzGet();j.songs=j.songs.filter(x=>x&&typeof x.music==='string');j.songs.forEach(x=>{if(x.mine==null)x.mine=(j.kind==='zanzan-mine'||/내가\s*만든/.test(x.group||''))?1:0});
+      if(D&&Array.isArray(D.songs)){const key=x=>x.title+'|'+String(x.music||'').length,M=new Map(D.songs.map(x=>[key(x),x]));j.songs.forEach(x=>{const o=M.get(key(x));M.set(key(x),o?Object.assign({},o,x,{mine:(o.mine===1||x.mine===1)?1:0}):x)});j.songs=[...M.values()]}
+      zzPut(j);zzDraw()}catch(er){alert('「'+f.name+'」 을 읽지 못했습니다: '+(er.message||er))}e.target.value=''});
   fi.addEventListener('change',async()=>{const f=fi.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('euc-kr').decode(b)}ta.value=t.replace(/^\ufeff/,'');chk()});
   const done=()=>{box.hidden=true;box.innerHTML=''};
   box.onclick=async e=>{const t=e.target.closest('[data-rk]');if(!t){if(e.target===box&&!ta.value.trim())done();return}
     if(t.dataset.rk==='cancel')return done();
     if(t.dataset.rk==='file')return fi.click();
+    if(t.dataset.rk==='zz'){zzDraw();return}
+    if(t.dataset.rk==='zzj'){box.querySelector('input.zzj').click();return}
+    if(t.dataset.rk==='zzi'){const x=zzL()[+t.dataset.i];if(x){ta.value=String(x.music||'');chk();box.querySelector('.zzp').hidden=true;ta.scrollIntoView({block:'center'})}return}
     if(t.dataset.rk!=='ok')return;
     if(!chk()){alert('코드 줄을 찾지 못했습니다. 코드 줄 · 가사 줄 · 길이 숫자 줄 형식인지 확인하세요.');return}
     t.disabled=true;t.textContent='맞추는 중…';await sgWait();
