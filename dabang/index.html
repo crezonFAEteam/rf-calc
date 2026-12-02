@@ -1181,7 +1181,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3922,10 +3922,13 @@ function edRhyCompare(song){
         ${NAR?`<div class="cmp-ls u"><div class="u-lg"><span class="m">− 리듬악보 (고칠 것)</span> <span class="p">+ 원곡에서 만든 것</span></div>${rows}</div>`:`<div class="cmp-ls" style="--lw:${lw}ch;--rw:${rw}ch"><div class="cmp-row cmp-hd"><b>리듬악보 (고칠 것)</b><span></span><b>원곡에서 만든 것</b></div>${rows}</div>`}</div>`};
     fit=()=>{const ls=box.querySelector('.cmp-ls:not(.u)');if(!ls)return;ls.style.fontSize='13px';const rw=[...ls.querySelectorAll('.cmp-row')].reduce((a,r)=>Math.max(a,r.scrollWidth),0),cw=ls.clientWidth-4,mid=(ls.querySelector('.cmp-mid')||{offsetWidth:40}).offsetWidth+12;
       if(rw>cw){let fs=Math.max(6,13*(cw-mid)/(rw-mid));ls.style.fontSize=fs.toFixed(2)+'px';for(let t=0;t<5&&ls.scrollWidth>ls.clientWidth+1&&fs>6;t++){fs=Math.max(6,fs*(ls.clientWidth-mid)/(ls.scrollWidth-mid)*0.98);ls.style.fontSize=fs.toFixed(2)+'px'}}};   /* 실제로 재서 다시 맞춤 */   /* 창 폭에 맞춤 */
-    const draw0=draw;draw=()=>{draw0();requestAnimationFrame(fit)};
+    let refocus=null;const draw0=draw;draw=()=>{const o=box.querySelector('.cmp-ls'),st=o?o.scrollTop:0,sl=o?o.scrollLeft:0;draw0();const n=box.querySelector('.cmp-ls');if(n){n.scrollTop=st;n.scrollLeft=sl}
+      requestAnimationFrame(()=>{fit();const m=box.querySelector('.cmp-ls');if(m&&Math.abs(m.scrollTop-st)>2)m.scrollTop=st;
+        if(refocus){const r=refocus;refocus=null;const b=box.querySelector(`.cmp-blk[data-sd="${r.sd}"][data-ix="${r.ix}"]`);if(b){b.focus({preventScroll:true});try{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(b);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg)}catch(er){}}}})};   /* 글 고친 뒤 다른 칸을 눌러도 화면이 튀지 않게 */
     box.onchange=e=>{if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}if(e.target.matches('[data-cmplp]'))loop=e.target.checked};
     box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b)return;const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
-      const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix])return;if(ls.join('\n')===arr[ix].join('\n'))return;if(ls.length)arr[ix]=ls;else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
+      {const nx=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.cmp-blk[data-sd]');refocus=nx?{sd:nx.dataset.sd,ix:nx.dataset.ix}:null}
+      const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}if(ls.length)arr[ix]=ls;else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
     box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx],[data-cmpr],[data-cmped],[data-cmpok],[data-cmpp]');if(!t)return;
       if(t.dataset.cmpp!=null){playK(+t.dataset.cmpp);return}
       if(t.dataset.pk==='inst'){   /* 가사 없는 묶음(구간 이름만) = 연주 구간 → 원곡 것으로 바꾸거나 그 자리에 넣음 */
