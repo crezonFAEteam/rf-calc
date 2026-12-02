@@ -1182,7 +1182,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 17:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 18:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3861,7 +3861,7 @@ function edZanzan(song){
         <div class="pk-bar"><a class="ghost sm zz-bm" href="${ZZ_BM}" title="북마크바로 끌어 놓으세요 (여기서 누르면 안 됨)">⭐ 잔잔 내 악보</a><button class="ghost sm" data-pk="copy" data-bm="mine">📋 복사</button>
           <a class="ghost sm zz-bm" href="${ZZ_BM_ALL}" title="북마크바로 끌어 놓으세요 (여기서 누르면 안 됨)">⭐ 잔잔 최근 본 노래</a><button class="ghost sm" data-pk="copy" data-bm="all">📋 복사</button></div><div class="pk-bar"><button class="ghost sm" data-pk="file">📂 파일 고르기</button><span class="pk-sum">${D?D.songs.length+'곡 · '+esc(String(D.at||'').slice(0,10))+' 받음':''}</span></div>
         ${D?`<input type="search" class="zz-q" placeholder="곡 찾기"><div class="zz-list">${[[1,'★ 내 악보','zz-mine'],[0,'🕘 최근 본 노래','zz-rec']].map(([mn,hd,cl])=>{const G=L.filter(x=>(x.s.mine===1?1:0)===mn);return G.length?`<div class="zz-grp ${cl}"><div class="zz-h">${hd} <span class="mt">${G.length}곡</span></div>${G.map(x=>`<button class="ghost sm zz-it${x.hit?' on':''}" data-zz="${x.i}">${esc(x.s.title||'(제목 없음)')}${x.s.singer?' <span class="mt">'+esc(x.s.singer)+'</span>':''}${ZZ_KEYS[x.s.key]||x.s.bpm?' <span class="mt zz-k">'+[ZZ_KEYS[x.s.key]||'',x.s.bpm?'♩'+x.s.bpm:''].filter(Boolean).join(' ')+'</span>':''}</button>`).join('')}</div>`:''}).join('')}</div>`:''}
-        <div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">취소</button></div></div>`;
+        <div class="pk-bar" style="justify-content:flex-end">${D?`<button class="ghost sm" data-pk="txtall" title="가져온 '내 악보'를 곡마다 리듬악보 txt 로 PC 에 보관 (C:\\saygita\\songAnalyze\\_잔잔 악보\\입력)">💾 내 악보 모두 txt로 PC에 저장</button>`:''}<button class="ghost sm" data-pk="cancel">취소</button></div></div>`;
       const qi=box.querySelector('.zz-q');if(qi)qi.oninput=()=>{const v=nz(qi.value);box.querySelectorAll('[data-zz]').forEach(b=>b.hidden=!!v&&!nz(b.textContent).includes(v));box.querySelectorAll('.zz-grp').forEach(g=>g.hidden=![...g.querySelectorAll('[data-zz]')].some(b=>!b.hidden))}};
     draw();
     const done=v=>{box.hidden=true;box.innerHTML='';res(v)};
@@ -3869,6 +3869,17 @@ function edZanzan(song){
       if(e.target.closest('.zz-bm')){e.preventDefault();alert('이 버튼은 크롬 북마크바로 끌어 놓은 뒤, zanzan.kr 화면에서 그 북마크를 누르세요.');return}
       const t=e.target.closest('[data-pk],[data-zz]');if(!t){if(e.target===box)done(false);return}
       if(t.dataset.pk==='cancel')return done(false);
+      if(t.dataset.pk==='txtall'){   /* 가져온 내 악보 → 곡마다 txt (곡 목록에 안 나오는 보관 폴더 '_잔잔 악보') */
+        const S=((D&&D.songs)||[]).filter(x=>x.mine===1);const all=S.length?S:((D&&D.songs)||[]);if(!all.length)return;
+        if(!(await sgHelperOn())){alert('PC 분석 도우미가 켜져 있어야 PC 에 저장할 수 있습니다.');return}
+        t.disabled=true;let n=0,fail=0;const used=new Set();
+        for(const x of all){t.textContent=`저장하는 중… ${n+fail+1}/${all.length}`;
+          let nm=String(x.title||'제목 없음').replace(/[\\/:*?"<>|]/g,' ').trim()+(x.singer?' - '+String(x.singer).replace(/[\\/:*?"<>|]/g,' ').trim():'');let nm2=nm,k=2;while(used.has(nm2))nm2=nm+' ('+(k++)+')';used.add(nm2);
+          const meta=zzMetaOf(x),head=`# 잔잔 — ${x.title||''}${x.singer?' / '+x.singer:''}${meta.key?' · 원래 키 '+meta.key:''}${meta.easy&&meta.easy!==meta.key?' (권장 '+meta.easy+')':''}${meta.bpm?' · BPM '+meta.bpm:''}`;
+          const body=String(x.music||'').replace(/\r?\n/g,'\r\n');
+          try{await edApi('/song-file',{song:'_잔잔 악보',kind:'jj',name:'잔잔 - '+nm2+'.txt'},new Blob(['\ufeff'+head+'\r\n'+body+'\r\n'],{type:'text/plain;charset=utf-8'}));n++}catch(er){fail++}}
+        t.disabled=false;t.textContent='💾 내 악보 모두 txt로 PC에 저장';
+        alert(`${n}곡을 txt 로 저장했습니다${fail?` (못 한 것 ${fail}곡)`:''}\n\nC:\\saygita\\songAnalyze\\_잔잔 악보\\입력\\\n\n(곡 목록에는 안 나오는 보관 폴더 — 메모장으로 열어 보거나, 곡편집 리듬악보 [TXT 추가] 로 넣을 수 있습니다)`);return}
       if(t.dataset.pk==='copy'){const u=t.dataset.bm==='all'?ZZ_BM_ALL:ZZ_BM;try{await navigator.clipboard.writeText(u);t.textContent='✔ 복사됨'}catch(er){prompt('이 주소를 복사해 북마크 URL 칸에 붙여넣으세요',u)}return}
       if(t.dataset.pk==='file'){const f=await edPick('.json,application/json');if(!f)return;
         try{let j;try{j=JSON.parse(await f.text())}catch(er){throw new Error('json 형식이 아님 ('+er.message+')')}
