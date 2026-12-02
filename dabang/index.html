@@ -364,7 +364,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars{max-height:min(62vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;scrollbar-gutter:stable;align-content:flex-start}#alRef pre.al-bar{margin:0;font-size:1em;line-height:1.3;flex:0 0 auto;overflow:visible}#alRefTr td{max-width:0}#alRefTr .al-ref{width:calc(100vw - 48px);max-width:100%;box-sizing:border-box}@media (min-width:700px){#alRefTr .al-ref{width:auto}}#alRef pre{max-width:100%}
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
-.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.cmp .pk-bar select{max-width:34vw;font-size:.85rem}
+.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.cmp .pk-bar select,.cmp>select{max-width:34vw;font-size:.85rem}.cmp>select{margin-left:8px}
 .ed-pick.cmp-full .cmp-ls{flex:1 1 auto;max-height:none;min-height:0}.cmp>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp .pk-bar{flex-wrap:nowrap}.cmp .cmp-info{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);border-top:0!important}.cmp-hd b{font-size:12px;white-space:nowrap}
 .cmp-row{display:grid;grid-template-columns:var(--lw) auto var(--rw);justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:4px 0;width:max-content;min-width:100%}.cmp-row.same{opacity:.6}
@@ -1182,7 +1182,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 15:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 16:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3882,7 +3882,7 @@ function edZanzan(song){
 }
 /* ⚖ 원곡과 비교 (글자 나란히): 왼쪽 = 쓰고 있는 리듬악보(잔잔 등) · 오른쪽 = 원곡 분석으로 만든 리듬악보(같은 3줄 형식, 코드는 왼쪽 키로)
    묶음(빈 줄로 나뉜 코드 · 가사 · 숫자)끼리 짝지어 나란히 · 다른 줄 분홍 · 다른 글자 빨강 · [← 원곡 것으로] 로 왼쪽 묶음을 바꿈 · 저장 = 왼쪽 글 → '(원곡 비교).txt' */
-function edRhyCompare(song){
+function edRhyCompare(song,pick){
   return new Promise(res=>{
     const box=sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let fit=()=>{},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',PL=null,loop=false;   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
     const done=v=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{sgEl('ceAudio').pause()}catch(er){}PL=null;window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{fit()}catch(er){}},150)};window.addEventListener('resize',onRs);
@@ -3918,7 +3918,9 @@ function edRhyCompare(song){
         return `<div class="u-blk${same?' same':''}"><div class="u-hd">${A?'':'<span class="p">원곡에만</span>'}${B?'':'<span class="m">리듬악보에만</span>'}${bt}</div>${ln.join('')}</div>`};
       const rows=pairs.map(([a,b],k)=>{const A=a!=null?L[a]:null,B=b!=null?Rb[b]:null,same=A&&B&&A.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===B.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';if(NAR)return uni(A,B,k,same);
         return `<div class="cmp-row${same?' same':''}">${side(A,B,'L',a)}<div class="cmp-mid">${rngOf(k)?`<button class="ghost sm cmp-pl${PL&&PL.k===k?' on':''}" data-cmpp="${k}" title="이 구간 원곡 듣기 (다시 누르면 멈춤)">▶</button>`:''}${B&&!same?`<button class="ghost sm" data-cmpu="${k}" title="오른쪽(원곡) 묶음을 왼쪽으로 복사">←</button>`:''}${A&&!same?`<button class="ghost sm" data-cmpr="${k}" title="왼쪽 묶음을 오른쪽으로 복사">→</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}" title="왼쪽에서 이 묶음 빼기">✕</button>`:''}</div>${side(B,A,'R',b)}</div>`}).join('');
-      box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b>
+      const fsel=()=>{if(FL.length<2)return '';let cp=FL[0];FL.forEach(f=>{let i=0;while(i<cp.length&&i<f.length&&cp[i]===f[i])i++;cp=cp.slice(0,i)});cp=cp.slice(0,Math.max(0,cp.lastIndexOf(' ')+1));
+      return ` <select data-cmppick title="원곡과 비교할 리듬악보">${FL.map(f=>`<option value="${esc(f)}"${f===CE.rhy.file?' selected':''} title="${esc(f)}">${esc((cp.length>8?'… ':'')+(f.slice(cp.length).replace(/\.txt$/i,'')||f))}</option>`).join('')}</select>`};
+    box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b>${fsel()}
         <div class="pk-bar"><span class="mt cmp-info"><span class="pc-only">왼쪽 = ${esc(CE.rhy.file||'리듬악보')} · 오른쪽 = 같은 자리의 원곡 코드 · 받아 적은 가사 (코드는 왼쪽 키로) · </span>다른 곳 ${nd}묶음</span><span style="flex:1"></span><label class="check"><input type="checkbox" data-cmplp ${loop?'checked':''}> 구간 반복</label><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-pk="cancel">닫기</button><button class="ghost sm" data-pk="inst" title="리듬악보는 그대로 두고 전주 · 간주 · 후주(가사 없는 묶음)만 원곡에서 만든 것으로 — 바꾼 뒤 확인하고 저장">🎸 전주 · 간주 · 후주만 원곡으로</button><button class="play" data-pk="save" title="왼쪽 글을 '(원곡 비교).txt' 로 저장하고 그것을 사용">💾 왼쪽(리듬악보) 저장</button><button class="play" data-pk="saveR" title="오른쪽 글을 '(원곡에서 만든).txt' 로 저장하고 그것을 사용">💾 오른쪽(원곡) 저장</button></div>
         ${NAR?`<div class="cmp-ls u"><div class="u-lg"><span class="m">− 리듬악보 (고칠 것)</span> <span class="p">+ 원곡에서 만든 것</span></div>${rows}</div>`:`<div class="cmp-ls" style="--lw:${lw}ch;--rw:${rw}ch"><div class="cmp-row cmp-hd"><b>리듬악보 (고칠 것)</b><span></span><b>원곡에서 만든 것</b></div>${rows}</div>`}</div>`};
     fit=()=>{const ls=box.querySelector('.cmp-ls:not(.u)');if(!ls)return;ls.style.fontSize='13px';const rw=[...ls.querySelectorAll('.cmp-row')].reduce((a,r)=>Math.max(a,r.scrollWidth),0),cw=ls.clientWidth-4,mid=(ls.querySelector('.cmp-mid')||{offsetWidth:40}).offsetWidth+12;
@@ -3926,7 +3928,7 @@ function edRhyCompare(song){
     let refocus=null;const draw0=draw;draw=()=>{const o=box.querySelector('.cmp-ls'),st=o?o.scrollTop:0,sl=o?o.scrollLeft:0;draw0();const n=box.querySelector('.cmp-ls');if(n){n.scrollTop=st;n.scrollLeft=sl}
       requestAnimationFrame(()=>{fit();const m=box.querySelector('.cmp-ls');if(m&&Math.abs(m.scrollTop-st)>2)m.scrollTop=st;
         if(refocus){const r=refocus;refocus=null;const b=box.querySelector(`.cmp-blk[data-sd="${r.sd}"][data-ix="${r.ix}"]`);if(b){b.focus({preventScroll:true});try{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(b);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg)}catch(er){}}}})};   /* 글 고친 뒤 다른 칸을 눌러도 화면이 튀지 않게 */
-    box.onchange=e=>{if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}if(e.target.matches('[data-cmplp]'))loop=e.target.checked};
+    box.onchange=e=>{if(e.target.matches('[data-cmppick]')){const f=e.target.value;done(false);setTimeout(()=>edRhyCompare(song,f),0);return}if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}if(e.target.matches('[data-cmplp]'))loop=e.target.checked};
     box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b)return;const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
       {const nx=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.cmp-blk[data-sd]');refocus=nx?{sd:nx.dataset.sd,ix:nx.dataset.ix}:null}
       const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}if(ls.length)arr[ix]=ls;else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
@@ -3950,7 +3952,8 @@ function edRhyCompare(song){
           const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null),mine=r&&r.file?r.file.split(/[\\/]/).pop():'';
           for(const x of (m&&m.inputs)||[])if((x.kind==='jj'||x.kind==='chords')&&x.file!==mine&&x.use!==false)await edApi('/song-use',{song,file:x.file,use:'0'},'').catch(()=>{});
           done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent=lab}}};
-    ceOpen(song,false,{quiet:true,say:m=>say(m),done:async()=>{const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
+    CE.rhyPick=pick||null;let FL=[];fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'}).then(r=>r.json()).then(m=>{FL=((m&&m.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)).map(x=>x.file)}).catch(()=>{});
+    ceOpen(song,false,{quiet:true,say:m=>say(m),done:async()=>{CE.rhyPick=null;const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
       try{const dec=rhyDecode(await (await fetch(ceUrl('입력',Rs.file),{cache:'no-store'})).arrayBuffer());Ltxt0=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)}).text}catch(er){say('리듬악보 파일을 읽지 못했습니다: '+esc(er.message||er));return}
       L=blocks(Ltxt0);
       {const nzz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,''),PLs=Rs.lines.filter(x=>!x.gone&&x.s!=null);let pi=0;   /* 왼쪽 묶음 ↔ 맞춘 리듬악보 줄 (순서대로 · 가사 같으면) */
@@ -3998,10 +4001,10 @@ async function edRhyFileDiff(song){
     let nd=0;const vw=l=>{let w=0;for(const c of l)w+=ceVW(c);return w},cw=X=>Math.max(20,...X.map(Bk=>Math.max(0,...Bk.map(vw))))+1;
     const rows=P.map(([x,y])=>{const X=x!=null?A[x]:null,Y=y!=null?B[y]:null,same=X&&Y&&X.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===Y.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';return `<div class="cmp-row${same?' same':''}">${side(X,Y)}<div class="cmp-mid"></div>${side(Y,X)}</div>`}).join('');
     box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⇄ 리듬악보 파일 비교</b>
-      <div class="pk-bar"><select data-fa>${opt(a)}</select><b>⇄</b><select data-fb>${opt(b)}</select><span class="mt cmp-info">다른 곳 ${nd}묶음</span><label class="check"><input type="checkbox" data-fo ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-fx>닫기</button></div>
+      <div class="pk-bar"><select data-fa>${opt(a)}</select><b>⇄</b><select data-fb>${opt(b)}</select><span class="mt cmp-info">다른 곳 ${nd}묶음</span><label class="check"><input type="checkbox" data-fo ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-fcmp title="오른쪽 파일을 원곡에서 만든 악보와 비교">⚖ 오른쪽을 원곡과 비교</button><button class="ghost sm" data-fx>닫기</button></div>
       <div class="cmp-ls" style="--lw:${cw(A)}ch;--rw:${cw(B)}ch"><div class="cmp-row cmp-hd"><b>왼쪽</b><span></span><b>오른쪽</b></div>${rows}</div></div>`;
     requestAnimationFrame(()=>{const ls=box.querySelector('.cmp-ls');if(!ls)return;ls.style.fontSize='13px';let fs=13;for(let t=0;t<6&&ls.scrollWidth>ls.clientWidth+1&&fs>6;t++){fs=Math.max(6,fs*ls.clientWidth/ls.scrollWidth*0.98);ls.style.fontSize=fs.toFixed(2)+'px'}})};
-  box.onclick=e=>{if(e.target.closest('[data-fx]'))close()};
+  box.onclick=e=>{if(e.target.closest('[data-fx]'))close();if(e.target.closest('[data-fcmp]')){close();edRhyCompare(song,b).then(v=>{if(v)edLoad(song)})}};
   box.onchange=e=>{if(e.target.matches('[data-fa]')){a=e.target.value;draw()}else if(e.target.matches('[data-fb]')){b=e.target.value;draw()}else if(e.target.matches('[data-fo]')){onlyDiff=e.target.checked;draw()}};
   box.innerHTML='<div class="cmp"><p class="pk-sum">읽는 중…</p></div>';await draw();
 }
@@ -4244,7 +4247,7 @@ function rhyNorm(raw,opt){
 }
 async function ceGetRhythm(title){
   const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(title),{cache:'no-store'})).json();
-  const x=(m.inputs||[]).find(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file));if(!x)return null;
+  const x=(CE.rhyPick&&(m.inputs||[]).find(x=>x.file===CE.rhyPick))||(m.inputs||[]).find(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file));if(!x)return null;   /* CE.rhyPick: ⚖ 비교에서 고른 파일 */
   const dec=rhyDecode(await (await fetch(ceUrl('입력',x.file),{cache:'no-store'})).arrayBuffer()),nm=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)});   /* 우리 규칙으로 정리한 뒤 (원본 파일은 그대로) */
   if(dec.enc!=='utf-8')nm.changes.unshift('파일 형식: '+dec.enc+' → UTF-8');
   const lines=ceRhyParse(nm.text);
