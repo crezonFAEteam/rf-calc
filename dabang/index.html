@@ -364,7 +364,8 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars{max-height:min(62vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;scrollbar-gutter:stable;align-content:flex-start}#alRef pre.al-bar{margin:0;font-size:1em;line-height:1.3;flex:0 0 auto;overflow:visible}#alRefTr td{max-width:0}#alRefTr .al-ref{width:calc(100vw - 48px);max-width:100%;box-sizing:border-box}@media (min-width:700px){#alRefTr .al-ref{width:auto}}#alRef pre{max-width:100%}
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
-.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.ed-pick.cmp-full .cmp-ls{flex:1 1 auto;max-height:none;min-height:0}.cmp>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp .pk-bar{flex-wrap:nowrap}.cmp .cmp-info{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.cmp .pk-bar select{max-width:34vw;font-size:.85rem}
+.ed-pick.cmp-full .cmp-ls{flex:1 1 auto;max-height:none;min-height:0}.cmp>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp .pk-bar{flex-wrap:nowrap}.cmp .cmp-info{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);border-top:0!important}.cmp-hd b{font-size:12px;white-space:nowrap}
 .cmp-row{display:grid;grid-template-columns:var(--lw) auto var(--rw);justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:4px 0;width:max-content;min-width:100%}.cmp-row.same{opacity:.6}
 .cmp-blk{font:inherit;line-height:1.45;font-family:ui-monospace,'D2Coding',monospace;white-space:pre;overflow:visible;min-width:0;outline:none;border-radius:4px}.cmp-blk[data-sd]:focus{box-shadow:0 0 0 2px #1a73e8;background:#fff}.cmp .cmp-ls:not(.u){font-size:13px}.cmp-mid .ghost{padding:2px 9px;min-width:2.4em}.cmp-pl.on{background:var(--accent-fill);color:var(--on-accent)}.cmp-mid{min-width:0!important;width:3.2em}.u-ta{width:100%;font:12.5px/1.5 ui-monospace,monospace}.cmp-blk.none{color:var(--muted);font-style:italic}
@@ -1181,7 +1182,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 14:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 15:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3594,7 +3595,7 @@ const ED_KINDS=[
   {k:'video',n:'매체영상',d:'영상 (mp4 …) — 소리를 뽑아 분석',add:[['파일 추가','video/*,.mp4,.mkv,.mov,.avi,.m4v,.wmv']]},
   {k:'link',n:'매체링크',d:'유튜브 등 주소 + 받은 원음',add:[['링크 추가','@link']]},
   {k:'rec',n:'매체녹음',d:'탭 소리 녹음 — 재생되는 소리를 원음 그대로',add:[['🔴 녹음','@rec']]},
-  {k:'jj',n:'리듬악보',d:'리듬악보 TXT — 코드 · 가사 · 박자',add:[['TXT 추가','.txt,text/plain'],['붙여넣기','@paste'],['잔잔','@zz'],['⚖ 원곡과 비교','@cmp']]},
+  {k:'jj',n:'리듬악보',d:'리듬악보 TXT — 코드 · 가사 · 박자',add:[['TXT 추가','.txt,text/plain'],['붙여넣기','@paste'],['잔잔','@zz'],['⚖ 원곡과 비교','@cmp'],['⇄ 파일 비교','@fdiff']]},
   {k:'gt',n:'기타악보',d:'기타 악보 PDF — 코드 · 가사 (스캔도 읽음)',add:[['PDF 추가','application/pdf,.pdf']]},
   {k:'tab',n:'기타타브',d:'기타 TAB 악보 PDF — 주법 · 전주 · 간주 · 후주',add:[['PDF 추가','application/pdf,.pdf']]}];
 const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · 영상 · 링크 &gt; 기타타브 &gt; 기타악보)<br>
@@ -3970,6 +3971,40 @@ function edRhyCompare(song){
       if(!Rb.length){say('원곡 분석으로 리듬악보를 만들지 못했습니다.');return}draw()}}).then(ok=>{if(ok===false)say('원곡 분석 결과를 읽지 못했습니다 — [분석] 탭에서 곡 분석을 먼저 하세요.')});
   });
 }
+/* ⇄ 파일 비교: 입력의 리듬악보 두 개(예: 원래 것 ↔ 고친 것)를 글자 그대로 나란히 — 묶음끼리 짝 · 다른 줄 분홍 · 다른 글자 빨강 (보기만) */
+async function edRhyFileDiff(song){
+  const box=sgEl('edPick'),m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null);
+  const F=((m&&m.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)).map(x=>x.file);
+  if(F.length<2){alert('비교할 리듬악보가 2개 이상 있어야 합니다.');return}
+  const isEd=f=>/\((원곡 비교|원곡에서 만든)\)\.txt$/i.test(f),isOrig=f=>/\(원본\)\.txt$/i.test(f);
+  let a=F.find(f=>!isEd(f)&&!isOrig(f))||F.find(f=>!isEd(f))||F[0],b=F.slice().reverse().find(f=>isEd(f)&&f!==a)||F.find(f=>f!==a);
+  const isCh=l=>{const t=l.trim().split(/[\s|]+/).filter(Boolean);return t.length&&t.every(x=>CH.test(chAlias(x)))},isNum=l=>/^[\d\s|]+$/.test(l.trim())&&/\d/.test(l),kind=l=>isCh(l)?'c':isNum(l)?'n':'t';
+  const blocks=t=>{const o=[];let cur=[];String(t).replace(/\r/g,'').replace(/^\ufeff/,'').split('\n').forEach(l=>{if(/^\s*#/.test(l))return;if(!l.trim()){if(cur.length){o.push(cur);cur=[]}return}cur.push(l.replace(/\s+$/,''))});if(cur.length)o.push(cur);return o};
+  const nz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lcs=(x,y)=>{let p=new Array(y.length+1).fill(0);for(const c0 of x){const c=[0];for(let j=1;j<=y.length;j++)c[j]=c0===y[j-1]?p[j-1]+1:Math.max(p[j],c[j-1]);p=c}return p[y.length]};
+  const txtOf=B=>nz(B.filter(l=>kind(l)==='t').join('')),chOf=B=>B.filter(l=>kind(l)==='c').join(' ').trim().split(/\s+/).filter(Boolean);
+  const sim=(A,B)=>{const x=txtOf(A),y=txtOf(B);if(x.length>=2&&y.length>=2)return lcs(x,y)/Math.max(x.length,y.length);const p=chOf(A),q=chOf(B);return p.length&&q.length?0.8*lcs(p,q)/Math.max(p.length,q.length):0};
+  const mark=(x0,y0)=>{const x=[...x0],y=[...y0],n=x.length,mm=y.length,D=[...Array(n+1)].map(()=>new Int16Array(mm+1));for(let i=n-1;i>=0;i--)for(let j=mm-1;j>=0;j--)D[i][j]=x[i]===y[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+    let i=0,j=0,o='';while(i<n){if(j<mm&&x[i]===y[j]){o+=esc(x[i]);i++;j++}else if(j<mm&&D[i][j+1]>=D[i+1][j])j++;else{o+='<s class="dx">'+(x[i]===' '?' ':esc(x[i]))+'</s>';i++}}return o};
+  const side=(A,O)=>{if(!A)return '<div class="cmp-blk none">(없음)</div>';const ok=O?O.slice():[];return '<div class="cmp-blk">'+A.map(l=>{const k=kind(l),q=ok.findIndex(z=>kind(z)===k),o=q>=0?ok.splice(q,1)[0]:null,eq=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();return `<div class="cmp-ln ${eq?'':'df'}">${o==null?esc(l)||'&nbsp;':eq?esc(l):mark(l,o)}</div>`}).join('')+'</div>'};
+  const read=async f=>rhyDecode(await (await fetch(SG_HELPER+'/song/'+encodeURIComponent(song)+'/'+encodeURIComponent('입력')+'/'+encodeURIComponent(f),{cache:'no-store'})).arrayBuffer()).text;
+  let onlyDiff=false;box.hidden=false;box.classList.add('cmp-full');box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';
+  const close=()=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom=''};
+  let cp=F[0];F.forEach(f=>{let i=0;while(i<cp.length&&i<f.length&&cp[i]===f[i])i++;cp=cp.slice(0,i)});cp=cp.slice(0,Math.max(0,cp.lastIndexOf(' ')+1));   /* 겹치는 앞부분은 빼고 다른 부분만 */
+  const opt=v=>F.map(f=>`<option value="${esc(f)}"${f===v?' selected':''} title="${esc(f)}">${esc((cp.length>8?'… ':'')+(f.slice(cp.length).replace(/\.txt$/i,'')||f))}</option>`).join('');
+  const draw=async()=>{const A=blocks(await read(a)),B=blocks(await read(b));
+    const n=A.length,mm=B.length,D=[...Array(n+1)].map(()=>new Float32Array(mm+1)),K=[...Array(n+1)].map(()=>new Int8Array(mm+1));
+    for(let i=1;i<=n;i++)for(let j=1;j<=mm;j++){const sm=sim(A[i-1],B[j-1]),v=sm>=0.35?D[i-1][j-1]+sm:-1;let best=D[i-1][j],k=1;if(D[i][j-1]>best){best=D[i][j-1];k=2}if(v>best){best=v;k=3}D[i][j]=best;K[i][j]=k}
+    const P=[];let i=n,j=mm;while(i>0||j>0){if(i>0&&j>0&&K[i][j]===3){P.push([i-1,j-1]);i--;j--}else if(j>0&&(i===0||K[i][j]===2)){P.push([null,j-1]);j--}else{P.push([i-1,null]);i--}}P.reverse();
+    let nd=0;const vw=l=>{let w=0;for(const c of l)w+=ceVW(c);return w},cw=X=>Math.max(20,...X.map(Bk=>Math.max(0,...Bk.map(vw))))+1;
+    const rows=P.map(([x,y])=>{const X=x!=null?A[x]:null,Y=y!=null?B[y]:null,same=X&&Y&&X.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===Y.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';return `<div class="cmp-row${same?' same':''}">${side(X,Y)}<div class="cmp-mid"></div>${side(Y,X)}</div>`}).join('');
+    box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⇄ 리듬악보 파일 비교</b>
+      <div class="pk-bar"><select data-fa>${opt(a)}</select><b>⇄</b><select data-fb>${opt(b)}</select><span class="mt cmp-info">다른 곳 ${nd}묶음</span><label class="check"><input type="checkbox" data-fo ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-fx>닫기</button></div>
+      <div class="cmp-ls" style="--lw:${cw(A)}ch;--rw:${cw(B)}ch"><div class="cmp-row cmp-hd"><b>왼쪽</b><span></span><b>오른쪽</b></div>${rows}</div></div>`;
+    requestAnimationFrame(()=>{const ls=box.querySelector('.cmp-ls');if(!ls)return;ls.style.fontSize='13px';let fs=13;for(let t=0;t<6&&ls.scrollWidth>ls.clientWidth+1&&fs>6;t++){fs=Math.max(6,fs*ls.clientWidth/ls.scrollWidth*0.98);ls.style.fontSize=fs.toFixed(2)+'px'}})};
+  box.onclick=e=>{if(e.target.closest('[data-fx]'))close()};
+  box.onchange=e=>{if(e.target.matches('[data-fa]')){a=e.target.value;draw()}else if(e.target.matches('[data-fb]')){b=e.target.value;draw()}else if(e.target.matches('[data-fo]')){onlyDiff=e.target.checked;draw()}};
+  box.innerHTML='<div class="cmp"><p class="pk-sum">읽는 중…</p></div>';await draw();
+}
 async function edAdd(k,i){
   const song=ED.song;if(!song)return;const a=ED_KINDS.find(x=>x.k===k).add[i][1];
   try{
@@ -3978,6 +4013,7 @@ async function edAdd(k,i){
     if(a==='@rec'){SG.recTarget=song;sgRecord();return}
     if(a==='@paste'){if(await edPasteRhy(song))return edLoad(song);return}
     if(a==='@cmp'){if(await edRhyCompare(song))return edLoad(song);return}
+    if(a==='@fdiff'){await edRhyFileDiff(song);return}
     if(a==='@zz'){if(await edZanzan(song))return edLoad(song);return}
     if(a==='@adlib'){const t=document.getElementById('adSrc').value;if(!t.trim()){alert('애드립 탭의 코드 진행이 비어 있습니다.');return}
       await edApi('/song-file',{song,kind:'chords'},t);return edLoad(song)}
