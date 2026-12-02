@@ -366,6 +366,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
 .cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.cmp-ls.sm2 .cmp-row{grid-template-columns:1fr auto 1fr;width:auto;min-width:0}.cmp-ls.sm2 .cmp-blk{white-space:pre-wrap;word-break:break-all;font-size:10.5px}.cmp-ls.sm2 .cmp-mid{width:auto}.cmp-ls.sm2 .cmp-mid .ghost{padding:1px 5px;min-width:0;min-height:0;font-size:.75rem}.cmp-ls.sm2 .cmp-hd b{font-size:10px;white-space:normal}
 .ed-pick.cmp-full:fullscreen{background:var(--surface)}
+.cmp-ls:not(.u) .cmp-mid{gap:.12em!important;justify-content:flex-start!important;min-width:0!important;width:auto!important}.cmp-ls:not(.u) .cmp-mid .ghost{font-size:1em!important;height:1.42em;min-height:0!important;line-height:1;padding:0 .55em!important;border-radius:.4em;min-width:2.2em!important}.cmp-ls:not(.u) .cmp-row{align-items:start}   /* 가운데 단추 = 글 한 줄 높이 (줄 높이가 단추 때문에 늘지 않게) */
 @media (max-height:520px){.ed-pick.cmp-full>div{padding:4px 8px}.cmp>b,.cmp .cmp-info,.cmp>select{display:none}.cmp .pk-bar{flex-wrap:nowrap;overflow-x:auto;margin:2px 0;gap:4px;scrollbar-width:none}.cmp .pk-bar::-webkit-scrollbar{display:none}.cmp .pk-bar>*{flex:0 0 auto}.cmp .pk-bar .play,.cmp .pk-bar .ghost{padding:3px 9px;font-size:.78rem;min-height:0}.cmp .pk-bar .check{font-size:.78rem}.cmp-mid{flex-direction:row!important;flex-wrap:wrap;width:auto!important;align-content:center}.cmp-mid .ghost{padding:1px 6px;min-height:0}}
 .ed-ph{border:1.5px solid var(--accent,#c98a1a);border-radius:12px;padding:8px 10px;margin:6px 0}
 .cmp .pk-bar select,.cmp>select{max-width:34vw;font-size:.85rem}.cmp>select{margin-left:8px}
@@ -1186,7 +1187,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 22:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 22:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
