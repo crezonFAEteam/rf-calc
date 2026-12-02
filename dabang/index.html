@@ -364,7 +364,8 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #alRef .al-bars{max-height:min(62vh,560px);overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;scrollbar-gutter:stable;align-content:flex-start}#alRef pre.al-bar{margin:0;font-size:1em;line-height:1.3;flex:0 0 auto;overflow:visible}#alRefTr td{max-width:0}#alRefTr .al-ref{width:calc(100vw - 48px);max-width:100%;box-sizing:border-box}@media (min-width:700px){#alRefTr .al-ref{width:auto}}#alRef pre{max-width:100%}
 #alRef .chip{font-size:.78rem;padding:2px 9px;min-height:0}
 #alRef .al-bars span.now{background:#ffd400!important;color:#111!important;border-radius:2px;box-shadow:0 0 0 2px #ffd400}
-.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.cmp .pk-bar select,.cmp>select{max-width:34vw;font-size:.85rem}.cmp>select{margin-left:8px}
+.cmp .cmp-ls{max-height:65vh;overflow:auto;margin-top:6px}.ed-pick.cmp-full{padding:0;overflow:hidden}.ed-pick.cmp-full>div{max-width:none;width:100vw;height:100vh;border-radius:0;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 12px}.ed-ph{border:1.5px solid var(--accent,#c98a1a);border-radius:12px;padding:8px 10px;margin:6px 0}
+.cmp .pk-bar select,.cmp>select{max-width:34vw;font-size:.85rem}.cmp>select{margin-left:8px}
 .ed-pick.cmp-full .cmp-ls{flex:1 1 auto;max-height:none;min-height:0}.cmp>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp .pk-bar{flex-wrap:nowrap}.cmp .cmp-info{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);border-top:0!important}.cmp-hd b{font-size:12px;white-space:nowrap}
 .cmp-row{display:grid;grid-template-columns:var(--lw) auto var(--rw);justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:4px 0;width:max-content;min-width:100%}.cmp-row.same{opacity:.6}
@@ -1182,7 +1183,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 21:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3606,6 +3607,18 @@ async function edApi(path,o,body){
   const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('도우미 응답 '+r.status));return j;
 }
 const ED_EMPTY={title:'',inputs:[],analysis:[],final:[{folder:'기타반주보정',files:[]},{folder:'기타솔로',files:[]},{folder:'휴대폰 공유파일',files:[]}],phone:{},media:null};
+/* 📱 폰 곡편집 (PC 없이): 이 폰에서 간이 분석한 곡 — 리듬악보 넣기(붙여넣기 · 🎼 잔잔 · TXT) · ⚖ 원곡과 비교 · 곡연습 */
+async function edPhone(){const box=sgEl('edUpdBox');const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
+  box.innerHTML=`<div class="ed-ph"><b>📱 폰 곡편집 (PC 없이)</b>
+    <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button></div>
+    ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
+    <p class="mt" style="margin-top:6px">곡 분석(트랙 · 가사 · TAB) · PC 곡 목록 · 링크 분석은 PC 분석 도우미가 필요합니다.</p></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-edph]');if(!b)return;const a=b.dataset.edph;
+  if(a==='new'){sgEl('sgFileIn').click();document.querySelector('[data-tab="song"]')?.click();return}
+  try{await sgOpenKey('d:'+b.dataset.k)}catch(er){alert('곡을 열지 못했습니다: '+(er.message||er));return}
+  if(a==='play'){document.querySelector('[data-tab="song"]')?.click();return}
+  if(a==='rhy'){sgRhyIn();return}
+  if(a==='cmp'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt})}});
 function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈대(버튼은 막힘) */
   const o=sgEl('edOff');o.hidden=!msg;o.innerHTML=msg||'';
   const dis=!!msg;['edSong','edOpenSong','edOpenDir','edImpFile','edImpLink','edImpRec'].forEach(i=>sgEl(i).disabled=dis);
@@ -3621,7 +3634,7 @@ async function edShow(){
   edTab();sgEl('edUpdBox').innerHTML='';
   let ping=null;if(!sgPhone())try{ping=await (await fetch(SG_HELPER+'/ping',{cache:'no-store',signal:AbortSignal.timeout(1500)})).json()}catch(e){}
   sgEl('edRestart').hidden=!(ping&&ping.restart);
-  if(!ping||ping.app!=='saygita'){edState(sgPhone()?'곡편집은 PC 분석 도우미가 필요합니다.<br>· 같은 와이파이에서 PC 분석 도우미의 <b>[📱 아이패드 · 폰에서 접속]</b>을 켜고, 이 폰 브라우저에서 <b>PC 주소</b>(예: <b>http://192.168.0.120:52525</b> — PC 곡편집에 표시)로 열면 곡편집 · PC 곡 목록 · 링크 분석을 쓸 수 있습니다.':'PC 분석 도우미가 응답하지 않습니다.<br>· <b>이 PC에 설치되어 있으면</b>: 바탕화면 [쎄이기타 분석 도우미]를 눌러 켠 뒤 [새로고침]<br>· <b>설치되어 있지 않으면</b>: <button class="play" data-sghelper>⬇ 분석 도우미 설치 파일 받기 (암호)</button> → 압축 풀기 → <b>설치하기.bat</b> 더블클릭 ("PC 보호" 창이 뜨면 [추가 정보] → [실행]) → 약 3GB · 10~30분 → 가사 읽기 Y · 자동 시작 Y → 끝나면 이 화면에서 [새로고침]'+(location.protocol==='https:'?'<br><span class="mt">설치했는데도 응답이 없으면: 주소창 왼쪽 자물쇠 → “로컬 네트워크 액세스” 허용, 또는 <a href="http://127.0.0.1:52525/" target="_blank" rel="noopener">http://127.0.0.1:52525</a> 로 여세요</span>':''));ED.list=null;edRender();sgEl('edPaths').textContent='';return}
+  if(!ping||ping.app!=='saygita'){edState(sgPhone()?'곡편집은 PC 분석 도우미가 필요합니다.<br>· 같은 와이파이에서 PC 분석 도우미의 <b>[📱 아이패드 · 폰에서 접속]</b>을 켜고, 이 폰 브라우저에서 <b>PC 주소</b>(예: <b>http://192.168.0.120:52525</b> — PC 곡편집에 표시)로 열면 곡편집 · PC 곡 목록 · 링크 분석을 쓸 수 있습니다.':'PC 분석 도우미가 응답하지 않습니다.<br>· <b>이 PC에 설치되어 있으면</b>: 바탕화면 [쎄이기타 분석 도우미]를 눌러 켠 뒤 [새로고침]<br>· <b>설치되어 있지 않으면</b>: <button class="play" data-sghelper>⬇ 분석 도우미 설치 파일 받기 (암호)</button> → 압축 풀기 → <b>설치하기.bat</b> 더블클릭 ("PC 보호" 창이 뜨면 [추가 정보] → [실행]) → 약 3GB · 10~30분 → 가사 읽기 Y · 자동 시작 Y → 끝나면 이 화면에서 [새로고침]'+(location.protocol==='https:'?'<br><span class="mt">설치했는데도 응답이 없으면: 주소창 왼쪽 자물쇠 → “로컬 네트워크 액세스” 허용, 또는 <a href="http://127.0.0.1:52525/" target="_blank" rel="noopener">http://127.0.0.1:52525</a> 로 여세요</span>':''));ED.list=null;edRender();sgEl('edPaths').textContent='';if(sgPhone())edPhone();return}
   if(!ping.edit){edState('PC 분석 도우미가 <b>예전 버전</b>으로 켜져 있어 곡편집을 쓸 수 없습니다. 도우미 창(검은 창)을 닫고 <b>"분석 도우미 켜기.bat"</b>으로 다시 켠 뒤 [새로고침]을 누르세요. (새 파일은 이미 설치되어 있습니다) — 다른 PC에 예전에 설치했다면 <button class="ghost sm" data-sghelper>⬇ 새 설치 파일 받기 (암호)</button> 로 받아 <b>설치하기.bat</b> 를 다시 실행하세요 (이어서 설치 · 곡 폴더는 그대로).');ED.list=null;edRender();sgEl('edPaths').textContent='';return}
   edState(null);
   try{
