@@ -1181,7 +1181,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-02 12:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3918,7 +3918,7 @@ function edRhyCompare(song){
       const rows=pairs.map(([a,b],k)=>{const A=a!=null?L[a]:null,B=b!=null?Rb[b]:null,same=A&&B&&A.map(l=>l.replace(/\s+/g,' ').trim()).join('\n')===B.map(l=>l.replace(/\s+/g,' ').trim()).join('\n');if(!same)nd++;if(onlyDiff&&same)return '';if(NAR)return uni(A,B,k,same);
         return `<div class="cmp-row${same?' same':''}">${side(A,B,'L',a)}<div class="cmp-mid">${rngOf(k)?`<button class="ghost sm cmp-pl${PL&&PL.k===k?' on':''}" data-cmpp="${k}" title="이 구간 원곡 듣기 (다시 누르면 멈춤)">▶</button>`:''}${B&&!same?`<button class="ghost sm" data-cmpu="${k}" title="오른쪽(원곡) 묶음을 왼쪽으로 복사">←</button>`:''}${A&&!same?`<button class="ghost sm" data-cmpr="${k}" title="왼쪽 묶음을 오른쪽으로 복사">→</button>`:''}${A&&!B?`<button class="ghost sm" data-cmpx="${k}" title="왼쪽에서 이 묶음 빼기">✕</button>`:''}</div>${side(B,A,'R',b)}</div>`}).join('');
       box.innerHTML=`<div class="cmp"><b>${esc(song)} — ⚖ 원곡과 비교</b>
-        <div class="pk-bar"><span class="mt cmp-info"><span class="pc-only">왼쪽 = ${esc(CE.rhy.file||'리듬악보')} · 오른쪽 = 원곡 분석으로 만든 리듬악보 (코드는 왼쪽 키로) · </span>다른 곳 ${nd}묶음</span><span style="flex:1"></span><label class="check"><input type="checkbox" data-cmplp ${loop?'checked':''}> 구간 반복</label><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-pk="cancel">닫기</button><button class="play" data-pk="save">💾 왼쪽을 리듬악보로 저장</button></div>
+        <div class="pk-bar"><span class="mt cmp-info"><span class="pc-only">왼쪽 = ${esc(CE.rhy.file||'리듬악보')} · 오른쪽 = 원곡 분석으로 만든 리듬악보 (코드는 왼쪽 키로) · </span>다른 곳 ${nd}묶음</span><span style="flex:1"></span><label class="check"><input type="checkbox" data-cmplp ${loop?'checked':''}> 구간 반복</label><label class="check"><input type="checkbox" data-cmpf ${onlyDiff?'checked':''}> 다른 곳만</label><button class="ghost sm" data-pk="cancel">닫기</button><button class="play" data-pk="save" title="왼쪽 글을 '(원곡 비교).txt' 로 저장하고 그것을 사용">💾 왼쪽(리듬악보) 저장</button><button class="play" data-pk="saveR" title="오른쪽 글을 '(원곡에서 만든).txt' 로 저장하고 그것을 사용">💾 오른쪽(원곡) 저장</button></div>
         ${NAR?`<div class="cmp-ls u"><div class="u-lg"><span class="m">− 리듬악보 (고칠 것)</span> <span class="p">+ 원곡에서 만든 것</span></div>${rows}</div>`:`<div class="cmp-ls" style="--lw:${lw}ch;--rw:${rw}ch"><div class="cmp-row cmp-hd"><b>리듬악보 (고칠 것)</b><span></span><b>원곡에서 만든 것</b></div>${rows}</div>`}</div>`};
     fit=()=>{const ls=box.querySelector('.cmp-ls:not(.u)');if(!ls)return;ls.style.fontSize='13px';const rw=[...ls.querySelectorAll('.cmp-row')].reduce((a,r)=>Math.max(a,r.scrollWidth),0),cw=ls.clientWidth-4,mid=(ls.querySelector('.cmp-mid')||{offsetWidth:40}).offsetWidth+12;
       if(rw>cw){let fs=Math.max(6,13*(cw-mid)/(rw-mid));ls.style.fontSize=fs.toFixed(2)+'px';for(let t=0;t<5&&ls.scrollWidth>ls.clientWidth+1&&fs>6;t++){fs=Math.max(6,fs*(ls.clientWidth-mid)/(ls.scrollWidth-mid)*0.98);ls.style.fontSize=fs.toFixed(2)+'px'}}};   /* 실제로 재서 다시 맞춤 */   /* 창 폭에 맞춤 */
@@ -3934,12 +3934,12 @@ function edRhyCompare(song){
       if(t.dataset.pk==='cancel')return done(false);
       if(t.dataset.cmpu!=null){const [a,b]=pairs[+t.dataset.cmpu];if(a!=null){L[a]=Rb[b].slice();if(!LR[a])LR[a]=RR[b]}else{let ins=0;for(let k=+t.dataset.cmpu-1;k>=0;k--)if(pairs[k][0]!=null){ins=pairs[k][0]+1;break}L.splice(ins,0,Rb[b].slice());LR.splice(ins,0,RR[b]||null)}draw();return}
       if(t.dataset.cmpx!=null){const [a]=pairs[+t.dataset.cmpx];if(a!=null){L.splice(a,1);LR.splice(a,1)}draw();return}
-      if(t.dataset.pk==='save'){t.disabled=true;t.textContent='저장하는 중…';
-        try{const txt='\ufeff'+L.map(B=>B.join('\r\n')).join('\r\n\r\n')+'\r\n',base=String(CE.rhy.file||'리듬악보').replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'').replace(/\s*\(원곡 비교\)$/,'').replace(/[\\/:*?"<>|]/g,' ').trim();
-          const r=await edApi('/song-file',{song,kind:'jj',name:base+' (원곡 비교).txt'},new Blob([txt],{type:'text/plain;charset=utf-8'}));
+      if(t.dataset.pk==='save'||t.dataset.pk==='saveR'){const RS=t.dataset.pk==='saveR',lab=t.textContent;t.disabled=true;t.textContent='저장하는 중…';
+        try{const txt='\ufeff'+(RS?Rb:L).map(B=>B.join('\r\n')).join('\r\n\r\n')+'\r\n',base=String(CE.rhy.file||'리듬악보').replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'').replace(/\s*\(원곡 비교\)$/,'').replace(/[\\/:*?"<>|]/g,' ').trim();
+          const r=await edApi('/song-file',{song,kind:'jj',name:base.replace(/\s*\(원곡에서 만든\)$/,'')+(RS?' (원곡에서 만든).txt':' (원곡 비교).txt')},new Blob([txt],{type:'text/plain;charset=utf-8'}));
           const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null),mine=r&&r.file?r.file.split(/[\\/]/).pop():'';
           for(const x of (m&&m.inputs)||[])if((x.kind==='jj'||x.kind==='chords')&&x.file!==mine&&x.use!==false)await edApi('/song-use',{song,file:x.file,use:'0'},'').catch(()=>{});
-          done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent='💾 왼쪽을 리듬악보로 저장'}}};
+          done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent=lab}}};
     ceOpen(song,false,{quiet:true,say:m=>say(m),done:async()=>{const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
       try{const dec=rhyDecode(await (await fetch(ceUrl('입력',Rs.file),{cache:'no-store'})).arrayBuffer());Ltxt0=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)}).text}catch(er){say('리듬악보 파일을 읽지 못했습니다: '+esc(er.message||er));return}
       /* 원곡으로 만든 리듬악보 (박 자리 그대로) → 글 · 코드는 왼쪽 키로 */
