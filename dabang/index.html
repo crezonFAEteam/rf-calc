@@ -368,6 +368,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 .ed-pick.cmp-full:fullscreen{background:var(--surface)}
 .cmp-ls:not(.u) .cmp-mid{gap:.12em!important;justify-content:flex-start!important;min-width:0!important;width:auto!important}.cmp-ls:not(.u) .cmp-mid .ghost{font-size:1em!important;height:1.42em;min-height:0!important;line-height:1;padding:0 .55em!important;border-radius:.4em;min-width:2.2em!important}.cmp-ls:not(.u) .cmp-row{align-items:start}   /* 가운데 단추 = 글 한 줄 높이 (줄 높이가 단추 때문에 늘지 않게) */
 @media (max-height:520px){.ed-pick.cmp-full>div{padding:4px 8px}.cmp>b,.cmp .cmp-info,.cmp>select{display:none}.cmp .pk-bar{flex-wrap:nowrap;overflow-x:auto;margin:2px 0;gap:4px;scrollbar-width:none}.cmp .pk-bar::-webkit-scrollbar{display:none}.cmp .pk-bar>*{flex:0 0 auto}.cmp .pk-bar .play,.cmp .pk-bar .ghost{padding:3px 9px;font-size:.78rem;min-height:0}.cmp .pk-bar .check{font-size:.78rem}.cmp-mid{flex-direction:row!important;flex-wrap:wrap;width:auto!important;align-content:center}.cmp-mid .ghost{padding:1px 6px;min-height:0}}
+#p-edit.ed-phone .ed-top:not(.ed-imp),#p-edit.ed-phone .ed-tabs,#p-edit.ed-phone #edBody{display:none}#p-edit.ed-phone #edOff{font-size:.8rem;opacity:.8}
 .ed-ph{border:1.5px solid var(--accent,#c98a1a);border-radius:12px;padding:8px 10px;margin:6px 0}
 .cmp .pk-bar select,.cmp>select{max-width:34vw;font-size:.85rem}.cmp>select{margin-left:8px}
 .ed-pick.cmp-full .cmp-ls{flex:1 1 auto;max-height:none;min-height:0}.cmp>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp .pk-bar{flex-wrap:nowrap}.cmp .cmp-info{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1187,7 +1188,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-02 22:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 09:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3555,14 +3556,14 @@ function sgCStrip(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;SG.cstrip=b.dataset.cs==='1';store.set('chordcalc-cstrip',SG.cstrip?'1':'0');const x=document.getElementById('sgCStrip');if(x)x.dataset.k='';sgCStrip()});
 (function(){const off=store.get('chordcalc-boardshow')==='0';const apply=v=>{document.body.classList.toggle('bd-off',!v);const c=document.getElementById('boardShow');if(c)c.checked=v};
   document.addEventListener('DOMContentLoaded',()=>apply(!off));document.addEventListener('change',e=>{if(e.target&&e.target.id==='boardShow'){store.set('chordcalc-boardshow',e.target.checked?'1':'0');apply(e.target.checked)}})})();
-/* ---------- 📱 폰 보기: PC 에서 같은 앱을 휴대폰 · 태블릿 폭으로 (화면에 맞춰 축소) — PC 곡 목록 · 도우미 그대로 ---------- */
+/* ---------- 📱 폰 보기: PC 에서 같은 앱을 휴대폰 · 태블릿 폭으로 (화면에 맞춰 축소) — 기본은 실제 폰처럼 PC 연결 없이 (🔌 로 켜면 PC 곡 목록 · 도우미) ---------- */
 const PH_DEV=[['iphone','아이폰 (390×844)',390,844],['small','작은 폰 (360×780)',360,780],['galaxy','갤럭시 (412×915)',412,915],['ipad','아이패드 (820×1180)',820,1180],['land','폰 가로 (844×390)',844,390]];
 function phOpen(dev){
   let ov=document.getElementById('phOv');const d=PH_DEV.find(x=>x[0]===dev)||PH_DEV[0];store.set('chordcalc-phdev',d[0]);const th=store.get('chordcalc-phtheme')||'dark';
   if(!ov){ov=document.createElement('div');ov.id='phOv';ov.className='ph-ov';document.body.appendChild(ov);
-    ov.addEventListener('click',e=>{const b=e.target.closest('[data-phdev],[data-phx],[data-phth]');if(!b)return;if(b.dataset.phx){ov.remove();document.body.style.overflow='';return}if(b.dataset.phth){store.set('chordcalc-phtheme',b.dataset.phth);phOpen(store.get('chordcalc-phdev')||'iphone');return}phOpen(b.dataset.phdev)})}
-  ov.innerHTML=`<div class="ph-bar">📱 폰 보기 ${PH_DEV.map(x=>`<button class="chip" data-phdev="${x[0]}" aria-pressed="${x[0]===d[0]}">${x[1]}</button>`).join('')}<button class="chip" data-phth="dark" aria-pressed="${th==='dark'}">🌙 어둡게</button><button class="chip" data-phth="light" aria-pressed="${th==='light'}">☀ 밝게</button><button class="chip" data-phx="1">닫기 ✕</button></div>
-    <div class="ph-wrap"><div class="ph-dev"><iframe title="폰 보기" src="${esc(location.href.split('#')[0])}" width="${d[2]}" height="${d[3]}"></iframe></div></div>`;
+    ov.addEventListener('click',e=>{const b=e.target.closest('[data-phdev],[data-phx],[data-phth],[data-phpc]');if(!b)return;if(b.dataset.phpc){store.set('chordcalc-phpc',store.get('chordcalc-phpc')==='1'?'0':'1');phOpen(store.get('chordcalc-phdev')||'iphone');return}if(b.dataset.phx){ov.remove();document.body.style.overflow='';return}if(b.dataset.phth){store.set('chordcalc-phtheme',b.dataset.phth);phOpen(store.get('chordcalc-phdev')||'iphone');return}phOpen(b.dataset.phdev)})}
+  ov.innerHTML=`<div class="ph-bar">📱 폰 보기 ${PH_DEV.map(x=>`<button class="chip" data-phdev="${x[0]}" aria-pressed="${x[0]===d[0]}">${x[1]}</button>`).join('')}<button class="chip" data-phpc="1" aria-pressed="${store.get('chordcalc-phpc')==='1'}" title="켜면 PC 분석 도우미와 연결된 채로 · 끄면 실제 폰처럼 PC 없이">🔌 PC 연결${store.get('chordcalc-phpc')==='1'?'':' 끔'}</button><button class="chip" data-phth="dark" aria-pressed="${th==='dark'}">🌙 어둡게</button><button class="chip" data-phth="light" aria-pressed="${th==='light'}">☀ 밝게</button><button class="chip" data-phx="1">닫기 ✕</button></div>
+    <div class="ph-wrap"><div class="ph-dev"><iframe title="폰 보기" src="${esc((()=>{const u=new URL(location.href);u.hash='';if(store.get('chordcalc-phpc')==='1')u.searchParams.delete('phsim');else u.searchParams.set('phsim','1');return u.href})())}" width="${d[2]}" height="${d[3]}"></iframe></div></div>`;
   document.body.style.overflow='hidden';
   {const f=ov.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentDocument.documentElement.dataset.theme=th}catch(e){}})}   /* 폰의 어두운 모드처럼 */
   const fit=()=>{const w=ov.querySelector('.ph-wrap'),dv=ov.querySelector('.ph-dev');if(!w||!dv)return;const k=Math.min(1,(w.clientHeight-10)/(d[3]+20),(w.clientWidth-10)/(d[2]+20));dv.style.transform=`scale(${k.toFixed(3)})`};
@@ -3612,7 +3613,7 @@ async function edApi(path,o,body){
 }
 const ED_EMPTY={title:'',inputs:[],analysis:[],final:[{folder:'기타반주보정',files:[]},{folder:'기타솔로',files:[]},{folder:'휴대폰 공유파일',files:[]}],phone:{},media:null};
 /* 📱 폰 곡편집 (PC 없이): 이 폰에서 간이 분석한 곡 — 리듬악보 넣기(붙여넣기 · 🎼 잔잔 · TXT) · ⚖ 원곡과 비교 · 곡연습 */
-async function edPhone(){const box=sgEl('edUpdBox');const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
+async function edPhone(){const box=sgEl('edUpdBox');sgEl('p-edit').classList.add('ed-phone');   /* 폰: PC 용 곡 고르기 · 입력 칸은 숨김 */const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
   box.innerHTML=`<div class="ed-ph"><b>📱 폰 곡편집 (PC 없이)</b>
     <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button></div>
     ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
@@ -5986,8 +5987,9 @@ async function sgOpenKey(v,quiet){
 sgEl('sgAuto').addEventListener('change',e=>{SG.auto=e.target.checked;store.set('chordcalc-sgauto',SG.auto?'1':'0');if(!SG.auto)sgEl('sgDeep').hidden=true});
 /* ---------- PC 분석 도우미(127.0.0.1:52525)가 켜져 있으면: 음원을 열 때 이어서 정밀 분석(트랙 분리 · 가사 · TAB) 자동 진행 ---------- */
 const SG_HELPER=(location.protocol==='http:'&&location.port==='52525')?location.origin:'http://127.0.0.1:52525';   /* 아이패드 · 폰이 PC 주소(…:52525)로 열면 그 PC 도우미 */
-function sgPhone(){return matchMedia('(pointer:coarse)').matches&&location.port!=='52525'}   /* 휴대폰은 간이 분석만 (PC 도우미는 PC에서) */
-async function sgHelperOn(){try{const r=await fetch(SG_HELPER+'/ping',{cache:'no-store',signal:AbortSignal.timeout(1500)});const j=await r.json();return SG.helperOn=!!(j&&j.app==='saygita')}catch(e){return SG.helperOn=false}}
+function phSim(){return /[?&]phsim=1\b/.test(location.search)}   /* PC '📱 폰 보기' 안에서 PC 연결 없이 폰처럼 */
+function sgPhone(){return phSim()||(matchMedia('(pointer:coarse)').matches&&location.port!=='52525')}   /* 휴대폰은 간이 분석만 (PC 도우미는 PC에서) */
+async function sgHelperOn(){if(phSim())return SG.helperOn=false;try{const r=await fetch(SG_HELPER+'/ping',{cache:'no-store',signal:AbortSignal.timeout(1500)});const j=await r.json();return SG.helperOn=!!(j&&j.app==='saygita')}catch(e){return SG.helperOn=false}}
 /* 링크(유튜브 등)로 분석: 도우미가 오디오만 받아 정밀 분석 → 끝나면 바로 열기 */
 async function sgUrlGo(){   /* PC 전용 (휴대폰에서는 버튼이 숨겨짐) */
   if(!(await sgHelperOn())){sgDeepUi('off');return}
