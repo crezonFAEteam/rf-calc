@@ -711,6 +711,7 @@ html.zz-on .tabs{background:color-mix(in srgb,#3d3c54 45%,var(--bg))!important}
 html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .rz.zzc{background:transparent;padding:2px 2px 0;border-radius:0}
 #p-song #sgSheet,#p-song #sgTab{max-height:calc(100dvh - var(--pinH,0px) - 52px)!important}@media (max-width:699px){#p-song .sg-view{margin-left:-10px;margin-right:-10px}#p-song #sgSheet,#p-song #sgTab{border-radius:8px;border-left-width:0;border-right-width:0}html.zz-on #p-song #sgTab{padding:6px 4px!important}}
 .fold{margin:0 0 10px;border-radius:10px}.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;background:#3d3c54;border:1px solid #57567a;border-radius:10px;padding:8px 12px;color:#fff}.fold>summary::-webkit-details-marker{display:none}.fold>summary b::before{content:'▶';display:inline-block;font-size:.75em;color:#cdc8f2;margin-right:6px;transition:transform .15s}.fold[open]>summary b::before{transform:rotate(90deg)}.fold .fold-tg{margin-left:auto;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.3);color:#ecebf7;border:1px solid rgba(255,255,255,.18)}.fold .fold-tg::after{content:'펼치기 ▼'}.fold[open] .fold-tg::after{content:'접기 ▲'}.fold[open]{background:color-mix(in srgb,#3d3c54 14%,var(--surface));border:1px solid color-mix(in srgb,#57567a 60%,var(--line))}.fold[open]>summary{border:0;border-radius:9px 9px 0 0}.fold-b{padding:8px 10px 6px}
+.board-bar:has(#boardCap),.board-bar+.legend{display:none!important}
 </style>
 </head>
 <body>
@@ -1207,7 +1208,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 02:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 02:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
