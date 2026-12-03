@@ -312,8 +312,8 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 #p-blues #blTab.fol-on,#p-adlib #adTab.fol-on{box-shadow:0 0 0 2px #2e9d5b}#p-blues #blTab.fol-pause,#p-adlib #adTab.fol-pause{box-shadow:0 0 0 2px rgba(224,162,30,.6)}
 #p-song .sg-ctl{padding:4px 0 2px}
 
-.ph-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,12,14,.88);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px}
-.ph-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;color:#eee;font-size:.9rem}.ph-bar .chip{background:#2a2d31;color:#eee;border-color:#444}.ph-bar .chip[aria-pressed=true]{background:#ffd400;color:#222}
+.ph-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,12,14,.88);display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 6px}.ph-wrap{justify-content:flex-start!important}.ph-dev{margin:0 auto;flex:0 0 auto}
+.ph-bar{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;justify-content:center;color:#eee;font-size:12px;max-width:100%;overflow-x:auto;flex:0 0 auto;white-space:nowrap}.ph-bar .chip{font-size:12px!important;padding:2px 8px!important;min-height:0!important;flex:0 0 auto}.ph-bar select{font-size:12px;padding:1px 2px;max-width:42vw;background:#2a2d31;color:#eee;border:1px solid #444;border-radius:6px}.ph-k{min-width:3em;text-align:center}.ph-bar .chip{background:#2a2d31;color:#eee;border-color:#444}.ph-bar .chip[aria-pressed=true]{background:#ffd400;color:#222}
 .ph-wrap{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;width:100%;overflow:auto}
 .ph-dev{border:10px solid #000;border-radius:28px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6);transform-origin:top center}.ph-dev iframe{display:block;border:0;border-radius:18px;background:#fff}
 .tab .tf{display:flex;flex-direction:column;gap:2px}
@@ -1189,7 +1189,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3561,14 +3561,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!
 const PH_DEV=[['iphone','아이폰 (390×844)',390,844],['small','작은 폰 (360×780)',360,780],['galaxy','갤럭시 (412×915)',412,915],['ipad','아이패드 (820×1180)',820,1180],['land','폰 가로 (844×390)',844,390]];
 function phOpen(dev){
   let ov=document.getElementById('phOv');const d=PH_DEV.find(x=>x[0]===dev)||PH_DEV[0];store.set('chordcalc-phdev',d[0]);const th=store.get('chordcalc-phtheme')||'dark';
-  if(!ov){ov=document.createElement('div');ov.id='phOv';ov.className='ph-ov';document.body.appendChild(ov);
-    ov.addEventListener('click',e=>{const b=e.target.closest('[data-phdev],[data-phx],[data-phth],[data-phpc]');if(!b)return;if(b.dataset.phpc){store.set('chordcalc-phpc',store.get('chordcalc-phpc')==='1'?'0':'1');phOpen(store.get('chordcalc-phdev')||'iphone');return}if(b.dataset.phx){ov.remove();document.body.style.overflow='';return}if(b.dataset.phth){store.set('chordcalc-phtheme',b.dataset.phth);phOpen(store.get('chordcalc-phdev')||'iphone');return}phOpen(b.dataset.phdev)})}
-  ov.innerHTML=`<div class="ph-bar">📱 폰 보기 ${PH_DEV.map(x=>`<button class="chip" data-phdev="${x[0]}" aria-pressed="${x[0]===d[0]}">${x[1]}</button>`).join('')}<button class="chip" data-phpc="1" aria-pressed="${store.get('chordcalc-phpc')==='1'}" title="켜면 PC 분석 도우미와 연결된 채로 · 끄면 실제 폰처럼 PC 없이">🔌 PC 연결${store.get('chordcalc-phpc')==='1'?'':' 끔'}</button><button class="chip" data-phth="dark" aria-pressed="${th==='dark'}">🌙 어둡게</button><button class="chip" data-phth="light" aria-pressed="${th==='light'}">☀ 밝게</button><button class="chip" data-phx="1">닫기 ✕</button></div>
+  if(!ov){ov=document.createElement('div');ov.id='phOv';ov.className='ph-ov';document.body.appendChild(ov);ov.addEventListener('change',e=>{if(e.target.matches('[data-phsel]'))phOpen(e.target.value)});
+    ov.addEventListener('click',e=>{const b=e.target.closest('[data-phdev],[data-phx],[data-phth],[data-phpc],[data-phz]');if(!b)return;if(b.dataset.phz){const v=Math.max(0.4,Math.min(4,(+(store.get('chordcalc-phk')||1)||1)*(+b.dataset.phz>0?1.15:1/1.15)));store.set('chordcalc-phk',String(Math.round(v*100)/100));ov._fit&&ov._fit();const t=ov.querySelector('.ph-k');if(t)t.textContent=Math.round(v*100)+'%';return}if(b.dataset.phpc){store.set('chordcalc-phpc',store.get('chordcalc-phpc')==='1'?'0':'1');phOpen(store.get('chordcalc-phdev')||'iphone');return}if(b.dataset.phx){ov.remove();document.body.style.overflow='';return}if(b.dataset.phth){store.set('chordcalc-phtheme',b.dataset.phth);phOpen(store.get('chordcalc-phdev')||'iphone');return}phOpen(b.dataset.phdev)})}
+  const pk=+(store.get('chordcalc-phk')||1)||1;
+  ov.innerHTML=`<div class="ph-bar">📱 <select data-phsel>${PH_DEV.map(x=>`<option value="${x[0]}"${x[0]===d[0]?' selected':''}>${x[1]}</option>`).join('')}</select><button class="chip" data-phz="-1" title="폰 작게">－</button><span class="ph-k">${Math.round(pk*100)}%</span><button class="chip" data-phz="1" title="폰 크게">＋</button><button class="chip" data-phpc="1" aria-pressed="${store.get('chordcalc-phpc')==='1'}" title="켜면 PC 분석 도우미와 연결된 채로 · 끄면 실제 폰처럼 PC 없이">🔌 PC 연결${store.get('chordcalc-phpc')==='1'?'':' 끔'}</button><button class="chip" data-phth="${th==='dark'?'light':'dark'}">${th==='dark'?'🌙':'☀'}</button><button class="chip" data-phx="1">닫기 ✕</button></div>
     <div class="ph-wrap"><div class="ph-dev"><iframe title="폰 보기" src="${esc((()=>{const u=new URL(location.href);u.hash='';if(store.get('chordcalc-phpc')==='1')u.searchParams.delete('phsim');else u.searchParams.set('phsim','1');return u.href})())}" width="${d[2]}" height="${d[3]}"></iframe></div></div>`;
   document.body.style.overflow='hidden';ov.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';
   {const f=ov.querySelector('iframe');f.addEventListener('load',()=>{try{f.contentDocument.documentElement.dataset.theme=th}catch(e){}})}   /* 폰의 어두운 모드처럼 */
-  const fit=()=>{const w=ov.querySelector('.ph-wrap'),dv=ov.querySelector('.ph-dev');if(!w||!dv)return;const k=Math.min(2.5,(w.clientHeight-10)/(d[3]+20),(w.clientWidth-10)/(d[2]+20));dv.style.transform=`scale(${k.toFixed(3)})`};
-  requestAnimationFrame(fit);window.addEventListener('resize',fit,{once:true})}
+  const fit=()=>{const w=ov.querySelector('.ph-wrap'),dv=ov.querySelector('.ph-dev');if(!w||!dv)return;const k=Math.min((w.clientHeight-10)/(d[3]+20),(w.clientWidth-10)/(d[2]+20))*(+(store.get('chordcalc-phk')||1)||1);dv.style.transform='';dv.style.zoom=k.toFixed(3)};ov._fit=fit;
+  requestAnimationFrame(fit);if(!phOpen.rs){phOpen.rs=1;window.addEventListener('resize',()=>{const o=document.getElementById('phOv');o&&o._fit&&o._fit()})}}
 document.addEventListener('click',e=>{if(e.target.closest('#phPrev'))phOpen(store.get('chordcalc-phdev')||'iphone')});
 if(window.self!==window.top)document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('phPrev');if(b)b.remove()});   /* 미리 보기 안에서는 버튼 없음 */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.getElementById('phOv');if(o){o.remove();document.body.style.overflow=''}}});
