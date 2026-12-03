@@ -1189,7 +1189,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 12:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3930,7 +3930,7 @@ function edZanzan(song){
    묶음(빈 줄로 나뉜 코드 · 가사 · 숫자)끼리 짝지어 나란히 · 다른 줄 분홍 · 다른 글자 빨강 · [← 원곡 것으로] 로 왼쪽 묶음을 바꿈 · 저장 = 왼쪽 글 → '(원곡 비교).txt' */
 function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 넣은 리듬악보} — PC 도우미 없이 */
   return new Promise(res=>{
-    const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let fit=()=>{},buildRight=()=>{},NUD=-1,onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',PL=null,loop=false;   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
+    const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',PL=null,loop=false;   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
     const done=v=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};window.addEventListener('resize',onRs);
     box.innerHTML=`<div><b>${esc(song)} — ⚖ 원곡과 비교</b><p class="pk-sum" id="cmpSay">원곡 분석과 맞추는 중…</p><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">닫기</button></div></div>`;
     box.onclick=e=>{const t=e.target.closest('[data-pk]');if(t&&t.dataset.pk==='cancel')done(false)};
@@ -3959,7 +3959,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       CE.stopAt=0;const t0=Math.max(0,scTime(CE.song,r.s)-0.15),t1=scTime(CE.song,r.e)+0.1;PL={k,t0,t1};au.currentTime=t0;au.play().catch(()=>{});box.querySelectorAll('[data-cmpp]').forEach(x=>x.classList.toggle('on',+x.dataset.cmpp===k))};
     const vwid=l=>{let w=0;for(const ch of l)w+=ceVW(ch);return w},colW=Bs=>Math.max(20,...Bs.map(B=>Math.max(0,...B.map(vwid))))+1;
     let draw=()=>{pairs=align();let nd=0;const lw=colW(L),rw=colW(Rb);
-      const NB=k=>`<div class="cmp-nud">⇆ 이 묶음부터 끝까지 원곡 자리 옮기기: <button class="ghost sm" data-cmpd="-16">◀ 1마디</button><button class="ghost sm" data-cmpd="-4">◀ 1박</button><button class="ghost sm" data-cmpd="4">1박 ▶</button><button class="ghost sm" data-cmpd="16">1마디 ▶</button><button class="ghost sm" data-cmpn="${k}">닫기</button> <span class="mt">옮긴 뒤 ▶ 로 들어 확인</span></div>`;
+      const NB=k=>`<div class="cmp-nud">⇆ 이 묶음부터 끝까지 원곡 자리 옮기기${(()=>{const a=(pairs[k]||[])[0],v=NSH[a]||0;return v?` <b>(지금 ${v<0?'앞으로':'뒤로'} ${Math.abs(v)%16?Math.abs(v)/4+'박':Math.abs(v)/16+'마디'})</b>`:''})()}: <button class="ghost sm" data-cmpd="-16">◀ 1마디</button><button class="ghost sm" data-cmpd="-4">◀ 1박</button><button class="ghost sm" data-cmpd="4">1박 ▶</button><button class="ghost sm" data-cmpd="16">1마디 ▶</button><button class="ghost sm" data-cmpn="${k}">닫기</button> <span class="mt">옮기면 그 자리를 바로 들려 줍니다</span></div>`;
       const SMALL=(window.innerWidth||1000)<700,NAR=SMALL&&store.get('chordcalc-cmpside')!=='1';   /* 폰: 기본은 한 줄씩 위아래 · [⇔ 나란히] 로 PC 처럼 (− 리듬악보 / + 원곡) */
       const uni=(A,B,k,same)=>{const ln=[],ob=B?B.slice():[];(A||[]).forEach(l=>{const t=kind(l),q=ob.findIndex(z=>kind(z)===t),o=q>=0?ob.splice(q,1)[0]:null,eq=o!=null&&o.replace(/\s+/g,' ').trim()===l.replace(/\s+/g,' ').trim();
           if(eq)ln.push(`<div class="u-ln"> ${esc(l)}</div>`);else{ln.push(`<div class="u-ln m">−${o!=null?mark(l,o):esc(l)}</div>`);if(o!=null)ln.push(`<div class="u-ln p">+${mark(o,l)}</div>`)}});
@@ -3986,7 +3986,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       if(t.dataset.cmpp!=null){playK(+t.dataset.cmpp);return}
       if(t.dataset.cmpn!=null){const k=+t.dataset.cmpn;NUD=NUD===k?-1:k;draw();return}
       if(t.dataset.cmpd!=null){const d=+t.dataset.cmpd,[a0]=pairs[NUD]||[];if(a0==null)return;   /* 이 묶음부터 끝까지 왼쪽 묶음의 원곡 자리를 d 칸 옮김 → 오른쪽 다시 만듦 */
-        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};buildRight();const keep=a0;draw();NUD=pairs.findIndex(p=>p[0]===keep);draw();vnToast(`${d>0?'뒤로':'앞으로'} ${Math.abs(d)>=16?Math.abs(d)/16+'마디':Math.abs(d)/4+'박'} 옮김`,1200);return}
+        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};NSH[a0]=(NSH[a0]||0)+d;buildRight();const keep=a0;draw();NUD=pairs.findIndex(p=>p[0]===keep);draw();try{au.pause()}catch(er){}PL=null;if(NUD>=0)playK(NUD);   /* 옮긴 자리를 바로 들어 보기 */vnToast(`${d>0?'뒤로':'앞으로'} ${Math.abs(d)>=16?Math.abs(d)/16+'마디':Math.abs(d)/4+'박'} 옮김`,1200);return}
       if(t.closest('[data-cmprot]')){try{if(!document.fullscreenElement)await (box.requestFullscreen?box.requestFullscreen():Promise.reject());await screen.orientation.lock('landscape')}catch(er){vnToast('폰을 가로로 돌려 주세요 (이 폰은 앱이 화면을 돌릴 수 없음)',3500)}return}
       if(t.closest('[data-cmpv]')){store.set('chordcalc-cmpside',store.get('chordcalc-cmpside')==='1'?'0':'1');draw();return}
       if(t.dataset.pk==='inst'){   /* 가사 없는 묶음(구간 이름만) = 연주 구간 → 원곡 것으로 바꾸거나 그 자리에 넣음 */
