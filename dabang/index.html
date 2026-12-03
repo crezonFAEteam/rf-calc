@@ -1209,7 +1209,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 03:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 03:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -7172,5 +7172,7 @@ if(uiSaved&&uiSaved.y)requestAnimationFrame(()=>requestAnimationFrame(()=>window
 })();
 </script>
 <script>document.querySelectorAll('details.fold').forEach(d=>{const k='chordcalc-fold-'+d.dataset.fold;try{const v=localStorage.getItem(k);if(v!=null)d.open=v==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});</script>
+<script>/* 곡연습 악보 칸 높이 = 고정 머리 아래 남은 화면 전부 (앱 확대 % 와 상관없이) */
+(function(){let last='';const zOf=e=>{const h=e.offsetHeight;return h?e.getBoundingClientRect().height/h:1};function fit(){try{const H=document.documentElement,tb=document.querySelector('.tabs'),zt=tb?zOf(tb):1,pin=(parseFloat(getComputedStyle(H).getPropertyValue('--pinH'))||0),th=tb?tb.getBoundingClientRect().height:40;['sgSheet','sgTab'].forEach(id=>{const b=document.getElementById(id);if(!b||b.hidden||!b.offsetHeight)return;const zb=zOf(b)||1,v=Math.max(220,Math.round((innerHeight-Math.max(pin,th)-10)/zb)),k=id+v;if(b.dataset.fitv==k)return;b.dataset.fitv=k;b.style.setProperty('max-height',v+'px','important')})}catch(e){}}addEventListener('resize',fit);setInterval(fit,800);fit()})();</script>
 </body>
 </html>
