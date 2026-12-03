@@ -266,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--accent-fill)}
 /* 📜 리듬악보 흐름 보기 (잔잔식): 길이 숫자 · 초록 코드 · 박 점 · 큰 가사 */
 .rz{font-size:calc(16px*var(--sgz,1));--bw:calc(16px*var(--sgs,1));line-height:1.25}
 .rz-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 3px;margin:0 0 12px}
-.rz.zzc{background:linear-gradient(180deg,#403f50,#363545);border-radius:12px;padding:10px 10px 6px;color:#fff;line-height:1.12}.rz.zzc .rz-row{gap:4px 14px;margin:0 0 12px}.rz.zzc .rz-t{border-left:0;padding:0 2px;border-radius:4px}.rz.zzc .rz-t:hover{background:rgba(255,255,255,.06)}.rz.zzc .rz-n{color:#c3c3c9;font-size:.85em;line-height:1.05}.rz.zzc .rz-c{color:#b9e9cc;font-weight:500;font-size:1.05em;line-height:1.1}.rz.zzc .rz-d{margin:3px 0 4px}.rz.zzc .rz-d i{background:rgba(255,255,255,.24);height:5px}.rz.zzc .rz-d i:first-child{background:rgba(255,255,255,.45)}.rz.zzc .rz-d i.pd{background:#8f8a55}.rz.zzc .rz-d i.on{background:#ffe36e;height:7px;margin-top:-1px;box-shadow:0 0 6px #ffe36e}.rz.zzc .rz-l{color:#fff;font-weight:500;font-size:1.12em;min-height:1.1em;line-height:1.15}.rz.zzc .rz-l .rz-sec{color:#a9a9b8}.rz.zzc .rz-l i.now{color:#ddd284;text-decoration:none}.rz.zzc .rz-t.now{background:transparent;box-shadow:none}.rz.zzc .rz-t.now .rz-c,.rz.zzc .rz-t.now .rz-n{color:#ddd284}
+.rz.zzc{background:linear-gradient(180deg,#403f50,#363545);border-radius:12px;padding:10px 10px 6px;color:#fff;line-height:1.12}.rz.zzc .rz-row{gap:2px 14px;margin:0 0 4px}.rz.zzc .rz-row:not(:has(.rz-l i,.rz-l .rz-sec)) .rz-l{display:none}.rz.zzc .rz-t{border-left:0;padding:0 2px;border-radius:4px}.rz.zzc .rz-t:hover{background:rgba(255,255,255,.06)}.rz.zzc .rz-n{color:#c3c3c9;font-size:.85em;line-height:1.05}.rz.zzc .rz-c{color:#b9e9cc;font-weight:500;font-size:1.05em;line-height:1.1}.rz.zzc .rz-d{margin:2px 0 2px}.rz.zzc .rz-d i{background:rgba(255,255,255,.24);height:5px}.rz.zzc .rz-d i:first-child{background:rgba(255,255,255,.45)}.rz.zzc .rz-d i.pd{background:#8f8a55}.rz.zzc .rz-d i.on{background:#ffe36e;height:7px;margin-top:-1px;box-shadow:0 0 6px #ffe36e}.rz.zzc .rz-l{color:#fff;font-weight:500;font-size:1.12em;min-height:0;line-height:1.1}.rz.zzc .rz-l .rz-sec{color:#a9a9b8}.rz.zzc .rz-l i.now{color:#ddd284;text-decoration:none}.rz.zzc .rz-t.now{background:transparent;box-shadow:none}.rz.zzc .rz-t.now .rz-c,.rz.zzc .rz-t.now .rz-n{color:#ddd284}
 
 .rz-t{display:inline-flex;flex-direction:column;padding:3px 5px 4px;border-radius:7px;cursor:pointer;border-left:2px solid var(--line)}
 .rz-t:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1195,7 +1195,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 20:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 20:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
