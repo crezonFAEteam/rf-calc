@@ -803,12 +803,9 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
   </section>
 
   <section id="p-scale" role="tabpanel" hidden>
-    <details class="fold" data-fold="set" open><summary><b>설정 (코드)</b><span class="fold-tg"></span></summary><div class="fold-b">
+    <details class="fold" data-fold="set" open><summary><b>설정</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="field"><span class="flabel">키 (으뜬음)</span><div id="sRoots" class="roots"></div></div>
         <div class="field"><span class="flabel">장조·단조</span><div id="sMode" class="chips"></div></div>
-        <div id="sName" class="cname sname"></div>
-        <p id="sDesc" class="sdesc"></p>
-        <ul id="sNotes" class="notes"></ul>
     </div></details>
     <details class="fold" data-fold="dia" open><summary><b>다이아토닉 코드</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="head"><span class="flabel"></span><div id="s7" class="chips"></div></div>
@@ -817,6 +814,9 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
         <p class="sdesc">코드를 누르면 소리가 나고, 지판에 그 코드의 구성음이 스케일 위에 색으로 표시됩니다. 애드리브할 때 지금 울리는 코드의 3도나 7도에서 멈추면 멜로디가 코드에 착 붙습니다.</p>
     </div></details>
     <details class="fold" data-fold="scale" open><summary><b>스케일</b><span class="fold-tg"></span></summary><div class="fold-b">
+        <div id="sName" class="cname sname"></div>
+        <p id="sDesc" class="sdesc"></p>
+        <ul id="sNotes" class="notes"></ul>
         <div class="field"><span class="flabel">스케일</span><div id="sType" class="chips"></div></div>
         <div class="field" id="sBoxField"><span class="flabel">펜타토닉 포지션 (박스)</span><div id="sBox" class="chips"></div></div>
     </div></details>
@@ -1207,7 +1207,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 02:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 02:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
