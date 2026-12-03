@@ -708,7 +708,7 @@ button,.chip,.sug,.vcard,select,input,textarea{touch-action:manipulation;-webkit
 <div class="wrap">
   <div class="pin" id="pin"><!-- 제목 줄 + 지판: 스크롤해도 위에 고정 -->
   <header class="top">
-    <h1>쎄이기타</h1>
+    <h1 title="눌러서 새로고침 (새 판 받기)" style="cursor:pointer" onclick="this.style.opacity=.4;fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())">쎄이기타</h1>
     <div class="tops">
     <button id="appInst" class="ghost sm" hidden title="쎄이기타를 앱으로 설치 (홈 화면 · 바탕화면 아이콘, 주소창 없이 전체 화면)">📲 앱 설치</button>
     <button id="phPrev" class="ghost sm pc-only" title="PC 에서 휴대폰 · 태블릿 화면으로 미리 보기 (PC 곡 목록 그대로)">📱 폰 보기</button>
@@ -1193,7 +1193,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 16:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 16:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
