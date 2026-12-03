@@ -376,6 +376,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 .cmp .cmp-ls{overflow:auto}.cmp-hd{position:sticky;top:0;z-index:2;background:var(--surface);border-top:0!important}.cmp-hd b{font-size:12px;white-space:nowrap}
 .cmp-row{display:grid;grid-template-columns:var(--lw) auto var(--rw);justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:4px 0;width:max-content;min-width:100%}.cmp-row.same{opacity:.6}
 .cmp-blk{font:inherit;line-height:1.45;font-family:ui-monospace,'D2Coding',monospace;white-space:pre;overflow:visible;min-width:0;outline:none;border-radius:4px}.cmp-blk[data-sd]:focus{box-shadow:0 0 0 2px #1a73e8;background:#fff}.cmp .cmp-ls:not(.u){font-size:13px}.cmp-mid .ghost{padding:2px 9px;min-width:2.4em}.cmp-pl.on{background:var(--accent-fill);color:var(--on-accent)}.cmp-mid{min-width:0!important;width:3.2em}.u-ta{width:100%;font:12.5px/1.5 ui-monospace,monospace}.cmp-blk.none{color:var(--muted);font-style:italic}
+@media (max-width:699px){.cmp>.pk-bar{gap:3px!important;margin:2px 0!important}.cmp>.pk-bar .ghost,.cmp>.pk-bar .play,.cmp>.pk-bar .check{font-size:.7rem!important;padding:3px 7px!important;min-height:0!important;line-height:1.2}.cmp>.pk-bar .check input{width:14px;height:14px}}   /* 좁은 폰: 위 단추 줄 작게 */
 .cmp-ln.df{background:#fde3e3}.cmp-ln.df,.u-ln.m,.u-ln.p,.cmp-blk[data-sd]:focus,.cmp-sec,.cmp-nud{color:#1d1d1d}   /* 밝은 바탕 칸: 어두운 모드에서도 글씨 진하게 */
 .cmp-ln s.dx{text-decoration:none;color:#d11;font-weight:800;background:#ffd0d0}.cmp-mid{display:flex;flex-direction:column;gap:4px;justify-content:center;min-width:5.5em}
 .cmp-ls.u{font:12.5px/1.5 ui-monospace,'D2Coding',monospace}.u-lg{position:sticky;top:0;background:var(--surface);z-index:2;padding:2px 0;font-size:.8rem}.u-blk{border-top:1px solid var(--line);padding:4px 0}.u-blk.same{opacity:.55}
@@ -1190,7 +1191,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 14:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
