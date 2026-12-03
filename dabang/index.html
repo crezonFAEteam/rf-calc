@@ -266,13 +266,13 @@ input[type=range]{width:100%;accent-color:var(--accent-fill)}
 /* 📜 리듬악보 흐름 보기 (잔잔식): 길이 숫자 · 초록 코드 · 박 점 · 큰 가사 */
 .rz{font-size:calc(16px*var(--sgz,1));--bw:calc(16px*var(--sgs,1));line-height:1.25}
 .rz-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 3px;margin:0 0 12px}
-.rz.zzc{background:linear-gradient(180deg,#403f50,#363545);border-radius:12px;padding:10px 10px 6px;color:#fff;line-height:1.12}.rz.zzc .rz-row{gap:4px 14px;margin:0 0 8px}.rz.zzc .rz-t{border-left:0;padding:0 2px;border-radius:4px}.rz.zzc .rz-t:hover{background:rgba(255,255,255,.06)}.rz.zzc .rz-n{color:#c3c3c9;font-size:.85em;line-height:1.05}.rz.zzc .rz-c{color:#b9e9cc;font-weight:500;font-size:1.05em;line-height:1.1}.rz.zzc .rz-d{display:none}.rz.zzc .rz-l{color:#fff;font-weight:500;font-size:1.12em;min-height:1.1em;line-height:1.15}.rz.zzc .rz-l .rz-sec{color:#a9a9b8}.rz.zzc .rz-l i.now{color:#ddd284;text-decoration:none}.rz.zzc .rz-t.now{background:transparent;box-shadow:none}.rz.zzc .rz-t.now .rz-c,.rz.zzc .rz-t.now .rz-n{color:#ddd284}
+.rz.zzc{background:linear-gradient(180deg,#403f50,#363545);border-radius:12px;padding:10px 10px 6px;color:#fff;line-height:1.12}.rz.zzc .rz-row{gap:4px 14px;margin:0 0 12px}.rz.zzc .rz-t{border-left:0;padding:0 2px;border-radius:4px}.rz.zzc .rz-t:hover{background:rgba(255,255,255,.06)}.rz.zzc .rz-n{color:#c3c3c9;font-size:.85em;line-height:1.05}.rz.zzc .rz-c{color:#b9e9cc;font-weight:500;font-size:1.05em;line-height:1.1}.rz.zzc .rz-d{margin:3px 0 4px}.rz.zzc .rz-d i{background:rgba(255,255,255,.24);height:5px}.rz.zzc .rz-d i:first-child{background:rgba(255,255,255,.45)}.rz.zzc .rz-d i.pd{background:#8f8a55}.rz.zzc .rz-d i.on{background:#ffe36e;height:7px;margin-top:-1px;box-shadow:0 0 6px #ffe36e}.rz.zzc .rz-l{color:#fff;font-weight:500;font-size:1.12em;min-height:1.1em;line-height:1.15}.rz.zzc .rz-l .rz-sec{color:#a9a9b8}.rz.zzc .rz-l i.now{color:#ddd284;text-decoration:none}.rz.zzc .rz-t.now{background:transparent;box-shadow:none}.rz.zzc .rz-t.now .rz-c,.rz.zzc .rz-t.now .rz-n{color:#ddd284}
 
 .rz-t{display:inline-flex;flex-direction:column;padding:3px 5px 4px;border-radius:7px;cursor:pointer;border-left:2px solid var(--line)}
 .rz-t:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .rz-n{font-size:.68em;color:var(--muted);font-style:normal;line-height:1}
 .rz-c{color:var(--accent);font-weight:800;font-size:1.08em;white-space:nowrap}
-.rz-d{display:flex;gap:3px;margin:3px 0 2px;line-height:0}.rz-d i{display:block;width:calc(var(--bw)*.62);height:5px;border-radius:2px;background:var(--line)}.rz-d i:first-child{background:var(--muted)}.rz-d i.on{background:var(--accent-fill)}
+.rz-d{display:flex;gap:3px;margin:3px 0 2px;line-height:0}.rz-d i{display:block;width:calc(var(--bw)*.62);height:5px;border-radius:2px;background:var(--line)}.rz-d i:first-child{background:var(--muted)}.rz-d i.on{background:var(--accent-fill)}.rz-d i.pd{background:color-mix(in srgb,var(--accent-fill) 50%,var(--line))}.rz .rz-n{display:none}
 .rz-l{font-size:1.3em;font-weight:700;color:var(--ink);white-space:nowrap;min-height:1.25em}.rz-l i{font-style:normal}.rz-l i.now{color:var(--accent);text-decoration:underline 3px var(--accent-fill);text-underline-offset:5px}
 .rz-l .rz-sec{color:var(--muted);font-weight:600;font-size:.85em}
 #p-song .rz .rz-t.now{background:color-mix(in srgb,var(--accent-fill) 14%,transparent);color:inherit;border-left-color:var(--accent-fill);box-shadow:inset 0 -3px 0 var(--accent-fill);border-radius:7px}
@@ -1195,7 +1195,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 20:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 20:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5576,9 +5576,9 @@ function sgRhyAuto(){
 }
 /* 📜 리듬악보 흐름 보기: 결정한 코드 · 가사(곡연습과 같은 것)로 — 코드마다 길이 숫자(8 = 한 마디) · 박 점(한 박 = 점 하나) · 가사 */
 function sgRzMark(root,sl,t,s){   /* 흐름 보기: 지금 코드 칸 · 박 막대 · 가사 낱말 */
-  document.querySelectorAll(root+' .rz-t.now,'+root+' .rz-d i.on,'+root+' .rz-l i.now').forEach(x=>x.classList.remove('now','on'));
+  document.querySelectorAll(root+' .rz-t.now,'+root+' .rz-d i.on,'+root+' .rz-d i.pd,'+root+' .rz-l i.now').forEach(x=>x.classList.remove('now','on','pd'));
   const c=[...document.querySelectorAll(root+' .rz-t')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re);
-  if(c){c.classList.add('now');const d=c.querySelectorAll('.rz-d i')[Math.floor((sl-c.dataset.rs)/4)];if(d)d.classList.add('on')}
+  if(c){c.classList.add('now');const bi=Math.floor((sl-c.dataset.rs)/4);c.querySelectorAll('.rz-d i').forEach((d,i)=>{if(i<bi)d.classList.add('pd');else if(i===bi)d.classList.add('on')})}
   const W=s.lyrics||[];let wi=-1;for(let k=0;k<W.length;k++){if(W[k].t<=t+0.05)wi=k;else break}
   if(wi>=0&&t<=W[wi].e+0.6){const w=document.querySelector(root+' .rz-l i[data-w="'+wi+'"]');if(w)w.classList.add('now')}
 }
@@ -5599,7 +5599,7 @@ function sgRhyFlow(mode){
     const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.round((g.e-g.s)/2);
     const ly=sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(k=>`<i data-w="${k}">${esc(W[k].w)}</i>`).join(' ');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
-  el.innerHTML=`<div class="tabttl" style="cursor:default">${mode==='sheet'?'코드 · 가사':'📜 리듬악보'} <span class="chips" style="display:inline-flex;margin-left:8px"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">${mode==='sheet'?'칸 보기':'묶음 보기'}</button></span> <button class="ghost sm" data-sgrzbr="1" aria-pressed="${br}" title="가사 줄마다 줄 바꿈 (끄면 이어서)">소절 줄바꿈 ${br?'ON':'OFF'}</button> <button class="ghost sm" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')==='1'}" title="잔잔 악보 앱 색 (어두운 남보라 바탕 · 연두 코드 · 흰 가사)">🎨 잔잔 색</button> <span class="mt">숫자 = 길이 (8 = 한 마디) · 막대 하나 = 한 박</span></div><div class="rz sg-rhy${store.get('chordcalc-zzc')==='1'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||5)-1]};--sgs:${VN_RZ[(VN.rz||5)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
+  el.innerHTML=`<div class="tabttl" style="cursor:default">${mode==='sheet'?'코드 · 가사':'📜 리듬악보'} <span class="chips" style="display:inline-flex;margin-left:8px"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">${mode==='sheet'?'칸 보기':'묶음 보기'}</button></span> <button class="ghost sm" data-sgrzbr="1" aria-pressed="${br}" title="가사 줄마다 줄 바꿈 (끄면 이어서)">소절 줄바꿈 ${br?'ON':'OFF'}</button> <button class="ghost sm" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')==='1'}" title="잔잔 악보 앱 색 (어두운 남보라 바탕 · 연두 코드 · 흰 가사)">🎨 잔잔 색</button> <span class="mt">막대 하나 = 한 박 (지금 박 = 밝은 노랑)</span></div><div class="rz sg-rhy${store.get('chordcalc-zzc')==='1'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||5)-1]};--sgs:${VN_RZ[(VN.rz||5)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
 }
 function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없으면 분석 결과로 자동 */
   if(SG.rz.flow!==false)return sgRhyFlow();
@@ -5627,7 +5627,7 @@ function sgMark(t){
   }else if(false){
     document.querySelectorAll('#sgTab .rz-t.now,#sgTab .rz-d i.on,#sgTab .rz-l i.now').forEach(x=>x.classList.remove('now','on'));
     const c=[...document.querySelectorAll('#sgTab .rz-t')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re);
-    if(c){c.classList.add('now');const d=c.querySelectorAll('.rz-d i')[Math.floor((sl-c.dataset.rs)/4)];if(d)d.classList.add('on')}
+    if(c){c.classList.add('now');const bi=Math.floor((sl-c.dataset.rs)/4);c.querySelectorAll('.rz-d i').forEach((d,i)=>{if(i<bi)d.classList.add('pd');else if(i===bi)d.classList.add('on')})}
     const W=s.lyrics||[];let wi=-1;for(let k=0;k<W.length;k++){if(W[k].t<=t+0.05)wi=k;else break}
     if(wi>=0&&t<=W[wi].e+0.6){const w=document.querySelector(`#sgTab .rz-l i[data-w="${wi}"]`);if(w)w.classList.add('now')}
   }else if(SG.view==='rhythm'){
