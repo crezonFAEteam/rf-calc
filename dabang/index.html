@@ -1189,7 +1189,7 @@ const cname=(r,qi,bass,omit5)=>nn(r)+Q[qi].s+(omit5?'(no5)':'')+(bass!=null&&bas
 let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
-const APP_VER='2026-12-03 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 13:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3931,7 +3931,8 @@ function edZanzan(song){
 function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 넣은 리듬악보} — PC 도우미 없이 */
   return new Promise(res=>{
     const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',PL=null,loop=false;   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
-    const done=v=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};window.addEventListener('resize',onRs);
+    const done=v=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
+      if(ed||w===onRs.w){onRs.w=w;return}onRs.w=w;if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};onRs.w=window.innerWidth;window.addEventListener('resize',onRs);
     box.innerHTML=`<div><b>${esc(song)} — ⚖ 원곡과 비교</b><p class="pk-sum" id="cmpSay">원곡 분석과 맞추는 중…</p><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">닫기</button></div></div>`;
     box.onclick=e=>{const t=e.target.closest('[data-pk]');if(t&&t.dataset.pk==='cancel')done(false)};
     const say=m=>{const x=box.querySelector('#cmpSay');if(x)x.innerHTML=m};
