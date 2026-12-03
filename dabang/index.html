@@ -220,7 +220,7 @@ input[type=range]{width:100%;accent-color:var(--accent-fill)}
 .sg-guide dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}.sg-guide dt{font-weight:700;white-space:nowrap}.sg-guide dd{margin:0}
 @media (max-width:560px){.sg-guide dl{grid-template-columns:1fr}.sg-guide dt{margin-top:4px}}
 .sg-help{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);line-height:1.65}.sg-help ol{margin:6px 0 0;padding-left:1.3em}.sg-help li{margin:4px 0}
-#sgSet>summary{background:#22385a;border:1px solid #36527d;border-radius:10px;padding:8px 12px;color:#fff}#sgSet>summary #sgTitle{color:#fff}#sgSet>summary #sgTitle::before{content:'▶';font-size:.8em;color:#9fc0ec;transform:none}#sgSet[open]>summary #sgTitle::before{transform:rotate(90deg)}#sgSet>summary #sgMeta,#sgSet>summary .ss-v{color:#b7c6dc}#sgSet .ss-tg,#sgSet:not([open]) .ss-tg{background:rgba(0,0,0,.3);color:#e6eefa;border:1px solid rgba(255,255,255,.18)}#sgSet .ss-tg::after{content:'접기 ▲'}#sgSet:not([open]) .ss-tg::after{content:'펼치기 ▼'}#sgSet[open]{background:color-mix(in srgb,#22385a 22%,var(--surface));border:1px solid color-mix(in srgb,#36527d 70%,var(--line));border-radius:10px;padding:0 0 8px}#sgSet[open]>summary{border:0;border-radius:9px 9px 0 0;margin:0 0 8px}#sgSet[open]>:not(summary){margin-left:10px;margin-right:10px}#sgSet[open] hr,#sgSet[open] .sg-top.in-set{border-color:color-mix(in srgb,#36527d 60%,var(--line))}#sgSet[open] .ghost:not([aria-pressed=true]),#sgSet[open] select,#sgSet[open] .chip:not([aria-pressed=true]):not(.on){border-color:color-mix(in srgb,#5b7fb5 55%,var(--line));background-color:color-mix(in srgb,#22385a 30%,var(--surface))}.sg-vsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+#sgSet>summary{background:#22385a;border:1px solid #36527d;border-radius:10px;padding:8px 12px;color:#fff}#sgSet>summary #sgTitle{color:#fff}#sgSet>summary #sgTitle::before{content:'▶';font-size:.8em;color:#9fc0ec;transform:none}#sgSet[open]>summary #sgTitle::before{transform:rotate(90deg)}#sgSet>summary #sgMeta,#sgSet>summary .ss-v{color:#b7c6dc}#sgSet .ss-tg,#sgSet:not([open]) .ss-tg{background:rgba(0,0,0,.3);color:#e6eefa;border:1px solid rgba(255,255,255,.18)}#sgSet .ss-tg::after{content:'접기 ▲'}#sgSet:not([open]) .ss-tg::after{content:'펼치기 ▼'}#sgSet[open]{background:color-mix(in srgb,#22385a 22%,var(--surface));border:1px solid color-mix(in srgb,#36527d 70%,var(--line));border-radius:10px;padding:0 0 8px}#sgSet[open]>summary{border:0;border-radius:9px 9px 0 0;margin:0 0 8px}#sgSet[open]>:not(summary){margin-left:10px;margin-right:10px}#sgSet[open] hr,#sgSet[open] .sg-top.in-set{border-color:color-mix(in srgb,#36527d 60%,var(--line))}#sgSet[open] .ghost:not([aria-pressed=true]),#sgSet[open] select,#sgSet[open] .chip:not([aria-pressed=true]):not(.on){border-color:color-mix(in srgb,#5b7fb5 55%,var(--line));background-color:color-mix(in srgb,#22385a 30%,var(--surface))}#sgSet .sg-top.in-set{display:flex;flex-wrap:wrap;align-items:center}#sgSet .sg-brk{flex-basis:100%;height:0}#sgSet #sgList,#sgSet #sgQList{flex:0 1 auto;width:auto;min-width:0;max-width:62%}#sgSet .sg-top.in-set #sgFileBtn.ph-hide{display:none}#sgSet #sgCapo{width:auto;min-width:0;max-width:6.5em}#sgSet .sg-shapes{margin-left:0}.sg-vsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
 .sg-head{margin:4px 0 8px}.sg-head b{font-size:1.15rem}.sg-meta{color:var(--muted);font-size:.85rem}
 .sg-tr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sg-time{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}.sg-rate{color:var(--muted);font-size:.9rem}.sg-rate select{width:auto!important;padding:4px 6px}
@@ -952,8 +952,8 @@ button,.chip,.sug,.vcard,select,input,textarea{touch-action:manipulation;-webkit
     <div class="sg-top">
       <select id="sgList" class="sg-list" aria-label="곡 폴더 고르기"><option value="">곡 고르기 ▼</option></select>
       <select id="sgQList" class="sg-list" aria-label="간이 분석한 곡" title="폰에서 간이 분석한 곡 (박자 · 코드만)" hidden></select>
-      <button id="sgOpen" class="ghost" title="휴대폰: saysay 의 곡명.zip 열기">📂 곡 묶음(zip) 열기</button>
-      <button id="sgFileBtn" class="ghost" hidden title="폰에 있는 음원(mp3 · m4a …) · 영상(mp4 · mov …)을 골라 이 기기에서 바로 박자 · 코드 분석 — 영상은 소리만 (트랙 분리 · 가사 · TAB 은 PC 분석)">🎵 음원 · 영상으로 간이 분석</button>
+      <button id="sgOpen" class="ghost" title="휴대폰: saysay 의 곡명.zip 열기">📂 묶음 열기</button>
+      <button id="sgFileBtn" class="ghost" hidden title="폰에 있는 음원(mp3 · m4a …) · 영상(mp4 · mov …)을 골라 이 기기에서 바로 박자 · 코드 분석 — 영상은 소리만 (트랙 분리 · 가사 · TAB 은 PC 분석)">🎵 간이 분석</button>
       <button id="sgRecent" class="ghost sm" hidden>최근 곡</button>
       <button id="sgUrl" class="ghost" hidden>🔗 링크로 분석</button>
       <button id="sgRec" class="ghost" hidden>🔴 탭 소리 녹음</button>
@@ -1198,7 +1198,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-03 22:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-03 22:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3516,10 +3516,10 @@ function sgKeyBar(){
   return `<div class="sg-key">곡 키 <b>${nn(key)}</b>${mi?`<span class="sg-k0" title="${nn(mod(key+9))}m 이 중심인 곡 — ${nn(key)} 메이저와 같은 음 (나란한조)">(${nn(mod(key+9))}m 중심)</span>`:''}${T?`<span class="sg-k0">(분석 ${nn(k0)}${mi?' · '+nn(mod(k0+9))+'m':''})</span>`:''}
     <span class="sg-kgrp">조옮김 <button class="ghost sm" data-sgtr="-1" aria-label="반음 내림">−</button><b class="sg-kv">${T>0?'+'+T:T}</b><button class="ghost sm" data-sgtr="1" aria-label="반음 올림">+</button></span>
     <span class="sg-kgrp">카포 <select id="sgCapo">${Array.from({length:10},(_,i)=>`<option value="${i}"${i===C?' selected':''}>${i?i+'프렛':'없음'}</option>`).join('')}</select></span>
-    ${C?`<span>→ <b>${nn(shape)}</b> 코드 모양으로 연주</span>`:''}
-    <span class="sg-kgrp sg-shapes">쉬운 모양 ${sgShapes(key).map(o=>`<button class="ghost sm" data-sgcapo="${o.c}" aria-pressed="${o.c===C}" title="${o.c?'카포 '+o.c+'프렛에 ':''}${nn(o.sh)} 코드 모양으로 치기">${nn(o.sh)}${o.c?' · 카포 '+o.c:''}</button>`).join('')}</span>
+    ${C?`<span class="sg-k0">→ <b>${nn(shape)}</b> 모양</span>`:''}
+    <span class="sg-kgrp sg-shapes">${sgShapes(key).filter(o=>o.c>0).slice(0,2).map(o=>`<button class="ghost sm" data-sgcapo="${o.c}" aria-pressed="${o.c===C}" title="카포 ${o.c}프렛에 ${nn(o.sh)} 코드 모양으로 치기">${o.c}카포 ${nn(o.sh)}</button>`).join('')}</span>
     ${(()=>{const hp=sgHarp();return hp?`<span class="sg-kgrp">하모니카 <select id="sgHarpKey"><option value="auto"${SG.harpKey==='auto'?' selected':''}>자동 (${NOTE_K(hp.auto)})</option>${SHARP.map((_,i)=>`<option value="${i}"${SG.harpKey===String(i)?' selected':''}>${NOTE_K(i)} 하모니카</option>`).join('')}</select></span>`:''})()}
-    <span class="sg-kgrp">지판에 <button class="ghost sm" data-sgbd="sc" aria-pressed="${SG.bd.sc}" title="곡 키의 스케일 음을 지판 전체에 흐리게 — 지금 ${nn(key)} 메이저 (= ${nn(mod(key+9))}m 내추럴 마이너와 같은 음)">🎼 스케일 · ${nn(key)} 메이저 (${nn(mod(key+9))}m)</button><button class="ghost sm" data-sgbd="ch" aria-pressed="${SG.bd.ch}" title="지금 코드의 구성음을 지판 전체에 색으로">🎸 코드</button><button class="ghost sm" data-sgbd="ez" aria-pressed="${SG.bd.ez}" title="지금 코드를 운지가 가장 쉬운 오픈 코드 모양으로 (곡편집에서 고른 운지가 있으면 그것)">🤚 쉬운 코드</button></span>
+    <span class="sg-kgrp">지판 <button class="ghost sm" data-sgbd="sc" aria-pressed="${SG.bd.sc}" title="곡 키의 스케일 음을 지판 전체에 흐리게 — 지금 ${nn(key)} 메이저 (= ${nn(mod(key+9))}m 내추럴 마이너와 같은 음)">🎼 ${nn(key)} 메이저</button><button class="ghost sm" data-sgbd="ch" aria-pressed="${SG.bd.ch}" title="지금 코드의 구성음을 지판 전체에 색으로">🎸 코드</button><button class="ghost sm" data-sgbd="ez" aria-pressed="${SG.bd.ez}" title="지금 코드를 운지가 가장 쉬운 오픈 코드 모양으로 (곡편집에서 고른 운지가 있으면 그것)">🤚 쉬운 코드</button></span>
     ${T||C?`<button class="ghost sm" data-sgkreset="1">원래대로</button>`:''}
     ${T&&S?`<span class="sg-knote sg-knote-on">🔊 음원도 ${nn(k0)} → <b>${nn(key)}</b> 키로 재생 중 (빠르기 그대로)</span>`:''}<span class="sg-knote" id="sgHq"${SG.hqText?'':' hidden'}>${esc(SG.hqText||'')}</span></div>`;
 }
@@ -5342,6 +5342,7 @@ function sgRender(){
   if(!views.some(v=>v[0]===SG.view))SG.view='sheet';
   sgEl('sgViews').innerHTML=views.map(([k,l])=>`<button class="chip" data-sgview="${k}" aria-pressed="${SG.view===k}">${esc(l)}</button>`).join('')+(SG.view==='sheet'&&SG.rz.sheet!==true?'<button class="ghost sm" data-sgrz="flow" data-m="sheet" title="코드마다 길이 숫자 · 박 막대 · 큰 가사로 이어서 보기">흐름 보기</button>':'')+(s.quick&&!sgPhone()?`<button class="ghost sm" data-sgrequick="1" title="지금 열린 음원을 간이 분석으로 새로 (넣은 리듬악보는 다시 맞춤)">↻ 다시 분석</button><button class="ghost sm" data-sgrhyin="1" title="리듬악보(코드 줄 · 가사 줄 · 길이 숫자 줄)를 넣으면 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로">📜 리듬악보 ${s.rhyTxt?'다시 넣기':'넣기'}</button>${s.rhyTxt?`<button class="ghost sm" data-sgrhycmp="1" title="넣은 리듬악보 ↔ 간이 분석 원곡 코드를 나란히 비교 · 고치기 (PC 없이)">⚖ 원곡과 비교</button>`:''}${s.rhyTxt?'<button class="ghost sm" data-sgrhyout="1" title="리듬악보를 빼고 간이 분석 코드로">빼기</button>':''}${s.rhyInfo?`<span class="mt" style="margin-left:6px">${esc(s.rhyInfo)}</span>`:''}`:'');
   {const v=sgEl('sgViews'),sh=sgEl('sgSheet');if(v&&sh&&v.nextElementSibling!==sh)sh.before(v);if(v)v.classList.add('sg-vsel')}   /* 악보 고르기 = 악보 칸 머리 */
+  {const L=sgEl('sgList'),O=sgEl('sgOpen'),Q=sgEl('sgQList'),F=sgEl('sgFileBtn');if(L&&O&&L.nextElementSibling!==O){L.after(O);const br=document.createElement('span');br.className='sg-brk';O.after(br);if(Q)br.after(Q);if(Q&&F)Q.after(F)}if(F)F.classList.toggle('ph-hide',sgPhone())}
   sgEl('sgKey').innerHTML=sgKeyBar();
   {const q=[...sgEl('sgViews').querySelectorAll('[data-sgrequick],[data-sgrhyin],[data-sgrhycmp],[data-sgrhyout],.mt')];if(q.length){const d=document.createElement('div');d.className='pk-bar';q.forEach(x=>d.appendChild(x));sgEl('sgKey').prepend(d)}}   /* 간이 분석 단추(PC)는 설정 패널에 */
   sgEl('sgSheet').hidden=SG.view!=='sheet';sgEl('sgTab').hidden=SG.view==='sheet';
@@ -6003,7 +6004,7 @@ async function sgListFill(){
   if(!sgPhone()&&await sgHelperOn()){   /* PC: 곡편집에서 만든 곡 폴더만 */
     let pc=[];try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}
     pc.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
-    sel.innerHTML=`<option value="">곡 고르기 ▼ (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');
+    sel.innerHTML=`<option value="">정밀 분석곡 (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');
     sel.hidden=false;sgEl('sgOpen').hidden=true;sgEl('sgQList').hidden=true;return;
   }
   sgEl('sgOpen').hidden=false;
@@ -6011,16 +6012,16 @@ async function sgListFill(){
   if(!sgPhone()&&await sgHelperOn()){try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}}
   const d2=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return `${p(x.getMonth()+1)}-${p(x.getDate())}`};
   const devT=new Set(dev.map(x=>x.title));
-  let h=`<option value="">분석된 곡 ▼ (${dev.length+pc.filter(x=>!devT.has(x.title)).length})</option>`;
+  let h=`<option value="">정밀 분석곡 (${dev.length+pc.filter(x=>!devT.has(x.title)).length})</option>`;
   const pcBy={};pc.forEach(x=>{pcBy[x.title]=x});   /* PC 쪽이 더 새로우면(가사 다시 맞춤 등) PC 것으로 열기 */
   if(dev.length)h+=`<optgroup label="이 기기에 저장된 곡">${dev.map(x=>{const n=pcBy[x.title];return n&&n.mtime*1000>x.at?`<option value="p:${esc(n.key)}">${esc(x.title)} · ${d2(n.mtime*1000)} (PC에서 새로 고침)</option>`:`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.quick?' · 간이':''}</option>`}).join('')}</optgroup>`;
   const pcOnly=pc.filter(x=>!devT.has(x.title));
   if(pcOnly.length)h+=`<optgroup label="PC 분석 도우미 (saygita\\songAnalyze)">${pcOnly.map(x=>`<option value="p:${esc(x.key)}">${esc(x.title)} · ${d2(x.mtime*1000)}${(x.parts||[]).includes('harmonica')?' · 하모니카':''}</option>`).join('')}</optgroup>`;
   const pcDev=!sgPhone();
-  if(!dev.length&&!pcOnly.length&&pcDev)h=`<option value="">분석된 곡 ▼ (0) — ${SG.helperOn?'아직 없음':'PC 분석 도우미가 꺼져 있음'}</option>`;
+  if(!dev.length&&!pcOnly.length&&pcDev)h=`<option value="">정밀 분석곡 (0) — ${SG.helperOn?'아직 없음':'PC 분석 도우미가 꺼져 있음'}</option>`;
   sel.innerHTML=h;sel.hidden=!dev.length&&!pcOnly.length&&!pcDev;
   const q=sgEl('sgQList');   /* 간이 분석 곡: 따로 */
-  q.innerHTML=`<option value="">간이 분석 곡 ▼ (${qk.length})</option>`+qk.map(x=>`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.big?' · 영상 다시 고름':''}</option>`).join('');
+  q.innerHTML=`<option value="">간이 분석곡 (${qk.length})</option>`+qk.map(x=>`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.big?' · 영상 다시 고름':''}</option>`).join('');
   q.hidden=!qk.length;
 }
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
