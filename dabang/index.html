@@ -725,6 +725,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .tabs button[aria-selected="true"]{background:#5ee07a!important;color:#0d2b15!important;font-weight:800!important;box-shadow:0 2px 8px rgba(46,200,90,.55)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
 .ps-set{display:flex;gap:8px;align-items:center;margin:0 0 10px}.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
 #vaBar .va-pats{flex-wrap:nowrap;align-items:center;gap:6px}#vaBar .va-pats .cs-btn{flex:0 1 auto}#s7{display:flex}#s7 .cs-btn{flex:0 0 auto}
+.sg-ldate{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center;margin-left:-2px}
 </style>
 </head>
 <body>
@@ -1244,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 16:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 16:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5443,7 +5444,7 @@ function sgRender(){
   if(!views.some(v=>v[0]===SG.view))SG.view='sheet';
   sgEl('sgViews').innerHTML=views.map(([k,l])=>`<button class="chip" data-sgview="${k}" aria-pressed="${SG.view===k}">${esc(l)}</button>`).join('')+`<button class="ghost sm sg-zzbtn sg-csbtn" data-cs="${SG.cstrip?'0':'1'}" aria-pressed="${SG.cstrip}" title="코드 모양 띠 보이기/숨기기">🎸 코드 모양</button><button class="ghost sm sg-zzbtn" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')!=='0'}" title="잔잔 색 켜기/끄기">🎨 잔잔 색</button>`+(s.quick&&!sgPhone()?`<button class="ghost sm" data-sgrequick="1" title="지금 열린 음원을 간이 분석으로 새로 (넣은 리듬악보는 다시 맞춤)">↻ 다시 분석</button><button class="ghost sm" data-sgrhyin="1" title="리듬악보(코드 줄 · 가사 줄 · 길이 숫자 줄)를 넣으면 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로">📜 리듬악보 ${s.rhyTxt?'다시 넣기':'넣기'}</button>${s.rhyTxt?`<button class="ghost sm" data-sgrhycmp="1" title="넣은 리듬악보 ↔ 간이 분석 원곡 코드를 나란히 비교 · 고치기 (PC 없이)">⚖ 원곡과 비교</button>`:''}${s.rhyTxt?'<button class="ghost sm" data-sgrhyout="1" title="리듬악보를 빼고 간이 분석 코드로">빼기</button>':''}${s.rhyInfo?`<span class="mt" style="margin-left:6px">${esc(s.rhyInfo)}</span>`:''}`:'');
   {const v=sgEl('sgViews'),sh=sgEl('sgSheet');if(v&&sh&&v.nextElementSibling!==sh)sh.before(v);if(v)v.classList.add('sg-vsel')}   /* 악보 고르기 = 악보 칸 머리 */
-  {const L=sgEl('sgList'),O=sgEl('sgOpen'),Q=sgEl('sgQList'),F=sgEl('sgFileBtn');if(L&&O&&L.nextElementSibling!==O){L.after(O);const br=document.createElement('span');br.className='sg-brk';O.after(br);if(Q)br.after(Q);if(Q&&F)Q.after(F)}if(F)F.classList.toggle('ph-hide',sgPhone())}
+  {const L=sgEl('sgList'),O=sgEl('sgOpen'),Q=sgEl('sgQList'),F=sgEl('sgFileBtn');if(L&&O&&!L.parentElement.querySelector('.sg-brk')){L.after(O);const br=document.createElement('span');br.className='sg-brk';O.after(br);if(Q)br.after(Q);if(Q&&F)Q.after(F)}if(F)F.classList.toggle('ph-hide',sgPhone());sgListDate()}
   {const sk=sgEl('sgSeek'),tm=document.querySelector('#p-song .sg-time');if(sk&&tm&&!sk.parentElement.classList.contains('sg-seekrow')){const w=document.createElement('div');w.className='sg-seekrow';sk.before(w);w.append(tm,sk)}}   /* 시간 = 재생 막대 앞 */
   {const sd=document.querySelector('#p-song .sg-side'),k=sgEl('sgKey');if(sd&&k&&!sd.dataset.mv){sd.dataset.mv='1';const w=document.createElement('div');w.className='sg-mixset';const lb=sd.querySelector('.sg-mixlb');if(lb)w.appendChild(lb);w.appendChild(sgEl('sgMix'));k.after(w);sd.hidden=true;sd.closest('.sg-grid')?.classList.add('noside')}}   /* 트랙 음량 = 위 설정 칸으로 · 반복할 마디 숨김 */
   sgEl('sgKey').innerHTML=sgKeyBar();
@@ -6107,7 +6108,7 @@ async function sgListFill(){
   if(!sgPhone()&&await sgHelperOn()){   /* PC: 곡편집에서 만든 곡 폴더만 */
     let pc=[];try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}
     pc.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
-    sel.innerHTML=`<option value="">정밀 분석곡 (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');
+    sel.innerHTML=`<option value="">정밀 분석곡 (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}" data-d="${x.mtime?(d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`)(new Date(x.mtime*1000)):''}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');sgListDate();
     sel.hidden=false;sgEl('sgOpen').hidden=true;sgEl('sgQList').hidden=true;return;
   }
   sgEl('sgOpen').hidden=false;
@@ -6125,8 +6126,10 @@ async function sgListFill(){
   sel.innerHTML=h;sel.hidden=!dev.length&&!pcOnly.length&&!pcDev;
   const q=sgEl('sgQList');   /* 간이 분석 곡: 따로 */
   q.innerHTML=`<option value="">간이 분석곡 (${qk.length})</option>`+qk.map(x=>`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.big?' · 영상 다시 고름':''}</option>`).join('');
-  q.hidden=!qk.length;
+  q.hidden=!qk.length;sgListDate();
 }
+function sgListDate(){const sel=sgEl('sgList');if(!sel)return;let d=sel.parentElement.querySelector('.sg-ldate');if(!d){d=document.createElement('span');d.className='sg-ldate';sel.after(d);sel.addEventListener('change',sgListDate)}else if(sel.nextElementSibling!==d)sel.after(d);
+  const o=sel.selectedOptions[0];let t=o&&o.value?(o.dataset.d||((o.textContent.match(/·\s*(\d{2}-\d{2})/)||[])[1]||'')):'';d.textContent=t;d.hidden=!t}   /* 곡 고르기 옆 날짜 */
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
   try{
     const dev=(await sgDB.get('songIndex'))||[],d=dev.find(x=>x.title===title&&(!x.quick||sgPhone())&&!x.big);let x=null;
