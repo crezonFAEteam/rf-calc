@@ -940,6 +940,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
             <button id="edImpLink" class="ghost sm" title="링크 영상 제목으로 새 곡 폴더 (원음 받음)">🔗 링크</button>
             <button id="edImpRec" class="ghost sm" title="녹음 → 이름을 정해 새 곡 폴더">🔴 녹음</button>
             <button id="edImpZz" class="ghost sm" title="잔잔 내 악보 · 최근 본 노래에서 골라 → 그 곡 제목으로 새 곡 폴더 + 리듬악보">🎼 잔잔</button>
+            <button id="edImpZip" class="ghost sm" title="압축(zip) 안의 음원 · 영상 · 리듬악보 TXT · 악보 PDF 를 곡 입력에 한꺼번에 (지금 곡 또는 zip 이름으로 새 곡)">📦 압축(zip)</button>
             <button class="ghost sm ed-od" data-edopen="입력" title="입력 폴더 열기">📂 입력 폴더</button></div>
           <div id="edIn" class="ed-list"></div>
         </div>
@@ -1209,7 +1210,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 03:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 10:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3648,7 +3649,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-edph
   if(a==='cmp'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt})}});
 function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈대(버튼은 막힘) */
   const o=sgEl('edOff');o.hidden=!msg;o.innerHTML=msg||'';
-  const dis=!!msg;['edSong','edOpenSong','edOpenDir','edImpFile','edImpLink','edImpRec'].forEach(i=>sgEl(i).disabled=dis);
+  const dis=!!msg;['edSong','edOpenSong','edOpenDir','edImpFile','edImpLink','edImpRec','edImpZip'].forEach(i=>sgEl(i).disabled=dis);
   sgEl('p-edit').classList.toggle('ed-dis',dis);
 }
 const SG_HELPER_BUILD=20261129;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
@@ -4178,6 +4179,19 @@ sgEl('edImpLink').addEventListener('click',async()=>{
   }catch(e){alert('가져오지 못했습니다: '+(e.message||e))}
 });
 sgEl('edImpZz').addEventListener('click',async()=>{if(await edZanzan(''))edShow()});
+sgEl('edImpZip').addEventListener('click',async()=>{   /* 📦 압축 → 입력: 음원 · 영상 · TXT(리듬악보) · PDF(기타악보 / 이름에 tab · 타브 → 기타타브). 분석 결과(출력 폴더)는 건너뜀 */
+  const f=await edPick('.zip,application/zip,application/x-zip-compressed');if(!f)return;
+  let files;try{files=await sgUnzip(f,true)}catch(e){alert('압축을 풀지 못했습니다: '+(e.message||e));return}
+  const K=n=>/\.(mp3|m4a|wav|flac|ogg|aac|wma|webm)$/i.test(n)?'audio':/\.(mp4|mkv|mov|avi|m4v|wmv)$/i.test(n)?'video':/\.txt$/i.test(n)?'jj':/\.pdf$/i.test(n)?(/tab|타브/i.test(n)?'tab':'gt'):'';
+  const list=Object.entries(files).filter(([p])=>!/(^|\/)(출력|__MACOSX)\//.test(p)&&!/(^|\/)\./.test(p)&&K(p)).map(([p,b])=>[p.split('/').pop(),b]);
+  if(!list.length){alert('압축 안에 넣을 파일(음원 · 영상 · TXT · PDF)이 없습니다.');return}
+  const z=f.name.replace(/\.zip$/i,'').trim();let song=ED.song;
+  if(!song||!confirm(`압축 안 ${list.length}개 파일을 지금 곡 「${song}」 입력에 넣을까요?\n\n[취소] = 「${z}」 이름으로 새 곡을 만들어 넣기`))song=z;
+  if(!song)return;let ok=0,folder='';const bad=[];
+  for(const [n,b] of list){sgEl('edUpdBox').textContent=`압축에서 넣는 중… ${ok+1}/${list.length} ${n}`;try{const j=await edApi('/song-file',{song,kind:K(n),name:n},b);ok++;folder=j.folder||folder}catch(e){bad.push(n)}}
+  if(folder)ED.song=folder.split('\\').pop();await edShow();
+  alert(`${ok}개 파일을 「${ED.song||song}」 입력에 넣었습니다.`+(bad.length?`\n넣지 못한 파일: ${bad.join(', ')}`:'')+'\n분석은 [분석] 탭에서 하세요.')
+});
 sgEl('edImpRec').addEventListener('click',()=>{
   const t=(prompt('녹음할 곡의 이름 (이 이름으로 곡 폴더를 만들고, 녹음이 끝나면 매체녹음으로 넣습니다)','')||'').trim();if(!t)return;
   SG.recTarget=t;sgRecord();
@@ -5934,7 +5948,7 @@ async function sgAnalyze(file){
     chords:chords.length?chords:[{s:0,name:'C'}],lyrics:[],lines:[],parts:{},stems:[{id:'mix',name:'원곡',file:file.name}]};
 }
 /* 휴대폰용 묶음(.zip, 저장 방식 · 압축 방식 모두) 풀기 */
-async function sgUnzip(file){
+async function sgUnzip(file,keepPath){
   const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer),out={};
   let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip 아님');
   let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true);
@@ -5944,7 +5958,7 @@ async function sgUnzip(file){
     const full=new TextDecoder('utf-8').decode(buf.subarray(p+46,p+46+nl)),name=full.split('/').pop(),prio=/(^|\/)음원분석\/[^/]+$/.test(full)||!full.includes('/');
     const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let data=buf.subarray(ds,ds+csz);
     if(meth===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    if(name&&(prio||!out[name]))out[name]=new Blob([data],{type:/\.mp3$/i.test(name)?'audio/mpeg':'application/octet-stream'});
+    if(keepPath){if(name)out[full]=new Blob([data])}else if(name&&(prio||!out[name]))out[name]=new Blob([data],{type:/\.mp3$/i.test(name)?'audio/mpeg':'application/octet-stream'});
     p+=46+nl+xl+cl;
   }
   return out;
