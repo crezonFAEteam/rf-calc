@@ -1244,7 +1244,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 14:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1516,7 +1516,9 @@ function cselEnh(sel){if(!sel)return;if(sel._cs&&sel.nextElementSibling&&sel.nex
     const host=b.parentElement;host.style.position='relative';L.style.left=b.offsetLeft+'px';L.style.top=(b.offsetTop+b.offsetHeight+2)+'px';L.style.minWidth=b.offsetWidth+'px';host.appendChild(L);const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})})}
 document.addEventListener('click',e=>{if(!e.target.closest('.cs-list'))document.querySelectorAll('.cs-btn').forEach(b=>b._open=0),cselClose()});
 function computeFind(){const all=findVoicings(st.root,st.qi,st.bass),m=MYV.get()[myvKey()]||{},hide=new Set(m.hide||[]),add=(m.add||[]).filter(v=>Array.isArray(v)&&v.length===6);
-  st.vmine=new Set(add.map(v=>v.join(',')));st.vhid=hide.size;const out=add.slice();for(const v of all){const k=v.join(',');if(hide.has(k)||st.vmine.has(k))continue;out.push(v)}st.voicings=out;st.vi=0}
+  const rp=m.rep||{};st.vmine=new Set(add.map(v=>v.join(',')));st.vhid=hide.size;const out=add.slice();st.vorig=add.map(()=>null);st.vadd=add.map(()=>true);
+  for(const v of all){const k=v.join(',');if(hide.has(k)||st.vmine.has(k))continue;const nv=Array.isArray(rp[k])&&rp[k].length===6?rp[k]:null;if(nv){st.vmine.add(nv.join(','));out.push(nv);st.vorig.push(k)}else{out.push(v);st.vorig.push(null)}st.vadd.push(false)}
+  st.voicings=out;st.vi=Math.min(st.vkeep||0,Math.max(0,out.length-1));st.vkeep=0}
 function renderFind(){
   const q=Q[st.qi];
   document.getElementById('cName').textContent=cname(st.root,st.qi,st.bass);
@@ -1528,7 +1530,7 @@ function renderFind(){
   const box=document.getElementById('voicings');
   if(!st.voicings.length){box.innerHTML=`<div class="empty">이 조합으로 잡을 만한 운지를 찾지 못했습니다. 베이스음을 루트음으로 바꾸거나 다른 종류를 골라 보세요.</div>`;}
   else box.innerHTML=st.voicings.map((v,i)=>`<button class="vcard" data-v="${i}" aria-pressed="${i===st.vi}" aria-label="운지 ${v.map(f=>f<0?'x':f).join(' ')}" title="${v.map(f=>f<0?'x':f).join(' ')}"><div class="bx">${chordBox(v)}</div></button>`).join('');
-  {const va=document.getElementById('vAct'),cv0=st.voicings[st.vi];if(va)va.innerHTML=(cv0?`<button class="ghost sm" data-myv="hide" title="이 코드의 운지 목록에서 이 운지를 뺌">🗑 이 운지 빼기</button>`:'')+(st.vhid?`<button class="ghost sm" data-myv="unhide">↺ 뺀 운지 되돌리기 (${st.vhid})</button>`:'')+(st.vmine&&st.vmine.size?`<span class="mt">★ = 내가 추가한 운지</span>`:'')}
+  {const va=document.getElementById('vAct'),cv0=st.voicings[st.vi];if(va)va.innerHTML=(cv0&&st.vorig&&st.vorig[st.vi]?`<button class="ghost sm" data-myv="revert" title="바꾸기 전 운지로">↺ 원래 운지로</button>`:'')+(cv0?`<button class="ghost sm" data-myv="hide" title="이 코드의 운지 목록에서 이 운지를 뺌">🗑 이 운지 빼기</button>`:'')+(st.vhid?`<button class="ghost sm" data-myv="unhide">↺ 뺀 운지 되돌리기 (${st.vhid})</button>`:'')+(st.vmine&&st.vmine.size?`<span class="mt">★ = 내가 바꾸거나 추가한 운지</span>`:'')}
   box.querySelectorAll('.vcard').forEach(b=>{const v=st.voicings[+b.dataset.v];if(v&&st.vmine&&st.vmine.has(v.join(',')))b.classList.add('mine')});
   const cv=st.voicings[st.vi],vd=document.getElementById('vdeg');
   if(cv){
@@ -1549,12 +1551,16 @@ function renderFind(){
     else{const a=r.list[0];nm=cname(a.r,a.qi,a.bass,a.omit5);alt=nn(a.r)+' '+Q[a.qi].k+(r.list.length>1?' · 다른 해석: '+r.list.slice(1,5).map(c=>'<b>'+cname(c.r,c.qi,c.bass,c.omit5)+'</b>').join(', '):'')}
     const okAdd=vMatch(st.ed,st.root,st.qi,st.bass),cn0=cname(st.root,st.qi,st.bass);
     fe.innerHTML=`<div class="f-ed-h">✏️ 바꾼 운지 <code>${st.ed.map(f=>f<0?'x':f).join(' ')}</code> → <b class="f-ed-n">${nm}</b></div><div class="mt">${alt} · 소리: ${snd.join(' ')}</div>
-      <div class="btns left"><button class="play sm" data-myv="add" ${okAdd?'':'disabled'} title="${okAdd?'이 모양을 '+esc(cn0)+' 운지 목록 맨 앞에 추가':'지금 고른 코드('+esc(cn0)+')의 구성음과 맞지 않아 추가할 수 없음'}">＋ ${esc(cn0)} 운지에 추가</button>${okAdd?'':`<span class="mt">${esc(cn0)} 구성음과 맞을 때만 추가됩니다</span>`}</div>
+      <div class="btns left"><button class="play sm" data-myv="repl" ${okAdd?'':'disabled'} title="${okAdd?'고르고 있던 '+esc(cn0)+' 운지를 이 모양으로 바꿈 (↺ 원래 운지로 되돌릴 수 있음)':'지금 고른 코드('+esc(cn0)+')의 구성음과 맞지 않음'}">✔ 이 운지로 바꾸기</button><button class="ghost sm" data-myv="add" ${okAdd?'':'disabled'} title="바꾸지 않고 목록 맨 앞에 따로 추가">＋ 따로 추가</button>${okAdd?'':`<span class="mt">${esc(cn0)} 구성음과 맞을 때만 저장됩니다</span>`}</div>
       <div class="btns left"><button class="play sm" data-fed="play">들어보기</button>${r.list&&r.list.length?'<button class="ghost sm" data-fed="take" title="위 루트 · 코드 종류를 이 이름으로 바꿈">이 이름으로 보기</button>':''}<button class="ghost sm" data-fed="mute">모두 뮤트</button><button class="ghost sm" data-fed="back">원래 운지로</button></div>`}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-myv]');if(!b)return;const a=b.dataset.myv,o=MYV.get(),k=myvKey(),m=o[k]||(o[k]={add:[],hide:[]});m.add=m.add||[];m.hide=m.hide||[];
   if(a==='add'){if(!st.ed||!vMatch(st.ed,st.root,st.qi,st.bass))return;const key=st.ed.join(',');m.add=m.add.filter(v=>v.join(',')!==key);m.add.unshift(st.ed.slice());m.hide=m.hide.filter(x=>x!==key);MYV.set(o);computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('★ '+cname(st.root,st.qi,st.bass)+' 운지에 추가했습니다',1600)}catch(er){}return}
-  if(a==='hide'){const v=st.voicings[st.vi];if(!v)return;const key=v.join(',');if(m.add.some(x=>x.join(',')===key))m.add=m.add.filter(x=>x.join(',')!==key);else if(!m.hide.includes(key))m.hide.push(key);MYV.set(o);computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('이 운지를 뺐습니다 — ↺ 로 되돌릴 수 있음',1600)}catch(er){}return}
+  if(a==='repl'){if(!st.ed||!vMatch(st.ed,st.root,st.qi,st.bass))return;m.rep=m.rep||{};const i=st.vi,cur=st.voicings[i],nv=st.ed.slice();
+    if(st.vadd&&st.vadd[i]){m.add[i]=nv}else{const orig=(st.vorig&&st.vorig[i])||(cur&&cur.join(','));if(orig){if(orig===nv.join(','))delete m.rep[orig];else m.rep[orig]=nv}}
+    MYV.set(o);st.vkeep=i;computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('이 운지로 바꿨습니다 — ↺ 원래 운지로 되돌릴 수 있음',1800)}catch(er){}return}
+  if(a==='revert'){const orig=st.vorig&&st.vorig[st.vi];if(!orig||!m.rep)return;delete m.rep[orig];MYV.set(o);st.vkeep=st.vi;computeFind();st.ed=null;renderFind();drawBoard();return}
+  if(a==='hide'){const v=st.voicings[st.vi];if(!v)return;const key=v.join(',');const og=st.vorig&&st.vorig[st.vi];if(m.add.some(x=>x.join(',')===key))m.add=m.add.filter(x=>x.join(',')!==key);else{const hk=og||key;if(!m.hide.includes(hk))m.hide.push(hk)}MYV.set(o);computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('이 운지를 뺐습니다 — ↺ 로 되돌릴 수 있음',1600)}catch(er){}return}
   if(a==='unhide'){m.hide=[];MYV.set(o);computeFind();renderFind();drawBoard();return}});
 document.getElementById('fEdit').addEventListener('click',e=>{const b=e.target.closest('[data-fed]');if(!b||!st.ed)return;const k=b.dataset.fed;
   if(k==='play'){strum(st.ed);return}
