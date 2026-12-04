@@ -723,6 +723,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-find #cNotes{align-items:baseline}#p-find #cNotes .cn-in span{color:var(--muted);margin-left:2px}
 #p-find .head{display:none}.cn-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.cn-row #cNotes{flex:1 1 auto;margin:0}.cn-row #playFind{flex:0 0 auto;padding:6px 14px}
 .tabs button[aria-selected="true"]{background:#5ee07a!important;color:#0d2b15!important;font-weight:800!important;box-shadow:0 2px 8px rgba(46,200,90,.55)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
+.ps-set{display:flex;gap:8px;align-items:center;margin:0 0 10px}.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
 </style>
 </head>
 <body>
@@ -816,10 +817,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
   </section>
 
   <section id="p-scale" role="tabpanel" hidden>
-    <details class="fold" data-fold="set" open><summary><b>설정</b><span class="fold-tg"></span></summary><div class="fold-b">
-        <div class="field"><span class="flabel">키 (으뜬음)</span><div id="sRoots" class="roots"></div></div>
-        <div class="field"><span class="flabel">장조·단조</span><div id="sMode" class="chips"></div></div>
-    </div></details>
+    <div class="ps-set"><div id="sRoots" class="roots"></div><div id="sMode" class="chips"></div></div>
     <details class="fold" data-fold="dia" open><summary><b>다이아토닉 코드</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="head"><span class="flabel"></span><div id="s7" class="chips"></div></div>
         <div class="va-bar" id="vaBar"></div>
@@ -1245,7 +1243,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 15:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 15:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1514,7 +1512,7 @@ function cselEnh(sel){if(!sel)return;if(sel._cs&&sel.nextElementSibling&&sel.nex
   sel._csu=()=>{const o=sel.selectedOptions[0];b.textContent=o?o.textContent:''};sel._csu();sel.addEventListener('change',sel._csu);
   b.addEventListener('click',e=>{e.stopPropagation();const open=b._open;cselClose();if(open){b._open=0;return}b._open=1;const L=document.createElement('div');L.className='cs-list';
     [...sel.options].forEach(o=>{const it=document.createElement('div');it.className='cs-it'+(o.selected?' on':'');it.textContent=o.textContent;it.addEventListener('click',ev=>{ev.stopPropagation();b._open=0;cselClose();if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}});L.appendChild(it)});
-    const host=b.closest('#p-find .grid>div')||b.parentElement;host.style.position='relative';const hw=host.clientWidth,lw=Math.min(hw,Math.max(b.offsetWidth,380));L.style.width=lw+'px';const br=b.getBoundingClientRect(),hr=host.getBoundingClientRect(),z=hr.width/(host.offsetWidth||hr.width)||1;let lx=(br.left-hr.left)/z;if(lx+lw>hw)lx=Math.max(0,hw-lw);L.style.left=lx+'px';L.style.top=((br.bottom-hr.top)/z+2)+'px';host.appendChild(L);   /* 여러 칸으로 한 번에 보이게 */const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})})}
+    const host=b.closest('#p-find .grid>div,.ps-set')||b.parentElement;host.style.position='relative';const hw=host.clientWidth,lw=Math.min(hw,Math.max(b.offsetWidth,380));L.style.width=lw+'px';const br=b.getBoundingClientRect(),hr=host.getBoundingClientRect(),z=hr.width/(host.offsetWidth||hr.width)||1;let lx=(br.left-hr.left)/z;if(lx+lw>hw)lx=Math.max(0,hw-lw);L.style.left=lx+'px';L.style.top=((br.bottom-hr.top)/z+2)+'px';host.appendChild(L);   /* 여러 칸으로 한 번에 보이게 */const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})})}
 document.addEventListener('click',e=>{if(!e.target.closest('.cs-list'))document.querySelectorAll('.cs-btn').forEach(b=>b._open=0),cselClose()});
 function computeFind(){const all=findVoicings(st.root,st.qi,st.bass),m=MYV.get()[myvKey()]||{},hide=new Set(m.hide||[]),add=(m.add||[]).filter(v=>Array.isArray(v)&&v.length===6);
   const rp=m.rep||{};st.vmine=new Set(add.map(v=>v.join(',')));st.vhid=hide.size;const out=add.slice();st.vorig=add.map(()=>null);st.vadd=add.map(()=>true);
@@ -1735,6 +1733,8 @@ function renderScale(){
   const el=id=>document.getElementById(id);
   el('sRoots').innerHTML=SHARP.map((_,i)=>`<button class="chip" data-sk="${i}" aria-pressed="${i===st.sk}">${nn(i)}</button>`).join('');
   el('sMode').innerHTML=[['major','장조 (메이저)'],['minor','단조 (마이너)']].map(([k,l])=>`<button class="chip" data-smode="${k}" aria-pressed="${st.smode===k}">${l}</button>`).join('');
+  {const mk=(host,opts,cur,attr)=>{const sel=document.createElement('select');sel.className='cs-hid';sel.innerHTML=opts.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('');host.appendChild(sel);sel.addEventListener('change',()=>{const c=host.querySelector(`[${attr}="${sel.value}"]`);if(c)c.click()});cselEnh(sel)};   /* 키 · 장조/단조 = 콤보 */
+   mk(el('sRoots'),SHARP.map((_,i)=>[i,nn(i)]),st.sk,'data-sk');mk(el('sMode'),[['major','장조'],['minor','단조']],st.smode,'data-smode')}
   el('sType').innerHTML=[['penta','펜타토닉 (5음)'],['diatonic','다이아토닉 (7음)']].map(([k,l])=>`<button class="chip" data-stype="${k}" aria-pressed="${st.stype===k}">${l}</button>`).join('');
   el('sBoxField').hidden=st.stype!=='penta'&&SCP.path!=='arp';
   if(st.stype==='penta'){
