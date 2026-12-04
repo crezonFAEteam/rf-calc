@@ -718,6 +718,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .q-sep{flex-basis:100%;font-size:.8rem;color:var(--muted);margin:6px 0 0}.vcard.mine{box-shadow:inset 0 0 0 2px #e9c46a}.vcard.mine::after{content:'★';position:absolute;top:2px;right:6px;color:#e0a800;font-size:.9rem}.vcard{position:relative}.v-act{margin:4px 0 6px;gap:6px;align-items:center}
 #roots,#quals{display:flex;gap:8px;flex-wrap:wrap}#roots .fsel,#quals .fsel,#bassSel{flex:1 1 9em;min-width:0;font-size:1rem;padding:6px 10px}#roots .fsel{flex:0 1 7em}
 #p-find .grid>div:first-child{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}#p-find .grid>div:first-child .field{margin:0;min-width:0;flex:1 1 auto;display:flex;gap:6px}#p-find .grid>div:first-child .flabel{display:none}#p-find #roots,#p-find #quals{flex-wrap:nowrap}#p-find .cs-hid{display:none!important}.cs-btn{flex:1 1 auto;min-width:3.2em;font:inherit;font-weight:700;font-size:1rem;padding:7px 22px 7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 8px center;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}.cs-list{position:absolute;z-index:50;max-height:min(55vh,420px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px}.cs-it{padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;font-weight:600}.cs-it:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.cs-it.on{background:var(--accent-fill);color:var(--on-accent)}#cKo,#p-find #tones,#p-find #tones+*,#p-find .flabel:has(+#tones){display:none}
+.add-ring{fill:none;stroke:#2e9d5b;stroke-width:2.6;stroke-dasharray:4 3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1240,7 +1241,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 13:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1315,18 +1316,26 @@ function drawBoard(){
     if(SCP&&SCP.hot)s+=`<circle cx="${cx(SCP.hot.f).toFixed(1)}" cy="${sy(SCP.hot.i)}" r="18" class="hot-ring"/>`;
     cap.textContent=scaleCap();
   }else if(st.ed){   /* 운지법: 지판에서 직접 바꾼 운지 → 이름 알아보기 (예전 코드명 탭) */
+    var addRings=v=>{if(!v)return '';const q=Q[st.qi],bass=st.bass==null?st.root:st.bass,pcs=new Set(q.iv.map(x=>mod(st.root+x)));pcs.add(bass);   /* 지금 운지 둘레에서 더 누를 수 있는 구성음 (초록 점선) */
+      const fr=v.filter(f=>f>0),mn=fr.length?Math.min(...fr):1,mx=fr.length?Math.max(...fr):3,lo=Math.max(1,mn-1),hi=Math.min(FR,mx+1);let o='';
+      for(let i=0;i<6;i++)for(let f=(lo<=2?0:lo);f<=hi;f++){if(f>0&&f<lo)continue;if(v[i]===f)continue;const pc=mod(TUNE[i]+f);if(!pcs.has(pc))continue;if(f>0&&Math.max(mx,f)-Math.min(mn,f)>4)continue;o+=`<circle cx="${cx(f).toFixed(1)}" cy="${sy(i)}" r="15" class="add-ring"/>`}
+      return o};
     const v=st.ed,idr=identify(v),idb=idr.list&&idr.list[0];
     for(let i=0;i<6;i++){
       if(v[i]<0)s+=`<text x="${cx(0)}" y="${sy(i)+8}" class="mute">×</text>`;
       else{const pc=mod(TUNE[i]+v[i]);let cls='tone',lab=nn(pc);
         if(idb){const x=mod(pc-idb.r),q2=Q[idb.qi];if(q2.iv.some(y=>mod(y)===x)){cls=role(x,q2);if(st.lbl==='deg')lab=degree(x,q2)}}
         s+=dot(i,v[i],cls+' on',lab)}}
-    s+=fHits();
+    s+=addRings(v);s+=fHits();
     cap.textContent='바꾼 운지입니다. 칸을 누르면 그 줄을 그 프렛으로 · 같은 칸을 다시 누르면 뮤트(×) · 너트 왼쪽은 개방현 ↔ 뮤트.';
   }else{
     const q=Q[st.qi],bass=st.bass==null?st.root:st.bass;
     const pcs=new Set(q.iv.map(x=>mod(st.root+x)));pcs.add(bass);
     const v=st.voicings[st.vi];
+    var addRings2=v=>{if(!v)return '';const q=Q[st.qi],bass=st.bass==null?st.root:st.bass,pcs=new Set(q.iv.map(x=>mod(st.root+x)));pcs.add(bass);   /* 지금 운지 둘레에서 더 누를 수 있는 구성음 (초록 점선) */
+      const fr=v.filter(f=>f>0),mn=fr.length?Math.min(...fr):1,mx=fr.length?Math.max(...fr):3,lo=Math.max(1,mn-1),hi=Math.min(FR,mx+1);let o='';
+      for(let i=0;i<6;i++)for(let f=(lo<=2?0:lo);f<=hi;f++){if(f>0&&f<lo)continue;if(v[i]===f)continue;const pc=mod(TUNE[i]+f);if(!pcs.has(pc))continue;if(f>0&&Math.max(mx,f)-Math.min(mn,f)>4)continue;o+=`<circle cx="${cx(f).toFixed(1)}" cy="${sy(i)}" r="15" class="add-ring"/>`}
+      return o};
     for(let i=0;i<6;i++){
       if(v&&v[i]<0)s+=`<text x="12" y="${sy(i)+8}" class="mute">×</text>`;
       for(let f=0;f<=FR;f++){
@@ -1336,7 +1345,7 @@ function drawBoard(){
         s+=dot(i,f,(inC?role(x,q):'tone')+(on?' on':' dim'),lab);
       }
     }
-    s+=fHits();
+    s+=addRings2(v);s+=fHits();
     cap.textContent=`${cname(st.root,st.qi,st.bass)}의 구성음 위치입니다. 진한 점이 선택한 운지, 금색이 루트음입니다. 칸을 누르면 운지를 직접 바꿔 코드 이름을 알아볼 수 있습니다.`;
   }
   document.getElementById('board').innerHTML=s;
