@@ -1212,7 +1212,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 11:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1890,7 +1890,7 @@ function alRefRender(g){const e=document.getElementById('alRef');if(!e)return;
   const chAt=sl=>{const k=alChordAt(sl);return k>=0?alInfo(C[k].name,key):null};
   const role=(c,p)=>{if(!c)return 'n';const x=mod(p-c.r);if(!c.iv.some(y=>mod(y)===x))return 'n';return x===0?'1':(x===3||x===4)?'3':(x>=6&&x<=8)?'5':(x>=9&&x<=11)?'7':'t'};
   /* 마디마다 따로 한 칸 → 화면 폭에 들어가는 만큼 한 줄에 · 나머지는 아래로 (단추 1~4 = 한 줄에 놓고 싶은 마디 수 → 글자 크기, 10px 아래로는 안 줄이고 아래로 넘김) */
-  const CW=(window.innerWidth||1000)<700?2:3,BPR=Math.max(1,Math.min(4,VN.al||2));   /* 폰은 칸 폭 2글자 (크게) */
+  const BPR=Math.max(1,Math.min(4,VN.al||2)),TW=(document.querySelector('#alFlow table')||{}).clientWidth||((window.innerWidth||1000)-60),fsOf=c=>(TW-24-(BPR-1)*10)/BPR/((3+16*c)*0.6),CW=(window.innerWidth||1000)<700?2:(fsOf(3)>=13?3:2);   /* 칸 폭: 글자가 작아지면 블루스처럼 압축(3→2글자) */   /* 폰은 칸 폭 2글자 (크게) */
   for(let b0=a0;b0<z0;b0+=16){const ln=L.map(x=>x+'|');let cl='  ',prev=null;
     for(let sl=b0;sl<b0+16;sl++){
       const col=2+(sl-b0)*CW,c=chAt(sl),cn=c?c.name:'';if(cn&&cn!==prev&&cl.length<=col)cl=cl.padEnd(col)+cn;if(cn)prev=cn;
