@@ -715,6 +715,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #sgViews.sg-vsel,html.zz-on #sgViews.sg-vsel{background:#2b2119!important;border:1px solid #4d3b2a!important;border-left:4px solid #e8893a!important;border-radius:10px;padding:6px 8px}#sgViews .chip,#sgViews .ghost,html.zz-on #sgViews .chip,html.zz-on #sgViews .ghost{color:#f3e6d8!important;background:transparent!important;border:1px solid rgba(232,137,58,.45)!important}#sgViews .chip[aria-pressed=true],html.zz-on #sgViews .chip[aria-pressed=true]{background:#e8893a!important;color:#1d140c!important;border-color:#e8893a!important;font-weight:800}#sgViews .sg-zzbtn[aria-pressed=true],html.zz-on #sgViews .sg-zzbtn[aria-pressed=true]{background:rgba(232,137,58,.16)!important;border-color:#e8893a!important}#sgViews .chip[aria-pressed=false]:hover{background:rgba(232,137,58,.12)!important}
 .ed-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-radius:12px;margin:0 0 10px;font-size:1rem}.ed-st b{font-size:1.3rem}.ed-st span{opacity:.85}.ed-st.run{background:#fff3d6;color:#5a3d00;border:2px solid #e8a33a}.ed-st.ok{background:#e3f6e8;color:#14532d;border:2px solid #2e9d5b}.ed-st.warn{background:#fff6cc;color:#5a4a00;border:2px solid #d4b106}.ed-st.none{background:color-mix(in srgb,var(--line) 50%,var(--surface));border:2px dashed var(--line)}.ed-st.new{animation:edNew 1.2s ease-in-out 3}@keyframes edNew{50%{box-shadow:0 0 0 6px rgba(46,157,91,.35)}}.ed-pb{flex-basis:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}.ed-pb i{display:block;height:100%;background:#e8a33a;transition:width .5s}
 @media (min-width:700px){#alRefTr .al-ref{max-width:none}}
+.q-sep{flex-basis:100%;font-size:.8rem;color:var(--muted);margin:6px 0 0}.vcard.mine{box-shadow:inset 0 0 0 2px #e9c46a}.vcard.mine::after{content:'★';position:absolute;top:2px;right:6px;color:#e0a800;font-size:.9rem}.vcard{position:relative}.v-act{margin:4px 0 6px;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -789,6 +790,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
         <ul id="cNotes" class="notes"></ul>
         <span class="flabel">운지 고르기</span>
         <div id="voicings" class="voicings"></div>
+        <div id="vAct" class="btns left v-act"></div>
         <div id="vdeg" class="vdeg"></div>
         <div id="fEdit" class="f-edit"></div>
         <span class="flabel">코드톤과 각 음의 역할</span>
@@ -1094,20 +1096,43 @@ const Q=[
  {s:'aug',k:'오그먼트',iv:[0,4,8]},
  {s:'5',k:'파워 코드',iv:[0,7]},
  {s:'madd9',k:'마이너 애드 나인',iv:[0,3,7,2]},
+ {s:'(♭5)',k:'플랫 파이브',iv:[0,4,6],x:1},
+ {s:'69',k:'식스 나인',iv:[0,4,7,9,2],opt:[7],x:1},
+ {s:'m69',k:'마이너 식스 나인',iv:[0,3,7,9,2],opt:[7],x:1},
+ {s:'7♭5',k:'세븐 플랫 파이브',iv:[0,4,6,10],x:1},
+ {s:'7♯5',k:'오그먼트 세븐스',iv:[0,4,8,10],x:1},
+ {s:'maj7♯5',k:'오그먼트 메이저 세븐스',iv:[0,4,8,11],x:1},
+ {s:'7sus2',k:'세븐 서스투',iv:[0,2,7,10],dg:{2:'2'},x:1},
+ {s:'add11',k:'애드 일레븐',iv:[0,4,7,5],dg:{5:'11'},x:1},
+ {s:'maj9',k:'메이저 나인스',iv:[0,4,7,11,2],opt:[7],x:1},
+ {s:'m9',k:'마이너 나인스',iv:[0,3,7,10,2],opt:[7],x:1},
+ {s:'9sus4',k:'나인 서스포',iv:[0,5,7,10,2],opt:[7],x:1},
+ {s:'7♭9',k:'세븐 플랫 나인',iv:[0,4,7,10,1],opt:[7],dg:{1:'♭9'},x:1},
+ {s:'7♯9',k:'세븐 샵 나인',iv:[0,4,7,10,3],opt:[7],dg:{3:'♯9'},x:1},
+ {s:'11',k:'일레븐스',iv:[0,4,7,10,2,5],opt:[7,4,2],dg:{5:'11'},x:1},
+ {s:'m11',k:'마이너 일레븐스',iv:[0,3,7,10,2,5],opt:[7,2],dg:{5:'11'},x:1},
+ {s:'7♯11',k:'세븐 샵 일레븐',iv:[0,4,7,10,6],opt:[7],dg:{6:'♯11'},x:1},
+ {s:'maj7♯11',k:'메이저 세븐 샵 일레븐',iv:[0,4,7,11,6],opt:[7],dg:{6:'♯11'},x:1},
+ {s:'13',k:'서틴스',iv:[0,4,7,10,2,9],opt:[7,2],dg:{9:'13'},x:1},
+ {s:'maj13',k:'메이저 서틴스',iv:[0,4,7,11,2,9],opt:[7,2],dg:{9:'13'},x:1},
+ {s:'m13',k:'마이너 서틴스',iv:[0,3,7,10,2,9],opt:[7,2],dg:{9:'13'},x:1},
+ {s:'7♭13',k:'세븐 플랫 서틴',iv:[0,4,7,10,8],opt:[7],dg:{8:'♭13'},x:1},
 ];
 const mod=n=>((n%12)+12)%12;
 let useFlat=false;
 const nn=pc=>(useFlat?FLAT:SHARP)[mod(pc)];
 const na=pc=>(useFlat?FLATA:SHARPA)[mod(pc)];
 function degree(x,q){
+  if(q.dg&&q.dg[x])return q.dg[x];
   const m={0:'R',1:'♭2',3:'♭3',4:'3',5:'4',6:'♭5',7:'5',8:'♯5',10:'♭7',11:'7'};
   if(x===2) return (q.s==='sus2')?'2':'9';
   if(x===9) return q.s==='dim7'?'𝄫7':'6';
   return m[x];
 }
 const RC={root:'#E2A93A',r3:'#A8D0BC',r5:'#EFE6D3',r7:'#E9B4A4',rx:'#B7C8EA',tone:'#EFE6D3'};
-function role(x,q){if(x===0)return'root';if(x===3||x===4)return'r3';if(x===6||x===7||x===8)return'r5';if(x===10||x===11)return'r7';if(x===9)return q.s==='dim7'?'r7':'rx';return'rx'}
+function role(x,q){if(q.dg&&/9|11|13/.test(q.dg[x]||''))return'rx';if(x===0)return'root';if(x===3||x===4)return'r3';if(x===6||x===7||x===8)return'r5';if(x===10||x===11)return'r7';if(x===9)return q.s==='dim7'?'r7':'rx';return'rx'}
 function toneInfo(x,q){
+  if(q.dg&&/9|11|13/.test(q.dg[x]||''))return q.dg[x]+' 텐션입니다. 코드에 색을 더하는 음으로, 기타에서는 다른 음(5도 등)을 빼고 이 음을 살려 잡는 경우가 많습니다.';
   if(x===0)return'코드의 기준음입니다. 베이스로 울리면 가장 안정적이고, 반주할 때 저음 줄로 먼저 치는 음이 보통 이 음입니다.';
   if(x===4)return'메이저 성격을 만드는 음입니다. 코드가 바뀔 때 멜로디나 애드리브에서 이 음을 짚으면 코드 변화가 또렷하게 들립니다.';
   if(x===3)return'마이너 성격을 만드는 음입니다. 3도가 반음 내려가 어둡고 차분한 색이 납니다. 이 음 하나로 메이저와 마이너가 갈립니다.';
@@ -1144,6 +1169,7 @@ function findVoicings(root,qi,bassSel){
   const allow=req|(1<<bass);req|=1<<bass;
   const fifthBit=1<<mod(root+7);
   const fifthOpt=q.iv.length>=4&&q.iv.includes(7)&&bass!==mod(root+7);
+  const optBits=((q.opt||[]).reduce((a,x)=>a|1<<mod(root+x),0)|(fifthOpt?fifthBit:0))&~(1<<bass);   /* 텐션 코드: 기타로 다 못 잡는 음은 빼도 됨 */
   const minStr=q.s==='5'?2:4;
   const topW=q.s==='5'?0.2:1.8;
   const out=[],seen=new Set(),v=new Array(6);
@@ -1151,13 +1177,13 @@ function findVoicings(root,qi,bassSel){
     let got=0,cnt=0,first=-1,last=-1,opens=0;const fr=[];
     for(let i=0;i<6;i++){const f=v[i];if(f<0)continue;cnt++;if(first<0)first=i;last=i;got|=1<<mod(TUNE[i]+f);if(f===0)opens++;else fr.push(f)}
     if(cnt<minStr)return;
-    const miss=req&~got;let omit=false;
-    if(miss){if(fifthOpt&&miss===fifthBit)omit=true;else return}
+    const miss=req&~got;let omit=0;
+    if(miss){if(miss&~optBits)return;for(let t=miss;t;t&=t-1)omit++}
     let fingers=fr.length,mn=0,mx=0;
     if(fr.length){mn=Math.min(...fr);mx=Math.max(...fr);if(mx-mn>3)return;const b=barreOf(v);if(b)fingers=fr.length-b.count+1}
     if(fingers>4)return;
     const key=v.join(',');if(seen.has(key))return;seen.add(key);
-    const score=mn*1.1+first*0.9+(5-last)*topW+fingers*0.45+(omit?1.4:0)-opens*0.45+(mx-mn)*0.3+(mx>=4?opens*1.2:0);
+    const score=mn*1.1+first*0.9+(5-last)*topW+fingers*0.45+omit*1.3-opens*0.45+(mx-mn)*0.3+(mx>=4?opens*1.2:0);
     out.push({v:v.slice(),score,mn,first});
   }
   for(let b=1;b<=12;b++){
@@ -1212,7 +1238,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 11:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1461,10 +1487,15 @@ function boxSVG(v,root,under){
 /* ---------- 코드 → 운지 ---------- */
 function renderFindControls(){
   document.getElementById('roots').innerHTML=SHARP.map((_,i)=>`<button class="chip" data-root="${i}" aria-pressed="${i===st.root}">${nn(i)}</button>`).join('');
-  document.getElementById('quals').innerHTML=Q.map((q,i)=>`<button class="chip" data-q="${i}" aria-pressed="${i===st.qi}" title="${q.k}">${q.s||'메이저'}</button>`).join('');
+  document.getElementById('quals').innerHTML=Q.map((q,i)=>(q.x&&!(Q[i-1]||{}).x?'<span class="q-sep">텐션 · 기타</span>':'')+`<button class="chip" data-q="${i}" aria-pressed="${i===st.qi}" title="${q.k}">${q.s||'메이저'}</button>`).join('');
   document.getElementById('bassSel').innerHTML=`<option value="">루트음과 같음</option>`+SHARP.map((_,i)=>`<option value="${i}"${st.bass===i?' selected':''}>/${nn(i)}</option>`).join('');
 }
-function computeFind(){st.voicings=findVoicings(st.root,st.qi,st.bass);st.vi=0}
+const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e){return {}}},set(o){store.set('chordcalc-myv',JSON.stringify(o))}};   /* 코드별 내 운지: add(추가) · hide(뺀 것) */
+const myvKey=()=>st.root+'|'+st.qi+'|'+(st.bass==null?'':st.bass);
+function vMatch(v,root,qi,bassSel){const q=Q[qi],bass=bassSel==null?root:bassSel;let req=0,opt=0,got=0,low=-1;q.iv.forEach(x=>req|=1<<mod(root+x));(q.opt||[]).forEach(x=>opt|=1<<mod(root+x));if(q.iv.length>=4&&q.iv.includes(7))opt|=1<<mod(root+7);opt&=~(1<<bass);
+  const allow=req|(1<<bass);v.forEach((f,i)=>{if(f<0)return;const n=mod(TUNE[i]+f);if(low<0)low=n;got|=1<<n});if(low<0)return false;if(got&~allow)return false;if((req|(1<<bass))&~got&~opt)return false;return low===bass}   /* 이 코드 구성음과 맞나 (빼도 되는 음 제외 · 맨 아래 음 = 베이스) */
+function computeFind(){const all=findVoicings(st.root,st.qi,st.bass),m=MYV.get()[myvKey()]||{},hide=new Set(m.hide||[]),add=(m.add||[]).filter(v=>Array.isArray(v)&&v.length===6);
+  st.vmine=new Set(add.map(v=>v.join(',')));st.vhid=hide.size;const out=add.slice();for(const v of all){const k=v.join(',');if(hide.has(k)||st.vmine.has(k))continue;out.push(v)}st.voicings=out;st.vi=0}
 function renderFind(){
   const q=Q[st.qi];
   document.getElementById('cName').textContent=cname(st.root,st.qi,st.bass);
@@ -1475,6 +1506,8 @@ function renderFind(){
   const box=document.getElementById('voicings');
   if(!st.voicings.length){box.innerHTML=`<div class="empty">이 조합으로 잡을 만한 운지를 찾지 못했습니다. 베이스음을 루트음으로 바꾸거나 다른 종류를 골라 보세요.</div>`;}
   else box.innerHTML=st.voicings.map((v,i)=>`<button class="vcard" data-v="${i}" aria-pressed="${i===st.vi}" aria-label="운지 ${v.map(f=>f<0?'x':f).join(' ')}" title="${v.map(f=>f<0?'x':f).join(' ')}"><div class="bx">${chordBox(v)}</div></button>`).join('');
+  {const va=document.getElementById('vAct'),cv0=st.voicings[st.vi];if(va)va.innerHTML=(cv0?`<button class="ghost sm" data-myv="hide" title="이 코드의 운지 목록에서 이 운지를 뺌">🗑 이 운지 빼기</button>`:'')+(st.vhid?`<button class="ghost sm" data-myv="unhide">↺ 뺀 운지 되돌리기 (${st.vhid})</button>`:'')+(st.vmine&&st.vmine.size?`<span class="mt">★ = 내가 추가한 운지</span>`:'')}
+  box.querySelectorAll('.vcard').forEach(b=>{const v=st.voicings[+b.dataset.v];if(v&&st.vmine&&st.vmine.has(v.join(',')))b.classList.add('mine')});
   const cv=st.voicings[st.vi],vd=document.getElementById('vdeg');
   if(cv){
     const ds=cv.map((f,i)=>{if(f<0)return'x';const x=mod(TUNE[i]+f-st.root);return q.iv.some(y=>mod(y)===x)?degree(x,q):'베'}).join(' ');
@@ -1492,9 +1525,15 @@ function renderFind(){
   else{const r=identify(st.ed),snd=st.ed.map((f,i)=>f<0?null:nn(TUNE[i]+f)).filter(Boolean);let nm,alt='';
     if(r.empty){nm='—';alt='소리 나는 줄이 없습니다'}else if(r.single!=null){nm=nn(r.single);alt='한 가지 음만 울림'}else if(!r.list.length){nm='?';alt='알려진 코드 모양과 맞지 않습니다 — 줄을 하나 바꾸거나 뮤트해 보세요'}
     else{const a=r.list[0];nm=cname(a.r,a.qi,a.bass,a.omit5);alt=nn(a.r)+' '+Q[a.qi].k+(r.list.length>1?' · 다른 해석: '+r.list.slice(1,5).map(c=>'<b>'+cname(c.r,c.qi,c.bass,c.omit5)+'</b>').join(', '):'')}
+    const okAdd=vMatch(st.ed,st.root,st.qi,st.bass),cn0=cname(st.root,st.qi,st.bass);
     fe.innerHTML=`<div class="f-ed-h">✏️ 바꾼 운지 <code>${st.ed.map(f=>f<0?'x':f).join(' ')}</code> → <b class="f-ed-n">${nm}</b></div><div class="mt">${alt} · 소리: ${snd.join(' ')}</div>
+      <div class="btns left"><button class="play sm" data-myv="add" ${okAdd?'':'disabled'} title="${okAdd?'이 모양을 '+esc(cn0)+' 운지 목록 맨 앞에 추가':'지금 고른 코드('+esc(cn0)+')의 구성음과 맞지 않아 추가할 수 없음'}">＋ ${esc(cn0)} 운지에 추가</button>${okAdd?'':`<span class="mt">${esc(cn0)} 구성음과 맞을 때만 추가됩니다</span>`}</div>
       <div class="btns left"><button class="play sm" data-fed="play">들어보기</button>${r.list&&r.list.length?'<button class="ghost sm" data-fed="take" title="위 루트 · 코드 종류를 이 이름으로 바꿈">이 이름으로 보기</button>':''}<button class="ghost sm" data-fed="mute">모두 뮤트</button><button class="ghost sm" data-fed="back">원래 운지로</button></div>`}
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-myv]');if(!b)return;const a=b.dataset.myv,o=MYV.get(),k=myvKey(),m=o[k]||(o[k]={add:[],hide:[]});m.add=m.add||[];m.hide=m.hide||[];
+  if(a==='add'){if(!st.ed||!vMatch(st.ed,st.root,st.qi,st.bass))return;const key=st.ed.join(',');m.add=m.add.filter(v=>v.join(',')!==key);m.add.unshift(st.ed.slice());m.hide=m.hide.filter(x=>x!==key);MYV.set(o);computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('★ '+cname(st.root,st.qi,st.bass)+' 운지에 추가했습니다',1600)}catch(er){}return}
+  if(a==='hide'){const v=st.voicings[st.vi];if(!v)return;const key=v.join(',');if(m.add.some(x=>x.join(',')===key))m.add=m.add.filter(x=>x.join(',')!==key);else if(!m.hide.includes(key))m.hide.push(key);MYV.set(o);computeFind();st.ed=null;renderFind();drawBoard();try{vnToast('이 운지를 뺐습니다 — ↺ 로 되돌릴 수 있음',1600)}catch(er){}return}
+  if(a==='unhide'){m.hide=[];MYV.set(o);computeFind();renderFind();drawBoard();return}});
 document.getElementById('fEdit').addEventListener('click',e=>{const b=e.target.closest('[data-fed]');if(!b||!st.ed)return;const k=b.dataset.fed;
   if(k==='play'){strum(st.ed);return}
   if(k==='mute'){st.ed=[-1,-1,-1,-1,-1,-1];renderFind();drawBoard();return}
