@@ -717,6 +717,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 @media (min-width:700px){#alRefTr .al-ref{max-width:none}}
 .q-sep{flex-basis:100%;font-size:.8rem;color:var(--muted);margin:6px 0 0}.vcard.mine{box-shadow:inset 0 0 0 2px #e9c46a}.vcard.mine::after{content:'★';position:absolute;top:2px;right:6px;color:#e0a800;font-size:.9rem}.vcard{position:relative}.v-act{margin:4px 0 6px;gap:6px;align-items:center}
 #roots,#quals{display:flex;gap:8px;flex-wrap:wrap}#roots .fsel,#quals .fsel,#bassSel{flex:1 1 9em;min-width:0;font-size:1rem;padding:6px 10px}#roots .fsel{flex:0 1 7em}
+#p-find .grid>div:first-child{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}#p-find .grid>div:first-child .field{margin:0;min-width:0;flex:1 1 auto;display:flex;gap:6px}#p-find .grid>div:first-child .flabel{display:none}#p-find #roots,#p-find #quals{flex-wrap:nowrap}#p-find .cs-hid{display:none!important}.cs-btn{flex:1 1 auto;min-width:3.2em;font:inherit;font-weight:700;font-size:1rem;padding:7px 22px 7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 8px center;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}.cs-list{position:absolute;z-index:50;max-height:min(55vh,420px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px}.cs-it{padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;font-weight:600}.cs-it:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.cs-it.on{background:var(--accent-fill);color:var(--on-accent)}#cKo,#p-find #tones,#p-find #tones+*,#p-find .flabel:has(+#tones){display:none}
 </style>
 </head>
 <body>
@@ -1239,7 +1240,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 12:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1488,13 +1489,20 @@ function boxSVG(v,root,under){
 /* ---------- 코드 → 운지 ---------- */
 function renderFindControls(){
   document.getElementById('roots').innerHTML=`<select id="rootSel" class="fsel" aria-label="루트음">${SHARP.map((_,i)=>`<option value="${i}"${i===st.root?' selected':''}>${nn(i)}</option>`).join('')}</select>`;   /* 루트 · 종류 · 텐션 · 베이스 = 콤보박스 */
-  const qx=!!(Q[st.qi]||{}).x;document.getElementById('quals').innerHTML=`<select id="qBase" class="fsel" aria-label="코드 종류">${qx?'<option value="" selected>— (텐션 사용 중)</option>':''}${Q.map((q,i)=>q.x?'':`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s||'메이저')} · ${esc(q.k)}</option>`).join('')}</select><select id="qTen" class="fsel" aria-label="텐션"><option value=""${qx?'':' selected'}>텐션 없음</option>${Q.map((q,i)=>q.x?`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s)} · ${esc(q.k)}</option>`:'').join('')}</select>`;
-  document.getElementById('bassSel').innerHTML=`<option value="">루트음과 같음</option>`+SHARP.map((_,i)=>`<option value="${i}"${st.bass===i?' selected':''}>/${nn(i)}</option>`).join('');
+  const qx=!!(Q[st.qi]||{}).x;document.getElementById('quals').innerHTML=`<select id="qBase" class="fsel" aria-label="코드 종류">${qx?'<option value="" selected>—</option>':''}${Q.map((q,i)=>q.x?'':`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s||'M')}</option>`).join('')}</select><select id="qTen" class="fsel" aria-label="텐션"><option value=""${qx?'':' selected'}>텐션</option>${Q.map((q,i)=>q.x?`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s)}</option>`:'').join('')}</select>`;
+  setTimeout(()=>['rootSel','qBase','qTen','bassSel'].forEach(id=>cselEnh(document.getElementById(id))),0);document.getElementById('bassSel').innerHTML=`<option value="">베이스</option>`+SHARP.map((_,i)=>`<option value="${i}"${st.bass===i?' selected':''}>/${nn(i)}</option>`).join('');
 }
 const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e){return {}}},set(o){store.set('chordcalc-myv',JSON.stringify(o))}};   /* 코드별 내 운지: add(추가) · hide(뺀 것) */
 const myvKey=()=>st.root+'|'+st.qi+'|'+(st.bass==null?'':st.bass);
 function vMatch(v,root,qi,bassSel){const q=Q[qi],bass=bassSel==null?root:bassSel;let req=0,opt=0,got=0,low=-1;q.iv.forEach(x=>req|=1<<mod(root+x));(q.opt||[]).forEach(x=>opt|=1<<mod(root+x));if(q.iv.length>=4&&q.iv.includes(7))opt|=1<<mod(root+7);opt&=~(1<<bass);
   const allow=req|(1<<bass);v.forEach((f,i)=>{if(f<0)return;const n=mod(TUNE[i]+f);if(low<0)low=n;got|=1<<n});if(low<0)return false;if(got&~allow)return false;if((req|(1<<bass))&~got&~opt)return false;return low===bass}   /* 이 코드 구성음과 맞나 (빼도 되는 음 제외 · 맨 아래 음 = 베이스) */
+function cselClose(){document.querySelectorAll('.cs-list').forEach(x=>x.remove())}
+function cselEnh(sel){if(!sel)return;if(sel._cs&&sel.nextElementSibling&&sel.nextElementSibling.classList.contains('cs-btn')){sel._csu();return}sel._cs=1;sel.classList.add('cs-hid');const b=document.createElement('button');b.type='button';b.className='cs-btn';sel.after(b);   /* 콤보: 누르면 바로 아래에 목록 */
+  sel._csu=()=>{const o=sel.selectedOptions[0];b.textContent=o?o.textContent:''};sel._csu();sel.addEventListener('change',sel._csu);
+  b.addEventListener('click',e=>{e.stopPropagation();const open=b._open;cselClose();if(open){b._open=0;return}b._open=1;const L=document.createElement('div');L.className='cs-list';
+    [...sel.options].forEach(o=>{const it=document.createElement('div');it.className='cs-it'+(o.selected?' on':'');it.textContent=o.textContent;it.addEventListener('click',ev=>{ev.stopPropagation();b._open=0;cselClose();if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}});L.appendChild(it)});
+    const host=b.parentElement;host.style.position='relative';L.style.left=b.offsetLeft+'px';L.style.top=(b.offsetTop+b.offsetHeight+2)+'px';L.style.minWidth=b.offsetWidth+'px';host.appendChild(L);const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})})}
+document.addEventListener('click',e=>{if(!e.target.closest('.cs-list'))document.querySelectorAll('.cs-btn').forEach(b=>b._open=0),cselClose()});
 function computeFind(){const all=findVoicings(st.root,st.qi,st.bass),m=MYV.get()[myvKey()]||{},hide=new Set(m.hide||[]),add=(m.add||[]).filter(v=>Array.isArray(v)&&v.length===6);
   st.vmine=new Set(add.map(v=>v.join(',')));st.vhid=hide.size;const out=add.slice();for(const v of all){const k=v.join(',');if(hide.has(k)||st.vmine.has(k))continue;out.push(v)}st.voicings=out;st.vi=0}
 function renderFind(){
@@ -1522,7 +1530,7 @@ function renderFind(){
   document.getElementById('tones').innerHTML=th;
   document.getElementById('playFind').disabled=!st.voicings.length&&!st.ed;
   const fe=document.getElementById('fEdit');
-  if(!st.ed)fe.innerHTML='<span class="mt">💡 지판의 칸을 누르면 이 운지를 직접 바꿀 수 있고, 바꾼 모양의 코드 이름을 바로 알려 줍니다.</span>';
+  if(!st.ed)fe.innerHTML='';
   else{const r=identify(st.ed),snd=st.ed.map((f,i)=>f<0?null:nn(TUNE[i]+f)).filter(Boolean);let nm,alt='';
     if(r.empty){nm='—';alt='소리 나는 줄이 없습니다'}else if(r.single!=null){nm=nn(r.single);alt='한 가지 음만 울림'}else if(!r.list.length){nm='?';alt='알려진 코드 모양과 맞지 않습니다 — 줄을 하나 바꾸거나 뮤트해 보세요'}
     else{const a=r.list[0];nm=cname(a.r,a.qi,a.bass,a.omit5);alt=nn(a.r)+' '+Q[a.qi].k+(r.list.length>1?' · 다른 해석: '+r.list.slice(1,5).map(c=>'<b>'+cname(c.r,c.qi,c.bass,c.omit5)+'</b>').join(', '):'')}
@@ -1545,7 +1553,7 @@ document.getElementById('roots').addEventListener('change',e=>{if(e.target.id!==
 document.getElementById('quals').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;if(e.target.id==='qBase'||e.target.id==='qTen'){st.qi=+v;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()}});
 document.getElementById('roots').addEventListener('click',e=>{const b=e.target.closest('[data-root]');if(!b)return;st.root=+b.dataset.root;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()});
 document.getElementById('quals').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;st.qi=+b.dataset.q;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()});
-document.getElementById('bassSel').addEventListener('change',e=>{st.bass=e.target.value===''?null:+e.target.value;st.ed=null;computeFind();renderFind();drawBoard()});
+document.getElementById('bassSel').addEventListener('change',e=>{st.bass=e.target.value===''?null:+e.target.value;st.ed=null;computeFind();renderFind();drawBoard();if(e.target._csu)e.target._csu()});
 document.getElementById('voicings').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;st.vi=+b.dataset.v;st.ed=null;renderFind();drawBoard();strum(st.voicings[st.vi])});
 document.getElementById('playFind').addEventListener('click',()=>{if(st.ed)strum(st.ed);else if(st.voicings[st.vi])strum(st.voicings[st.vi])});
 
