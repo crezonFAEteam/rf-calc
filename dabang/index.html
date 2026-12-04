@@ -720,6 +720,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-find .grid>div:first-child{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}#p-find .grid>div:first-child .field{margin:0;min-width:0;flex:1 1 auto;display:flex;gap:6px}#p-find .grid>div:first-child .flabel{display:none}#p-find #roots,#p-find #quals{flex-wrap:nowrap}#p-find .cs-hid{display:none!important}.cs-btn{flex:1 1 auto;min-width:3.2em;font:inherit;font-weight:700;font-size:1rem;padding:7px 22px 7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 8px center;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}.cs-list{position:absolute;z-index:50;max-height:min(55vh,420px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px}.cs-it{padding:7px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;font-weight:600}.cs-it:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.cs-it.on{background:var(--accent-fill);color:var(--on-accent)}#cKo,#p-find #tones,#p-find #tones+*,#p-find .flabel:has(+#tones){display:none}
 .add-ring{fill:none;stroke:#2e9d5b;stroke-width:2.6;stroke-dasharray:4 3;pointer-events:none}
 #p-find #cName{display:none}#p-find .head{min-height:0;margin-bottom:4px}
+#p-find #cNotes{align-items:baseline}#p-find #cNotes .cn-in span{color:var(--muted);margin-left:2px}
 </style>
 </head>
 <body>
@@ -1242,7 +1243,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 13:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 13:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1521,7 +1522,7 @@ function renderFind(){
   document.getElementById('cKo').textContent=`${nn(st.root)} ${q.k}`+(st.bass!=null&&st.bass!==st.root?`, 베이스 ${nn(st.bass)}`:'');
   let notes=q.iv.slice().sort((a,b)=>(a===2?14:a)-(b===2?14:b)).map(x=>`<li><b>${nn(st.root+x)}</b><span>${degree(x,q)}</span></li>`).join('');
   if(st.bass!=null&&!q.iv.map(x=>mod(st.root+x)).includes(st.bass))notes+=`<li><b>${nn(st.bass)}</b><span>베이스</span></li>`;
-  document.getElementById('cNotes').innerHTML=notes;
+  document.getElementById('cNotes').innerHTML=`<li class="cn-in"><b>${esc(cname(st.root,st.qi,st.bass))}</b><span>(</span></li>`+notes+'<li class="cn-in"><span>)</span></li>';   /* 코드 ( 구성음 ) 한 줄 · 같은 글씨 크기 */
   const box=document.getElementById('voicings');
   if(!st.voicings.length){box.innerHTML=`<div class="empty">이 조합으로 잡을 만한 운지를 찾지 못했습니다. 베이스음을 루트음으로 바꾸거나 다른 종류를 골라 보세요.</div>`;}
   else box.innerHTML=st.voicings.map((v,i)=>`<button class="vcard" data-v="${i}" aria-pressed="${i===st.vi}" aria-label="운지 ${v.map(f=>f<0?'x':f).join(' ')}" title="${v.map(f=>f<0?'x':f).join(' ')}"><div class="bx">${chordBox(v)}</div></button>`).join('');
