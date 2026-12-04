@@ -724,6 +724,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-find .head{display:none}.cn-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.cn-row #cNotes{flex:1 1 auto;margin:0}.cn-row #playFind{flex:0 0 auto;padding:6px 14px}
 .tabs button[aria-selected="true"]{background:#5ee07a!important;color:#0d2b15!important;font-weight:800!important;box-shadow:0 2px 8px rgba(46,200,90,.55)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
 .ps-set{display:flex;gap:8px;align-items:center;margin:0 0 10px}.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
+#vaBar .va-pats{flex-wrap:nowrap;align-items:center;gap:6px}#vaBar .va-pats .cs-btn{flex:0 1 auto}#s7{display:flex}#s7 .cs-btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1243,7 +1244,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 15:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 15:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1507,6 +1508,8 @@ const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e
 const myvKey=()=>st.root+'|'+st.qi+'|'+(st.bass==null?'':st.bass);
 function vMatch(v,root,qi,bassSel){const q=Q[qi],bass=bassSel==null?root:bassSel;let req=0,opt=0,got=0,low=-1;q.iv.forEach(x=>req|=1<<mod(root+x));(q.opt||[]).forEach(x=>opt|=1<<mod(root+x));if(q.iv.length>=4&&q.iv.includes(7))opt|=1<<mod(root+7);opt&=~(1<<bass);
   const allow=req|(1<<bass);v.forEach((f,i)=>{if(f<0)return;const n=mod(TUNE[i]+f);if(low<0)low=n;got|=1<<n});if(low<0)return false;if(got&~allow)return false;if((req|(1<<bass))&~got&~opt)return false;return bassSel==null?true:low===bass}   /* 베이스를 따로 안 골랐으면 전위(C/G 등)도 그 코드 운지로 */   /* 이 코드 구성음과 맞나 (빼도 되는 음 제외 · 맨 아래 음 = 베이스) */
+function chipCombo(box,attr){if(!box)return;const cs=[...box.querySelectorAll('['+attr+']')];if(!cs.length)return;const sel=document.createElement('select');   /* 칩 묶음 → 아래로 펼치는 콤보 */
+  sel.innerHTML=cs.map((c,i)=>`<option value="${i}"${c.getAttribute('aria-pressed')==='true'?' selected':''}>${esc(c.textContent)}</option>`).join('');cs.forEach(c=>c.style.display='none');box.appendChild(sel);sel.addEventListener('change',()=>{const c=cs[+sel.value];if(c)c.click()});cselEnh(sel)}
 function cselClose(){document.querySelectorAll('.cs-list').forEach(x=>x.remove())}
 function cselEnh(sel){if(!sel)return;if(sel._cs&&sel.nextElementSibling&&sel.nextElementSibling.classList.contains('cs-btn')){sel._csu();return}sel._cs=1;sel.classList.add('cs-hid');const b=document.createElement('button');b.type='button';b.className='cs-btn';sel.after(b);   /* 콤보: 누르면 바로 아래에 목록 */
   sel._csu=()=>{const o=sel.selectedOptions[0];b.textContent=o?o.textContent:''};sel._csu();sel.addEventListener('change',sel._csu);
@@ -1750,7 +1753,7 @@ function renderScale(){
   const d=DIA[st.smode],base=SC.diatonic[st.smode];
   const rows=base.map((x,j)=>({r:mod(st.sk+x),qi:st.s7?d.sev[j]:d.tri[j],num:st.s7?d.ns[j]:d.nt[j],fn:d.fn[j]}));
   if(st.smode==='minor')rows.push({r:mod(st.sk+7),qi:st.s7?2:0,num:st.s7?'V7':'V',fn:'도미넌트 (화성 단음계, 실제로 더 자주 씁)',v:true});
-  el('s7').innerHTML=[[0,'3화음'],[1,'7화음']].map(([k,l])=>`<button class="chip" data-s7="${k}" aria-pressed="${st.s7===!!k}">${l}</button>`).join('');
+  el('s7').innerHTML=[[0,'3화음'],[1,'7화음']].map(([k,l])=>`<button class="chip" data-s7="${k}" aria-pressed="${st.s7===!!k}">${l}</button>`).join('');chipCombo(el('s7'),'data-s7');
   vaBar();
   el('sChords').innerHTML=rows.map(rw=>{const cur=!!(st.schSel&&st.schSel.r===rw.r&&st.schSel.qi===rw.qi);return `<div class="drow${rw.v?' var':''}" aria-current="${cur}"><span class="num">${rw.num}</span><button class="sel" data-r="${rw.r}" data-qi="${rw.qi}" aria-pressed="${cur}"><b>${cname(rw.r,rw.qi,null)}</b><span>${rw.fn}</span></button><button class="go" data-r="${rw.r}" data-qi="${rw.qi}"${shOn(rw)?' aria-pressed="true"':''} title="보기: 지판에 운지 (누를 때마다 다음 운지)">${shOn(rw)?`보기 ${Math.min(st.schShape.vi,shapeList(st.schShape).length-1)+1}/${shapeList(st.schShape).length}`:'보기'}</button><button class="go va" data-allv="1" data-r="${rw.r}" data-qi="${rw.qi}"${VA&&VA.on&&VA.key===rw.r+'|'+rw.qi?' aria-pressed="true"':''} title="코드: 이 코드의 운지 ${findVoicings(rw.r,rw.qi,null).length}개를 지판에 하나씩 보여 주며 차례로 소리 (빠르기 = 스케일 연습 빠르기 · 한 운지에 2박)">${VA&&VA.on&&VA.key===rw.r+'|'+rw.qi?'■ 멈춤':'▶ 코드'}</button><button class="go va" data-varp="1" data-r="${rw.r}" data-qi="${rw.qi}"${SCP&&SCP.on&&SCP.key===rw.r+'|'+rw.qi?' aria-pressed="true"':''} title="스케일: 운지마다 그 자리에서 도수 순서(지금 ${(VA_PAT.find(x=>x[0]===SCP.vpat)||VA_PAT[0])[2](st.s7).join(' ')})로 · 스케일 연습의 빠르기 · 리듬 · 반복 · 박자를 같이 씀">${SCP&&SCP.on&&SCP.key===rw.r+'|'+rw.qi?'■ 멈춤':'▶ 스케일'}</button></div>`}).join('');
 }
@@ -1849,7 +1852,8 @@ function vaBar(){const e=document.getElementById('vaBar');if(!e)return;
   e.innerHTML=`<div class="chips va-pats"><span class="sc-lb">도수</span>${VA_PAT.map(([k,l])=>`<button class="chip" data-vpat="${k}" aria-pressed="${SCP.vpat===k}">${l}</button>`).join('')}</div>
     <div class="va-row"><button class="ghost sm" data-valoop="1" aria-pressed="${SCP.loop}" title="끝나면 처음부터 계속">⟳ 반복</button><button class="ghost sm" data-vaclick="1" aria-pressed="${SCP.click}">🥁 박자</button>
     <label class="sc-bpm">빠르기 <input type="range" id="vaBpm" min="10" max="200" step="5" value="${SCP.bpm}"> <output id="vaBpmOut">${SCP.bpm}</output> BPM</label>
-    <span class="chips">${SC_RHY.map(([k,l])=>`<button class="chip" data-vrhy="${k}" aria-pressed="${SCP.rhy===k}">${l}</button>`).join('')}</span></div>`}
+    <span class="chips">${SC_RHY.map(([k,l])=>`<button class="chip" data-vrhy="${k}" aria-pressed="${SCP.rhy===k}">${l}</button>`).join('')}</span></div>`;
+  chipCombo(e.querySelector('.va-pats'),'data-vpat');chipCombo(e.querySelector('.va-row .chips'),'data-vrhy')}
 function vaArp(r,qi){   /* 이 코드의 운지마다 그 운지 안(없으면 그 자리 ±1프렛)의 근음 → 3도 → 5도 (→ 7도) → 거꾸로 */
   const L=findVoicings(r,qi,null),iv=Q[qi].iv.filter(x=>x<12),out=[],lab=cname(r,qi,null);
   L.forEach((v,vi)=>{const on=[];v.forEach((f,i)=>{if(f>=0)on.push({i,f,p:TUNE[i]+f})});if(!on.length)return;
