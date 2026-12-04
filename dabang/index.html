@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 16:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 17:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4524,9 +4524,9 @@ function ceRhyPin(R){const g=CE.song.tempo+':'+CE.song.bars,P=(CE.pinMem&&CE.pin
 function ceRhyPlace(){
   const R=CE.rhy;if(!R)return;
   if(R.auto){   /* 자동 생성: 자리는 이미 박 위치 그대로 — 저장해 둔 고침만 */
-    const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null;   /* 같은 리듬악보일 때만 */
-    R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true}
-      if(sv&&Array.isArray(sv[li])&&L.lw)L.lw=sv[li].map(x=>({w:x[0],s:x[1]}));ceRhyEval(L);L.nl=L.chords.map(c=>c.len).join(' ')});
+    const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
+    R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])&&lyOk(li)){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true}
+      if(sv&&Array.isArray(sv[li])&&lyOk(li)&&L.lw)L.lw=sv[li].map(x=>({w:x[0],s:x[1]}));ceRhyEval(L);L.nl=L.chords.map(c=>c.len).join(' ')});
     ceApplyRhyLyrics();return}
   R.lines=R.lines.filter(L=>!L.rep);   /* 다시 맞출 때는 되풀이해 넣은 줄 빼고 */
   R.lines.forEach(L=>{if(L.trim&&L.full){L.chords=L.full.map(c=>({...c}));L.nl=L.chords.map(c=>c.len).join(' ')}L.full=null;L.trim=false;L.gone=false});   /* 다시 맞출 때: 줄였던 연주 줄 원래대로 */
@@ -4653,11 +4653,11 @@ function ceRhyPlace(){
   R.mv=null;{const m=(CE.mvMem&&CE.mvMem.file===R.file&&CE.mvMem.m)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyMv)||null;   /* 경계 자세히에서 옮긴 노래 줄 */
     if(m&&R.pos){R.mv={};Object.keys(m).map(Number).sort((a,b)=>a-b).forEach(li=>{const d=+m[li];if(!d||!R.lines[li])return;R.mv[li]=d;const k=R.k||2,len=L=>L.chords.reduce((a,c)=>a+c.len,0)*k;
       let e=R.pos[li]*16+len(R.lines[li]);for(let j=li;j<R.lines.length;j++){if(j>li&&(!R.lines[j].ly||R.pos[j]*16-e>=4))break;e=R.pos[j]*16+len(R.lines[j]);R.pos[j]+=d/16}});ceRhyTrim(R)}}
-  const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null;   /* 같은 리듬악보일 때만 */
+  const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
   R.lines.forEach((L,i)=>{L.s=(R.pos?R.pos[i]*16:R.st+L.u0*R.k);L.e=L.s+L.chords.reduce((a,c)=>a+c.len,0)*R.k;
     let p=L.s;L.chords.forEach(c=>{c.s=p;c.e=p+c.len*R.k;const a=at(Math.max(0,Math.min(tot-1,p+Math.floor(c.len*R.k/2))));c.audio=a?a.name:'';c.sim=a?scSim(ceRK(a.name),chAlias(c.n)):-1;p=c.e})});
-  R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true;ceRhyEval(L)}
-    if(!L.ly)return;L.lw=sv&&Array.isArray(sv[li])?sv[li].map(x=>({w:x[0],s:x[1]})):ceRhyLyInit(L,R)});
+  R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])&&lyOk(li)){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true;ceRhyEval(L)}
+    if(!L.ly)return;L.lw=sv&&Array.isArray(sv[li])&&lyOk(li)?sv[li].map(x=>({w:x[0],s:x[1]})):ceRhyLyInit(L,R)});
   ceApplyRhyLyrics();
 }
 /* 📜 리듬악보 보기: 리듬악보 묶음 + 리듬악보에 없는 전주 · 간주 · 후주(음원 분석 코드) — 노래 없는 묶음은 가사 자리에 [전주] 등 + 하모니카 구멍 */
@@ -4683,7 +4683,7 @@ function ceRhyLyInit(L,R){
       const b=nz(x.w);if(b.length<2)return;const d=Math.abs(x.s-w.s);if(d<bd&&x.s>prev&&lcs(a,b)>=Math.max(2,Math.ceil(Math.max(a.length,b.length)*0.6))){bd=d;best=x}});
       if(best){const nx=ws[i+1],d=Math.round(best.s)-w.s;if(!nx||Math.round(best.s)<nx.s+12){w.s=Math.round(best.s);w.a=1;if(i===0&&Math.abs(d)>12)ws.slice(1).forEach(x=>{if(x.s<w.s+1)x.s=w.s+1})}}prev=w.s});   /* 받아 적기에서 같은 낱말이 불린 칸 */
   }
-  return ws.filter(w=>w.s>=L.s-(w.a?36:4)&&w.s<L.e+4).map(w=>({w:w.w,s:w.s}));   /* 받아 적기와 맞춘 낱말은 줄 시작보다 조금 앞(못갖춘마디)도 */
+  let pv=-1e9;return ws.map(w=>{let x=Math.max(L.s-(w.a?36:4),Math.min(L.e+3,w.s));if(x<=pv)x=pv+1;pv=x;return {w:w.w,s:x}});   /* 줄 밖으로 밀린 낱말도 지우지 않고 줄 끝에 붙임 (차례 유지) · 받아 적기와 맞춘 낱말은 줄 시작보다 조금 앞(못갖춘마디)도 */
 }
 /* 리듬악보 가사(맞는 글자 · 격자 위치) → 곡 전체 가사 */
 function ceApplyRhyLyrics(){
