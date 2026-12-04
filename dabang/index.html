@@ -1244,7 +1244,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 15:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 16:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2519,7 +2519,7 @@ function pinchZ(pz,r){const zmin=0.12,base=pz.b||pz.u,C=(pz.f/tabFsDef())*pz.u*r
   if(nu!==uiz)setUiz(nu);setTabFs(Math.max(zmin,C/uiz)*tabFsDef())}
 const tabFz=()=>Math.min(1,tabZ()/0.45);   /* 간격을 끝까지 줄인 뒤(0.45배 아래)부터는 글자도 같이 작아짐 → 훨씬 더 작게 */
 function tabLs(){const ch=tabFsDef()*tabFz()*0.6;return Math.max(-0.38*ch,Math.min(1.5*ch,(tabZ()-1)*ch))}   /* TAB 글자 사이 간격(px) — 모든 글자에 같게 → 줄 맞춤 그대로 */
-function sgApplyZ(){const e=document.getElementById('p-song');{const sh=document.getElementById('sgSheet');if(sh){if(VN.sheet){sh.style.gridTemplateColumns=`repeat(${VN.sheet},minmax(0,1fr))`}else sh.style.gridTemplateColumns=''}}if(e){e.style.setProperty('--sgz',(VN.sheet?Math.max(0.42,Math.min(1.25,((document.getElementById('sgSheet')||{}).clientWidth||((window.innerWidth||400)-40))/VN.sheet/(matchMedia('(max-width:640px)').matches?88:150))):tabFz()).toFixed(3));e.style.setProperty('--sgs',tabZ().toFixed(3))}try{if(SG.song&&SG.view==='sheet'){cancelAnimationFrame(SG.fitRaf);SG.fitRaf=requestAnimationFrame(sgLyFit)}}catch(e){/* 페이지 시작 중(SG 준비 전)엔 건너뜀 */}}   /* 곡연습 코드 · 가사 · 하모니카 칸 배율 */
+function sgApplyZ(){const e=document.getElementById('p-song');{const sh=document.getElementById('sgSheet');if(sh){if(VN.sheet){sh.style.gridTemplateColumns=`repeat(${VN.sheet},minmax(0,1fr))`}else sh.style.gridTemplateColumns=''}}if(e){e.style.setProperty('--sgz',(VN.sheet?Math.max(0.42,Math.min(1.8,((document.getElementById('sgSheet')||{}).clientWidth||((window.innerWidth||400)-40))/VN.sheet/(matchMedia('(max-width:640px)').matches?88:150))):tabFz()).toFixed(3));e.style.setProperty('--sgs',tabZ().toFixed(3))}try{if(SG.song&&SG.view==='sheet'){cancelAnimationFrame(SG.fitRaf);SG.fitRaf=requestAnimationFrame(sgLyFit)}}catch(e){/* 페이지 시작 중(SG 준비 전)엔 건너뜀 */}}   /* 곡연습 코드 · 가사 · 하모니카 칸 배율 */
 function tabFsDone(){store.set('chordcalc-tabfs',String(tabFs));renderAdTab();if(st.tab==='blues')blRender();if(st.tab==='song'&&SG.song&&SG.view!=='sheet')sgTabView()}   /* 다 바꾼 뒤 한 줄 마디 수 다시 계산 */
 if(tabFs)setTabFs(tabFs);
 (function(){
