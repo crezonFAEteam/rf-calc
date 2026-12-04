@@ -722,6 +722,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-find #cName{display:none}#p-find .head{min-height:0;margin-bottom:4px}
 #p-find #cNotes{align-items:baseline}#p-find #cNotes .cn-in span{color:var(--muted);margin-left:2px}
 #p-find .head{display:none}.cn-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.cn-row #cNotes{flex:1 1 auto;margin:0}.cn-row #playFind{flex:0 0 auto;padding:6px 14px}
+.tabs button[aria-selected="true"]{background:#2f2e45!important;color:#fff!important;font-weight:800!important;box-shadow:inset 0 -4px 0 #ff8a2a,0 2px 6px rgba(0,0,0,.35)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
 </style>
 </head>
 <body>
@@ -1244,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 14:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 15:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
