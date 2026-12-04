@@ -714,6 +714,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .board-bar:has(#boardCap),.board-bar+.legend{display:none!important}
 #sgViews.sg-vsel,html.zz-on #sgViews.sg-vsel{background:#2b2119!important;border:1px solid #4d3b2a!important;border-left:4px solid #e8893a!important;border-radius:10px;padding:6px 8px}#sgViews .chip,#sgViews .ghost,html.zz-on #sgViews .chip,html.zz-on #sgViews .ghost{color:#f3e6d8!important;background:transparent!important;border:1px solid rgba(232,137,58,.45)!important}#sgViews .chip[aria-pressed=true],html.zz-on #sgViews .chip[aria-pressed=true]{background:#e8893a!important;color:#1d140c!important;border-color:#e8893a!important;font-weight:800}#sgViews .sg-zzbtn[aria-pressed=true],html.zz-on #sgViews .sg-zzbtn[aria-pressed=true]{background:rgba(232,137,58,.16)!important;border-color:#e8893a!important}#sgViews .chip[aria-pressed=false]:hover{background:rgba(232,137,58,.12)!important}
 .ed-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-radius:12px;margin:0 0 10px;font-size:1rem}.ed-st b{font-size:1.3rem}.ed-st span{opacity:.85}.ed-st.run{background:#fff3d6;color:#5a3d00;border:2px solid #e8a33a}.ed-st.ok{background:#e3f6e8;color:#14532d;border:2px solid #2e9d5b}.ed-st.warn{background:#fff6cc;color:#5a4a00;border:2px solid #d4b106}.ed-st.none{background:color-mix(in srgb,var(--line) 50%,var(--surface));border:2px dashed var(--line)}.ed-st.new{animation:edNew 1.2s ease-in-out 3}@keyframes edNew{50%{box-shadow:0 0 0 6px rgba(46,157,91,.35)}}.ed-pb{flex-basis:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}.ed-pb i{display:block;height:100%;background:#e8a33a;transition:width .5s}
+@media (min-width:700px){#alRefTr .al-ref{max-width:none}}
 </style>
 </head>
 <body>
@@ -1211,7 +1212,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 10:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 10:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1903,7 +1904,7 @@ function alRefRender(g){const e=document.getElementById('alRef');if(!e)return;
     <span class="chips" style="display:inline-flex;gap:3px;margin:0 6px"><span class="sc-lb">한 줄</span>${[1,2,3,4].map(n=>`<button class="chip" data-alzoom="${n}" aria-pressed="${BPR===n}">${n}마디</button>`).join('')}</span><span class="mt">${nIn?'빈 곳 안 '+nIn+'음 (노란 칸)':'이 빈 곳에서는 이 악기 연주가 거의 없음'}${P.kind==='harmonica'?' · 하모니카 멜로디(가장 높은 음)를 고른 박스 근처 기타 자리로':''}${sgPitchSemi()?' · 조옮김 반영':''}</span>
     <div class="ct-lg" style="margin-top:4px"><span class="r1">■ 근음</span><span class="r3">■ 3도</span><span class="r5">■ 5도</span><span class="r7">■ 7도</span><span class="rt">■ 텐션(9 · sus)</span><span class="rn">■ 코드 밖 음</span><span><span class="in">&nbsp;노란 바탕&nbsp;</span> = 빈 곳</span><span class="mt">· 맨 윗줄 = 그 자리 코드</span></div><div class="al-bars">${rows.join('')}</div>`;if(!e._vn){e._vn=1;vnPinch(e);const us=()=>{const p2=e.querySelector('.al-bars');if(p2)p2._user=performance.now()+4000};e.addEventListener('wheel',us,{passive:true});e.addEventListener('touchstart',us,{passive:true})}
   {const row=AL.refRow>=0?document.querySelector(`#alFlow tr[data-alseg="${AL.refRow}"]`):null;let rt=document.getElementById('alRefTr');   /* 곡 흐름표에서 고른 구간 바로 아래에 */
-    if(row){if(!rt){rt=document.createElement('tr');rt.id='alRefTr';rt.innerHTML='<td colspan="2" style="padding:0 0 8px"></td>'}if(row.nextSibling!==rt)row.after(rt);if(e.parentNode!==rt.firstChild)rt.firstChild.appendChild(e)}}
+    if(row){if(!rt){rt=document.createElement('tr');rt.id='alRefTr';rt.innerHTML='<td colspan="2" style="padding:0 0 8px"></td>'}if(row.nextSibling!==rt)row.after(rt);if(e.parentNode!==rt.firstChild)rt.firstChild.appendChild(e);const tw=row.closest('table')?.clientWidth;if(tw)e.style.width=tw+'px'}}   /* 흐름표 폭만큼 가로를 채움 */
   requestAnimationFrame(()=>alRefFit(e,BPR,CW))}
 /* 원곡 연주 TAB 폭 맞추기: 한 줄 마디 수 k = 단추 값 · 글자 10px 로 들어가는 수 중 작은 쪽 → k 마디가 폭을 꽉 채우게 글자 크기 (실제로 재서 맞춤) */
 function alRefFit(e,N,CW){const bx=e&&e.querySelector('.al-bars');if(!bx)return;const b=bx.querySelector('pre.al-bar');if(!b)return;const GAP=10,W=bx.clientWidth-(bx.offsetWidth-bx.clientWidth>4?0:2)-2;
