@@ -1212,7 +1212,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 11:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1909,8 +1909,8 @@ function alRefRender(g){const e=document.getElementById('alRef');if(!e)return;
 /* 원곡 연주 TAB 폭 맞추기: 한 줄 마디 수 k = 단추 값 · 글자 10px 로 들어가는 수 중 작은 쪽 → k 마디가 폭을 꽉 채우게 글자 크기 (실제로 재서 맞춤) */
 function alRefFit(e,N,CW){const bx=e&&e.querySelector('.al-bars');if(!bx)return;const b=bx.querySelector('pre.al-bar');if(!b)return;const GAP=10,W=bx.clientWidth-(bx.offsetWidth-bx.clientWidth>4?0:2)-2;
   const ch=2+16*CW+1,k=Math.max(1,Math.min(N,Math.floor((W+GAP)/(ch*0.6*7+GAP)))),tw=(W-(k-1)*GAP)/k;let fs=tw/(ch*0.61);bx.style.columnGap=GAP+'px';
-  for(let t=0;t<3;t++){bx.style.fontSize=fs.toFixed(2)+'px';const w=b.getBoundingClientRect().width;if(!w)break;if(Math.abs(w-tw)<1.5)break;fs=fs*tw/w*0.995}
-  if(b.getBoundingClientRect().width>tw)bx.style.fontSize=(fs*0.99).toFixed(2)+'px'}   /* 한 줄 마디 수 (1~4) · 글자는 폭에 맞춤 · 손가락 · Ctrl+휠 */
+  for(let t=0;t<3;t++){bx.style.fontSize=fs.toFixed(2)+'px';const w=b.offsetWidth;if(!w)break;if(Math.abs(w-tw)<1.5)break;fs=fs*tw/w*0.995}
+  if(b.offsetWidth>tw)bx.style.fontSize=(fs*0.99).toFixed(2)+'px'}   /* 한 줄 마디 수 (1~4) · 글자는 폭에 맞춤 · 손가락 · Ctrl+휠 */
 function alFlowRender(){const e=document.getElementById('alFlow');if(!e||!SG.song)return;
   const S=SG.song,C=S.chords||[],key=mod(sgKey0()+sgPitchSemi()),mi=SG._k0&&SG._k0.minor,L=(S.lines||[]).filter(l=>typeof l.s==='number').slice().sort((a,b)=>a.s-b.s),G=AL.gaps;
   const segs=[];L.forEach((l,i)=>{const nx=L[i+1],g=G.find(g=>g.prev===l);segs.push({a:l.s,z:g?g.a:nx?nx.s:l.s+32,kind:(i+1)+'줄',ly:l.text})});G.forEach(g=>segs.push({a:g.a,z:g.z,kind:g.kind,gap:1}));
