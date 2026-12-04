@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 16:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 16:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6108,7 +6108,7 @@ async function sgListFill(){
   if(!sgPhone()&&await sgHelperOn()){   /* PC: 곡편집에서 만든 곡 폴더만 */
     let pc=[];try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}
     pc.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
-    sel.innerHTML=`<option value="">정밀 분석곡 (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}" data-d="${x.mtime?(d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`)(new Date(x.mtime*1000)):''}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');sgListDate();
+    sel.innerHTML=`<option value="">정밀 분석곡 (${pc.length})</option>`+pc.map(x=>`<option value="p:${esc(x.key)}" data-d="${(x.edited||x.mtime)?(d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date((x.edited||x.mtime)*1000)):''}" title="분석 ${x.mtime?new Date(x.mtime*1000).toLocaleString('ko-KR'):''}"${SG.song&&SG.song.title===x.title?' selected':''}>${esc(x.title)}</option>`).join('');sgListDate();
     sel.hidden=false;sgEl('sgOpen').hidden=true;sgEl('sgQList').hidden=true;return;
   }
   sgEl('sgOpen').hidden=false;
