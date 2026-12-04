@@ -716,6 +716,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .ed-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-radius:12px;margin:0 0 10px;font-size:1rem}.ed-st b{font-size:1.3rem}.ed-st span{opacity:.85}.ed-st.run{background:#fff3d6;color:#5a3d00;border:2px solid #e8a33a}.ed-st.ok{background:#e3f6e8;color:#14532d;border:2px solid #2e9d5b}.ed-st.warn{background:#fff6cc;color:#5a4a00;border:2px solid #d4b106}.ed-st.none{background:color-mix(in srgb,var(--line) 50%,var(--surface));border:2px dashed var(--line)}.ed-st.new{animation:edNew 1.2s ease-in-out 3}@keyframes edNew{50%{box-shadow:0 0 0 6px rgba(46,157,91,.35)}}.ed-pb{flex-basis:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}.ed-pb i{display:block;height:100%;background:#e8a33a;transition:width .5s}
 @media (min-width:700px){#alRefTr .al-ref{max-width:none}}
 .q-sep{flex-basis:100%;font-size:.8rem;color:var(--muted);margin:6px 0 0}.vcard.mine{box-shadow:inset 0 0 0 2px #e9c46a}.vcard.mine::after{content:'★';position:absolute;top:2px;right:6px;color:#e0a800;font-size:.9rem}.vcard{position:relative}.v-act{margin:4px 0 6px;gap:6px;align-items:center}
+#roots,#quals{display:flex;gap:8px;flex-wrap:wrap}#roots .fsel,#quals .fsel,#bassSel{flex:1 1 9em;min-width:0;font-size:1rem;padding:6px 10px}#roots .fsel{flex:0 1 7em}
 </style>
 </head>
 <body>
@@ -779,7 +780,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
     <div class="grid">
       <div>
         <div class="field"><span class="flabel">루트음</span><div id="roots" class="roots"></div></div>
-        <div class="field"><span class="flabel">코드 종류</span><div id="quals" class="quals"></div></div>
+        <div class="field"><span class="flabel">코드 종류 · 텐션</span><div id="quals" class="quals"></div></div>
         <div class="field"><label class="flabel" for="bassSel">베이스음 (슬래시 코드)</label><select id="bassSel"></select></div>
       </div>
       <div>
@@ -1238,7 +1239,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 12:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1486,8 +1487,8 @@ function boxSVG(v,root,under){
 
 /* ---------- 코드 → 운지 ---------- */
 function renderFindControls(){
-  document.getElementById('roots').innerHTML=SHARP.map((_,i)=>`<button class="chip" data-root="${i}" aria-pressed="${i===st.root}">${nn(i)}</button>`).join('');
-  document.getElementById('quals').innerHTML=Q.map((q,i)=>(q.x&&!(Q[i-1]||{}).x?'<span class="q-sep">텐션 · 기타</span>':'')+`<button class="chip" data-q="${i}" aria-pressed="${i===st.qi}" title="${q.k}">${q.s||'메이저'}</button>`).join('');
+  document.getElementById('roots').innerHTML=`<select id="rootSel" class="fsel" aria-label="루트음">${SHARP.map((_,i)=>`<option value="${i}"${i===st.root?' selected':''}>${nn(i)}</option>`).join('')}</select>`;   /* 루트 · 종류 · 텐션 · 베이스 = 콤보박스 */
+  const qx=!!(Q[st.qi]||{}).x;document.getElementById('quals').innerHTML=`<select id="qBase" class="fsel" aria-label="코드 종류">${qx?'<option value="" selected>— (텐션 사용 중)</option>':''}${Q.map((q,i)=>q.x?'':`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s||'메이저')} · ${esc(q.k)}</option>`).join('')}</select><select id="qTen" class="fsel" aria-label="텐션"><option value=""${qx?'':' selected'}>텐션 없음</option>${Q.map((q,i)=>q.x?`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s)} · ${esc(q.k)}</option>`:'').join('')}</select>`;
   document.getElementById('bassSel').innerHTML=`<option value="">루트음과 같음</option>`+SHARP.map((_,i)=>`<option value="${i}"${st.bass===i?' selected':''}>/${nn(i)}</option>`).join('');
 }
 const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e){return {}}},set(o){store.set('chordcalc-myv',JSON.stringify(o))}};   /* 코드별 내 운지: add(추가) · hide(뺀 것) */
@@ -1540,6 +1541,8 @@ document.getElementById('fEdit').addEventListener('click',e=>{const b=e.target.c
   if(k==='back'){st.ed=null;renderFind();drawBoard();return}
   if(k==='take'){const a=(identify(st.ed).list||[])[0];if(!a)return;st.root=a.r;st.qi=a.qi;st.bass=a.bass!=null&&a.bass!==a.r?a.bass:null;computeFind();
     const j=st.voicings.findIndex(v=>v.join()===st.ed.join());if(j>=0){st.vi=j;st.ed=null}renderFindControls();renderFind();drawBoard()}});
+document.getElementById('roots').addEventListener('change',e=>{if(e.target.id!=='rootSel')return;st.root=+e.target.value;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()});
+document.getElementById('quals').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;if(e.target.id==='qBase'||e.target.id==='qTen'){st.qi=+v;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()}});
 document.getElementById('roots').addEventListener('click',e=>{const b=e.target.closest('[data-root]');if(!b)return;st.root=+b.dataset.root;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()});
 document.getElementById('quals').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;st.qi=+b.dataset.q;st.ed=null;computeFind();renderFindControls();renderFind();drawBoard()});
 document.getElementById('bassSel').addEventListener('change',e=>{st.bass=e.target.value===''?null:+e.target.value;st.ed=null;computeFind();renderFind();drawBoard()});
