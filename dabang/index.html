@@ -713,6 +713,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .fold{margin:0 0 10px;border-radius:10px}.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;background:#3d3c54;border:1px solid #57567a;border-radius:10px;padding:8px 12px;color:#fff}.fold>summary::-webkit-details-marker{display:none}.fold>summary b::before{content:'▶';display:inline-block;font-size:.75em;color:#cdc8f2;margin-right:6px;transition:transform .15s}.fold[open]>summary b::before{transform:rotate(90deg)}.fold .fold-tg{margin-left:auto;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.3);color:#ecebf7;border:1px solid rgba(255,255,255,.18)}.fold .fold-tg::after{content:'펼치기 ▼'}.fold[open] .fold-tg::after{content:'접기 ▲'}.fold[open]{background:color-mix(in srgb,#3d3c54 14%,var(--surface));border:1px solid color-mix(in srgb,#57567a 60%,var(--line))}.fold[open]>summary{border:0;border-radius:9px 9px 0 0}.fold-b{padding:8px 10px 6px}
 .board-bar:has(#boardCap),.board-bar+.legend{display:none!important}
 #sgViews.sg-vsel,html.zz-on #sgViews.sg-vsel{background:#2b2119!important;border:1px solid #4d3b2a!important;border-left:4px solid #e8893a!important;border-radius:10px;padding:6px 8px}#sgViews .chip,#sgViews .ghost,html.zz-on #sgViews .chip,html.zz-on #sgViews .ghost{color:#f3e6d8!important;background:transparent!important;border:1px solid rgba(232,137,58,.45)!important}#sgViews .chip[aria-pressed=true],html.zz-on #sgViews .chip[aria-pressed=true]{background:#e8893a!important;color:#1d140c!important;border-color:#e8893a!important;font-weight:800}#sgViews .sg-zzbtn[aria-pressed=true],html.zz-on #sgViews .sg-zzbtn[aria-pressed=true]{background:rgba(232,137,58,.16)!important;border-color:#e8893a!important}#sgViews .chip[aria-pressed=false]:hover{background:rgba(232,137,58,.12)!important}
+.ed-st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-radius:12px;margin:0 0 10px;font-size:1rem}.ed-st b{font-size:1.3rem}.ed-st span{opacity:.85}.ed-st.run{background:#fff3d6;color:#5a3d00;border:2px solid #e8a33a}.ed-st.ok{background:#e3f6e8;color:#14532d;border:2px solid #2e9d5b}.ed-st.warn{background:#fff6cc;color:#5a4a00;border:2px solid #d4b106}.ed-st.none{background:color-mix(in srgb,var(--line) 50%,var(--surface));border:2px dashed var(--line)}.ed-st.new{animation:edNew 1.2s ease-in-out 3}@keyframes edNew{50%{box-shadow:0 0 0 6px rgba(46,157,91,.35)}}.ed-pb{flex-basis:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}.ed-pb i{display:block;height:100%;background:#e8a33a;transition:width .5s}
 </style>
 </head>
 <body>
@@ -1210,7 +1211,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 10:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 10:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3692,7 +3693,9 @@ function edRender(){
   const anFiles=an.map(x=>`<div class="ed-f" title="${esc(x['설명'])}">✓ <span class="nm">${esc(String(x.file).replace(/^음원분석[\/]/,''))}</span><span class="mt">${esc(x.made)} · ${edFmtSize(x.size)}</span>${x['상태']!=='완료'?`<span class="ed-warn">⚠ ${esc(x['상태'])}</span>`:''}</div>`).join('')||'<span class="ed-none">· 아직 없음</span>';
   const fl=(g)=>g.files.map(f=>`<div class="ed-f">✓ <span class="nm">${esc(f.name)}</span><span class="mt">${esc(f.made)} · ${edFmtSize(f.size)}</span></div>`).join('');
   const grp=n=>(m.final||[]).find(g=>g.folder===n)||{folder:n,files:[]};
-  sgEl('edOut').innerHTML=`<div class="ed-row"><div class="ed-k">음원분석</div>
+  const pc=(ED.pct||{})[m.title],last=an.map(x=>String(x.made||'')).sort().pop()||'',warn=an.filter(x=>x['상태']&&x['상태']!=='완료').length,jd=(ED.justDone||{})[m.title];   /* 큰 상태 표시 */
+  const stat=busy?`<div class="ed-st run"><b>⏳ 분석 중 ${pc!=null?Math.round(pc)+'%':''}</b><span>${esc(String(busy).replace(/^[^:]*:\s*\d+%\s*—\s*/,''))}</span><div class="ed-pb"><i id="edPbar" style="width:${Math.max(2,Math.round(pc||0))}%"></i></div></div>`:an.length?`<div class="ed-st ${warn?'warn':'ok'}${jd?' new':''}"><b>${warn?'⚠ 분석 끝 (일부 확인 필요)':'✅ 분석 완료'}${jd?' — 방금 끝남':''}</b><span>${esc(last)} · 파일 ${an.length}개${warn?` · 확인 필요 ${warn}개`:''}</span></div>`:`<div class="ed-st none"><b>아직 분석 안 함</b><span>${m.media?'오른쪽 [곡 분석]을 누르세요 (몇 분 걸림)':'먼저 입력에 음원 · 영상 · 링크 · 녹음을 넣으세요'}</span></div>`;
+  sgEl('edOut').innerHTML=stat+`<div class="ed-row"><div class="ed-k">음원분석</div>
       <div class="ed-files">${anFiles}<div class="ed-rule">매체: ${m.media?esc(m.media):'<span class="ed-warn">입력에 음원 · 영상 · 링크 · 녹음이 필요</span>'}</div>
         ${busy?`<div class="ed-prog"><span id="edProg">${esc(busy)}</span> <button class="ghost sm" data-edstop="1" title="분석을 멈춤 — 다시 분석하던 중이면 예전 분석 결과는 그대로">⏹ 분석 중단</button></div>`:''}</div>
       <div class="ed-act"><button class="play sm" data-edan="1" ${m.media&&!busy?'':'disabled'}>${an.length?'다시 분석':'곡 분석'}</button></div></div>`;
@@ -3720,8 +3723,8 @@ async function edPoll(id,song,label){
   ED.polls=ED.polls||{};if(ED.polls[id])return;ED.polls[id]=1;try{
   for(;;){
     let j;try{j=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(id),{cache:'no-store'})).json()}catch(e){ED.busy[song]=null;edRender();return}
-    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
-    ED.busy[song]=`${label}: ${Math.round(j.pct||0)}% — ${j.msg||''}`;const e=sgEl('edProg');if(e&&ED.song===song)e.textContent=ED.busy[song];else if(ED.song===song)edRender();
+    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
+    ED.busy[song]=`${label}: ${Math.round(j.pct||0)}% — ${j.msg||''}`;ED.pct=ED.pct||{};ED.pct[song]=j.pct||0;const e=sgEl('edProg'),pb=sgEl('edPbar'),hd=document.querySelector('#edOut .ed-st.run b');if(e&&ED.song===song){e.textContent=ED.busy[song];if(pb)pb.style.width=Math.max(2,Math.round(j.pct||0))+'%';if(hd)hd.textContent='⏳ 분석 중 '+Math.round(j.pct||0)+'%';const sp=document.querySelector('#edOut .ed-st.run span');if(sp)sp.textContent=j.msg||''}else if(ED.song===song)edRender();
     await new Promise(r=>setTimeout(r,1000));
   }}finally{delete ED.polls[id]}
 }
