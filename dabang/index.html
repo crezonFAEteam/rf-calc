@@ -1244,7 +1244,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-04 14:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-04 14:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1507,7 +1507,7 @@ function renderFindControls(){
 const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e){return {}}},set(o){store.set('chordcalc-myv',JSON.stringify(o))}};   /* 코드별 내 운지: add(추가) · hide(뺀 것) */
 const myvKey=()=>st.root+'|'+st.qi+'|'+(st.bass==null?'':st.bass);
 function vMatch(v,root,qi,bassSel){const q=Q[qi],bass=bassSel==null?root:bassSel;let req=0,opt=0,got=0,low=-1;q.iv.forEach(x=>req|=1<<mod(root+x));(q.opt||[]).forEach(x=>opt|=1<<mod(root+x));if(q.iv.length>=4&&q.iv.includes(7))opt|=1<<mod(root+7);opt&=~(1<<bass);
-  const allow=req|(1<<bass);v.forEach((f,i)=>{if(f<0)return;const n=mod(TUNE[i]+f);if(low<0)low=n;got|=1<<n});if(low<0)return false;if(got&~allow)return false;if((req|(1<<bass))&~got&~opt)return false;return low===bass}   /* 이 코드 구성음과 맞나 (빼도 되는 음 제외 · 맨 아래 음 = 베이스) */
+  const allow=req|(1<<bass);v.forEach((f,i)=>{if(f<0)return;const n=mod(TUNE[i]+f);if(low<0)low=n;got|=1<<n});if(low<0)return false;if(got&~allow)return false;if((req|(1<<bass))&~got&~opt)return false;return bassSel==null?true:low===bass}   /* 베이스를 따로 안 골랐으면 전위(C/G 등)도 그 코드 운지로 */   /* 이 코드 구성음과 맞나 (빼도 되는 음 제외 · 맨 아래 음 = 베이스) */
 function cselClose(){document.querySelectorAll('.cs-list').forEach(x=>x.remove())}
 function cselEnh(sel){if(!sel)return;if(sel._cs&&sel.nextElementSibling&&sel.nextElementSibling.classList.contains('cs-btn')){sel._csu();return}sel._cs=1;sel.classList.add('cs-hid');const b=document.createElement('button');b.type='button';b.className='cs-btn';sel.after(b);   /* 콤보: 누르면 바로 아래에 목록 */
   sel._csu=()=>{const o=sel.selectedOptions[0];b.textContent=o?o.textContent:''};sel._csu();sel.addEventListener('change',sel._csu);
