@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 19:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 19:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4681,6 +4681,7 @@ function ceRhyPlace(){
     let p=L.s;L.chords.forEach(c=>{c.s=p;c.e=p+c.len*R.k;const a=at(Math.max(0,Math.min(tot-1,p+Math.floor(c.len*R.k/2))));c.audio=a?a.name:'';c.sim=a?scSim(ceRK(a.name),chAlias(c.n)):-1;p=c.e})});
   R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])&&lyOk(li)){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true;ceRhyEval(L)}
     if(!L.ly)return;L.lw=sv&&Array.isArray(sv[li])&&lyOk(li)?sv[li].map(x=>({w:x[0],s:x[1]})):ceRhyLyInit(L,R)});
+  {let last=-1e9;R.lines.forEach(L=>{if(!L.lw||!L.lw.length)return;const nx=L.lw.slice().sort((a,b)=>a.s-b.s);nx.forEach(w=>{if(w.s<=last)w.s=last+1;last=w.s});L.lw=nx});}   /* 줄 사이 순서 지킴: 다음 줄(못갖춘마디) 낱말이 앞 줄 끝 낱말보다 앞서지 않게 */
   ceApplyRhyLyrics();
 }
 /* 📜 리듬악보 보기: 리듬악보 묶음 + 리듬악보에 없는 전주 · 간주 · 후주(음원 분석 코드) — 노래 없는 묶음은 가사 자리에 [전주] 등 + 하모니카 구멍 */
