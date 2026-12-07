@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 13:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 13:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4670,7 +4670,8 @@ function ceRhyLyInit(L,R){
   const raw=(L.raw||[])[0];if(!raw)return [];
   const cl=L.orig?L.orig.cl:L.cl,chs=L.orig?L.orig.chords:L.chords,idx=[];cl.replace(/[^\s|]+/g,(m,i)=>{idx.push(i);return m});
   let u=0;const us=chs.map(c=>{const a=u;u+=c.len;return a});let vw=0;for(const ch of raw)vw+=ceVW(ch);const end=Math.max(vw,cl.length)+2;
-  const slotAt=col=>{let j=0;while(j+1<idx.length&&idx[j+1]<=col)j++;const c0=idx[j]||0,c1=j+1<idx.length?idx[j+1]:end;return L.s+(us[j]+Math.max(0,Math.min(1,(col-c0)/Math.max(1,c1-c0)))*chs[j].len)*R.k};
+  const li0=R.lines.indexOf(L),pL=li0>0?R.lines[li0-1]:null,pc=pL&&pL.chords&&pL.chords.length?pL.chords[pL.chords.length-1]:null,pre=Math.round((pc?pc.len:8)*R.k);   /* 첫 코드보다 앞 가사 = 앞 줄 마지막 코드 동안 부름 */
+  const slotAt=col=>{if(idx.length&&col<idx[0]&&idx[0]>0)return L.s-(idx[0]-col)/idx[0]*pre;let j=0;while(j+1<idx.length&&idx[j+1]<=col)j++;const c0=idx[j]||0,c1=j+1<idx.length?idx[j+1]:end;return L.s+(us[j]+Math.max(0,Math.min(1,(col-c0)/Math.max(1,c1-c0)))*chs[j].len)*R.k};
   const ws=ceTok(raw).map(o=>({w:o.t,s:Math.round(slotAt(o.c))}));
   const an=ws.length?ceAnc(L).filter(x=>x.p).map(x=>x.s).filter(s=>Math.abs(s-ws[0].s)<=32).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0]:null;
   if(an!=null){const d=Math.round(an)-ws[0].s;ws.forEach(w=>w.s+=d)}
@@ -4683,7 +4684,7 @@ function ceRhyLyInit(L,R){
       const b=nz(x.w);if(b.length<2)return;const d=Math.abs(x.s-w.s);if(d<bd&&x.s>prev&&lcs(a,b)>=Math.max(2,Math.ceil(Math.max(a.length,b.length)*0.6))){bd=d;best=x}});
       if(best){const nx=ws[i+1],d=Math.round(best.s)-w.s;if(!nx||Math.round(best.s)<nx.s+12){w.s=Math.round(best.s);w.a=1;if(i===0&&Math.abs(d)>12)ws.slice(1).forEach(x=>{if(x.s<w.s+1)x.s=w.s+1})}}prev=w.s});   /* 받아 적기에서 같은 낱말이 불린 칸 */
   }
-  let pv=-1e9;return ws.map(w=>{let x=Math.max(L.s-(w.a?36:4),Math.min(L.e+3,w.s));if(x<=pv)x=pv+1;pv=x;return {w:w.w,s:x}});   /* 줄 밖으로 밀린 낱말도 지우지 않고 줄 끝에 붙임 (차례 유지) · 받아 적기와 맞춘 낱말은 줄 시작보다 조금 앞(못갖춘마디)도 */
+  let pv=-1e9;return ws.map(w=>{let x=Math.max(L.s-(w.a?Math.max(36,pre):Math.max(4,pre)),Math.min(L.e+3,w.s));if(x<=pv)x=pv+1;pv=x;return {w:w.w,s:x}});   /* 줄 밖으로 밀린 낱말도 지우지 않고 줄 끝에 붙임 (차례 유지) · 받아 적기와 맞춘 낱말은 줄 시작보다 조금 앞(못갖춘마디)도 */
 }
 /* 리듬악보 가사(맞는 글자 · 격자 위치) → 곡 전체 가사 */
 function ceApplyRhyLyrics(){
