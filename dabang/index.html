@@ -414,6 +414,8 @@ body[data-page="edit"] #boardScroll,body[data-page="edit"] .board-bar,body[data-
 .ed-top select{min-width:220px;max-width:100%}
 .ed-imp{margin-top:6px}
 .ed-pick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.cmp-flash{animation:cmpFl 2.5s ease-out}@keyframes cmpFl{0%,45%{box-shadow:0 0 0 3px #5ee07a;background-color:color-mix(in srgb,#5ee07a 28%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+#sgCmpBack{position:fixed;right:14px;bottom:14px;z-index:70;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .ed-pick>div{background:var(--surface);border-radius:12px;max-width:820px;width:100%;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .ed-pick .pk-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .ed-pick input[type=number]{width:4.2em;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
@@ -1245,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 19:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4028,9 +4030,9 @@ function edZanzan(song){
 /* ⚖ 원곡과 비교 (글자 나란히): 왼쪽 = 쓰고 있는 리듬악보(잔잔 등) · 오른쪽 = 원곡 분석으로 만든 리듬악보(같은 3줄 형식, 코드는 왼쪽 키로)
    묶음(빈 줄로 나뉜 코드 · 가사 · 숫자)끼리 짝지어 나란히 · 다른 줄 분홍 · 다른 글자 빨강 · [← 원곡 것으로] 로 왼쪽 묶음을 바꿈 · 저장 = 왼쪽 글 → '(원곡 비교).txt' */
 function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 넣은 리듬악보} — PC 도우미 없이 */
-  return new Promise(res=>{
+  return new Promise(res=>{window.__cmpAway=null;try{sgCmpPill(false)}catch(er){}
     const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',PL=null,loop=false,UH=[],CF=new Set(),RF=new Set();   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
-    const done=v=>{box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
+    const done=v=>{window.__cmpAway=null;try{sgCmpPill(false)}catch(er){}box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
       if(ed||w===onRs.w){onRs.w=w;return}onRs.w=w;if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};onRs.w=window.innerWidth;window.addEventListener('resize',onRs);
     box.innerHTML=`<div><b>${esc(song)} — ⚖ 원곡과 비교</b><p class="pk-sum" id="cmpSay">원곡 분석과 맞추는 중…</p><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">닫기</button></div></div>`;
     box.onclick=e=>{const t=e.target.closest('[data-pk]');if(t&&t.dataset.pk==='cancel')done(false)};
@@ -4060,7 +4062,16 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
         el.innerHTML='<span class="mt">지금 ▶</span>'+cs.map((c,i)=>`<button class="nw" data-cmpj="${c.u}" title="여기부터 듣기"><b>${esc(c.n)}</b><small>${Math.round(c.len/k2*10)/10}</small>${LY[i]?`<em>${esc(LY[i])}</em>`:''}<i></i></button>`).join('')+'<span class="mt nw-b"></span>';host.after(el)}
       el.querySelectorAll('.nw').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.lastChild.style.width=(i<cur?100:i===cur?Math.min(100,(off-cs[i].u)/cs[i].len*100):0)+'%'});
       const bt=el.querySelector('.nw-b');if(bt)bt.textContent=off<0?'(아직 이 줄 전)':cur<0?'(이 줄 끝남)':`${Math.floor((off-cs[cur].u)/4)+1}박째`}catch(er){}};
-    (function nowLoop(){if(!box.isConnected||box.hidden){return}nowUpd();requestAnimationFrame(nowLoop)})();
+    const nowLoop=()=>{if(!box.isConnected||box.hidden){return}nowUpd();requestAnimationFrame(nowLoop)};nowLoop();
+    /* 우클릭: 비교 ↔ 곡연습 리듬악보(잔잔) 같은 자리로 오가기 — 비교 화면은 고치던 그대로 둠 */
+    const goSlot=sl=>{const fk=u=>{let k=-1,bd=1e9;pairs.forEach((p,q)=>{const i=p[u],r=i!=null?(u?RR:LR)[i]:null;if(!r)return;const d=sl<r.s?r.s-sl:sl>=r.e?sl-r.e+1:0;if(d<bd){bd=d;k=q}});return [k,bd]};let [k,d]=fk(0);if(d>0){const [k2,d2]=fk(1);if(d2<d)k=k2}if(k<0)return;
+      let el=box.querySelector(`[data-cmpp="${k}"]`);if(!el&&onlyDiff){onlyDiff=false;draw();el=box.querySelector(`[data-cmpp="${k}"]`)}const row=el&&el.closest('.cmp-row,.u-blk');if(!row)return;row.scrollIntoView({block:'center'});row.classList.remove('cmp-flash');void row.offsetWidth;row.classList.add('cmp-flash');setTimeout(()=>row.classList.remove('cmp-flash'),2600)};
+    const away=async sl=>{try{au.pause()}catch(er){}PL=null;box.hidden=true;
+      window.__cmpAway={song,back:s2=>{window.__cmpAway=null;sgCmpPill(false);if(!Q)setTab('edit');box.hidden=false;nowLoop();requestAnimationFrame(()=>{fit();if(s2!=null)goSlot(s2)})}};
+      setTab('song');if(!Q&&SG.hqTitle!==song)await sgOpenKey('p:'+song+'/출력/음원분석');sgCmpPill(true);setTimeout(()=>sgRzGo(sl),!Q&&SG.hqTitle!==song?400:60)};
+    box.addEventListener('contextmenu',e=>{const b=e.target.closest('.cmp-blk[data-sd],.u-blk');if(!b)return;const se=getSelection();if(se&&!se.isCollapsed&&b.contains(se.anchorNode))return;let r=null;
+      if(b.matches('.cmp-blk'))r=(b.dataset.sd==='L'?LR:RR)[+b.dataset.ix]||null;if(!r){const p=(b.closest('.cmp-row,.u-blk')||b).querySelector('[data-cmpp]');if(p){const k=+p.dataset.cmpp,a=(pairs[k]||[])[0];r=(a!=null&&LR[a])||rngOf(k)}}
+      if(!r)return;e.preventDefault();away(r.s+(r.pk||0))});
     const fixAt=a0=>{if(a0==null||!L[a0])return;for(let p=a0-1;p>=0;p--)if(LR[p]){if(LR[a0]&&LR[p].e>LR[a0].s)LR[p]={s:LR[p].s,e:Math.max(LR[p].s+1,LR[a0].s)};break}CF.add(L[a0]);const n=refine(a0);buildRight();return n};   /* 내가 고친 묶음 = 확정 → 아래 다시 검토 */
     const reLen=(ix,B0,B1)=>{if(!LR[ix])return;const d=bLen(B1)-bLen(B0);if(!d||!bLen(B0)||!bLen(B1))return;LR[ix]={...LR[ix],s:LR[ix].s,e:LR[ix].e+d};for(let j=ix+1;j<L.length;j++){if(CF.has(L[j]))break;if(LR[j])LR[j]={...LR[j],s:Math.max(0,LR[j].s+d),e:Math.max(1,LR[j].e+d)}}L[ix]=B1;fixAt(ix);vnToast(`길이가 ${Math.abs(d)%16?Math.abs(d)/4+'박':Math.abs(d)/16+'마디'} ${d>0?'늘어 아래 묶음들을 뒤로':'줄어 아래 묶음들을 앞으로'} 옮김`,2000)};   /* 숫자를 고치면 아래가 같이 움직임 */
     const txtOf=B=>nz(B.filter(l=>kind(l)==='t').join('')),chOf=B=>B.filter(l=>kind(l)==='c').join(' ').trim().split(/\s+/).filter(Boolean).map(x=>{const b=blChord(chAlias(x));return b?b.r:-1});
@@ -4163,7 +4174,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
           gap(pe,r.s,false);const isI=!B.some(l=>kind(l)==='t'&&!/^\s*[\[\(].*[\]\)]\s*$/.test(l)),lab=isI?((B.find(l=>/^\s*[\[\(].*[\]\)]\s*$/.test(l))||'').replace(/[\[\]\(\)\s]/g,'')||secAt(Math.floor(r.s/16))||'연주'):null;
           const R2=blk(r.s,r.e,lab,Q?B.find(l=>kind(l)==='t'):null);if(R2){nb.push(R2);nr.push(r)}pe=Math.max(pe,r.e)});
         gap(pe,tot,true);Rb=nb;RR=nr};buildRight();
-      if(!Rb.length){say('원곡 분석으로 리듬악보를 만들지 못했습니다.');return}draw()};
+      if(!Rb.length){say('원곡 분석으로 리듬악보를 만들지 못했습니다.');return}draw();if(window.__cmpGo!=null){const g=window.__cmpGo;window.__cmpGo=null;requestAnimationFrame(()=>requestAnimationFrame(()=>goSlot(g)))}};
     if(Q){try{const qs=Q.s,base=qs.chords0||qs.chords;   /* 간이 분석 곡: 박자 · 코드만 (노래 트랙 · 받아 적기 없음) */
         CE.title=qs.title;CE.song=JSON.parse(JSON.stringify({...qs,chords:base,lyrics:[],lines:[],backing:null}));CE.D=base.map(c=>({s:c.s,name:c.name,audio:c.name,sug:{},k:'ok',pick:'audio'}));CE.vmap={};CE.sec={};CE.srcs=[];CE.rec=null;CE.ph=[];CE.wl=null;CE.ww=null;CE.vact=null;
         CE.rhy={file:'리듬악보 (간이 분석)',lines:ceRhyParse(rhyNorm(Q.txt,{alias:chAlias,isChord:x=>CH.test(x)}).text).filter(L=>L.chords.length)};{const P=qs.rhyPin;CE.pinMem=P&&P.txt===Q.txt&&P.g===qs.tempo+':'+qs.bars?{...P,file:CE.rhy.file}:null}ceRhyPlace();ready()}catch(er){console.error(er);say('맞추지 못했습니다: '+esc(er.message||er))}}
@@ -5717,6 +5728,14 @@ function sgRzMark(root,sl,t,s){   /* 흐름 보기: 지금 코드 칸 · 박 막
   const W=s.lyrics||[];let wi=-1;for(let k=0;k<W.length;k++){if(W[k].t<=t+0.05)wi=k;else break}
   if(wi>=0&&t<=W[wi].e+0.6){const w=document.querySelector(root+' .rz-l i[data-w="'+wi+'"]');if(w)w.classList.add('now')}
 }
+function sgRzGo(sl){try{if(SG.view!=='rhythm'&&!(SG.view==='sheet'&&document.querySelector('#sgSheet .rz'))){const c=document.querySelector('[data-sgview="rhythm"]');if(c)c.click()}   /* 비교에서 우클릭 → 곡연습 리듬악보 그 자리 */
+  if(sgMaster()&&SG.song&&SG.song.beats)sgSeek(sgTime(sl));
+  requestAnimationFrame(()=>{const rt=SG.view==='sheet'?'#sgSheet':'#sgTab',c=[...document.querySelectorAll(rt+' .rz-t')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re)||document.querySelector(rt+' .sg-c[data-b="'+Math.floor(sl/4)+'"]');if(c){c.scrollIntoView({block:'center'});c.classList.remove('cmp-flash');void c.offsetWidth;c.classList.add('cmp-flash');setTimeout(()=>c.classList.remove('cmp-flash'),2600)}})}catch(e){}}
+function sgCmpPill(on){let b=document.getElementById('sgCmpBack');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='sgCmpBack';b.className='play sm';b.textContent='⚖ 비교로 돌아가기';b.title='지금 듣는 자리의 비교 묶음으로 (악보 칸을 우클릭해도 됨)';b.onclick=()=>{const A=window.__cmpAway;if(A)A.back(SG.slot>=0?SG.slot:null);else b.remove()};document.body.appendChild(b)}}
+function sgCmpFrom(sl){const A=window.__cmpAway;if(A){A.back(sl);return}const q=SG.song;   /* 곡연습 악보 칸 우클릭 → 원곡과 비교 그 자리 */
+  if(SG.hqTitle){window.__cmpGo=sl;setTab('edit');const t=SG.hqTitle;edRhyCompare(t).then(v=>{if(v)try{edLoad(t)}catch(er){}});return}
+  if(q&&q.rhyTxt){window.__cmpGo=sl;edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt});return}vnToast('이 곡은 비교할 리듬악보가 없습니다',1800)}
+document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#p-song .rz-t,#p-song .sg-c[data-b]');if(!c||!SG.song)return;e.preventDefault();sgCmpFrom(c.dataset.rs!=null?+c.dataset.rs:+c.dataset.b*4)});
 function sgRzSave(){try{store.set('chordcalc-rz',JSON.stringify(SG.rz))}catch(e){}}
 function sgRhyFlow(mode){
   mode=mode||'rhythm';const s=SG.song,el=sgEl(mode==='sheet'?'sgSheet':'sgTab'),tot=s.bars*16,W=s.lyrics||[],br=SG.rz.br===true;
