@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 14:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 14:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4147,6 +4147,13 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
     const ready=async()=>{CE.rhyPick=null;const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
       if(Q)Ltxt0=rhyNorm(Q.txt,{alias:chAlias,isChord:x=>CH.test(x)}).text;else try{const dec=rhyDecode(await (await fetch(ceUrl('입력',Rs.file),{cache:'no-store'})).arrayBuffer());Ltxt0=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)}).text}catch(er){say('리듬악보 파일을 읽지 못했습니다: '+esc(er.message||er));return}
       L=blocks(Ltxt0);
+      {let prevCh=null;L=L.map(B=>{const ci=B.findIndex(l=>kind(l)==='c');if(ci<0)return B;const B2=B.slice();   /* 잔잔 규칙: 코드 줄이 띄어쓰기로 시작하고 가사가 그보다 앞이면 → 앞 묶음 마지막 코드가 이어짐 (편집 · 곡연습과 같게 보이도록 글에 넣음) */
+        const cl=B[ci],ti=B.findIndex((l,i)=>i>ci&&kind(l)==='t'),ni=B.findIndex((l,i)=>i>ci&&kind(l)==='n'),c0=cl.search(/\S/);
+        if(prevCh&&ti>0&&ni>0&&c0>=2){const ly=B[ti],l0=ly.search(/\S/),idx=[];cl.replace(/[^\s|]+/g,(m,j)=>{idx.push(j);return m});let vw=0;for(const ch of ly)vw+=ceVW(ch);const c1=idx.length>1?idx[1]:Math.max(vw,c0+1);
+          const nums=B[ni].trim().split(/\s+/),f=+nums[0];
+          if(l0>=0&&l0<c0-1&&f>=4&&chAlias(prevCh)!==chAlias(cl.trim().split(/[\s|]+/)[0])){const lead=Math.max(2,Math.min(f-2,Math.round(f*(c0-l0)/Math.max(1,c1-l0)/2)*2));
+            B2[ci]=(prevCh.length<c0?prevCh.padEnd(c0):prevCh+' ')+cl.slice(c0);nums.splice(0,1,String(lead),String(f-lead));B2[ni]=nums.join(' ')}}
+        const toks=B2.filter(l=>kind(l)==='c').join(' ').trim().split(/[\s|]+/).filter(Boolean);if(toks.length)prevCh=toks[toks.length-1];return B2})}
       {const nzz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,''),PLs=Rs.lines.filter(x=>!x.gone&&x.s!=null);let pi=0;   /* 왼쪽 묶음 ↔ 맞춘 리듬악보 줄 (순서대로 · 가사 같으면) */
         LR=L.map(B=>{if(!B.some(isCh))return null;const ty=nzz(B.filter(l=>kind(l)==='t').join(''));for(let q=pi;q<Math.min(PLs.length,pi+4);q++){const P=PLs[q],py=nzz(P.ly||'['+(P.label||'')+']');if(ty&&py&&(ty.slice(0,6)===py.slice(0,6))||(!ty&&!P.ly)){pi=q+1;return {s:P.s,e:P.e}}}return null})}
       /* 오른쪽 = 원곡에서 만든 리듬악보: 왼쪽 줄이 원곡에 놓인 바로 그 구간의 원곡 코드 · 받아 적은 가사 (숫자는 달라도 진행 · 타이밍은 같은 자리)
@@ -4395,7 +4402,7 @@ function ceRhyParse(txt){
   out.forEach((L,i)=>{const pv=out[i-1];if(!pv||!pv.chords.length||!L.chords.length||!L.raw.length)return;
     const c0=L.cl.search(/\S/),ly=L.raw[0],l0=ly.search(/\S/);if(c0<2||l0<0||l0>=c0-1)return;
     const idx=[];L.cl.replace(/[^\s|]+/g,(m,j)=>{idx.push(j);return m});let vw=0;for(const ch of ly)vw+=ceVW(ch);const c1=idx.length>1?idx[1]:Math.max(vw,c0+1);
-    const f=L.chords[0],lead=Math.max(2,Math.min(f.len-2,Math.round(f.len*(c0-l0)/Math.max(1,c1-l0)/2)*2));if(!(f.len>=4))return;
+    const f=L.chords[0],lead=Math.max(2,Math.min(f.len-2,Math.round(f.len*(c0-l0)/Math.max(1,c1-l0)/2)*2));if(!(f.len>=4)||chAlias(pv.chords[pv.chords.length-1].n)===chAlias(f.n))return;
     f.len-=lead;L.chords.unshift({n:pv.chords[pv.chords.length-1].n,len:lead,ly:'',lead:1});L.lead=true;if(L.nl)L.nl=L.chords.map(c=>c.len).join(' ')});
   return out;
 }
