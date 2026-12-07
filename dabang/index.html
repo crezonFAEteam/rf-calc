@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 21:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4066,7 +4066,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
     /* 우클릭: 비교 ↔ 곡연습 리듬악보(잔잔) 같은 자리로 오가기 — 비교 화면은 고치던 그대로 둠 */
     const goSlot=sl=>{const fk=u=>{let k=-1,bd=1e9;pairs.forEach((p,q)=>{const i=p[u],r=i!=null?(u?RR:LR)[i]:null;if(!r)return;const d=sl<r.s?r.s-sl:sl>=r.e?sl-r.e+1:0;if(d<bd){bd=d;k=q}});return [k,bd]};let [k,d]=fk(0);if(d>0){const [k2,d2]=fk(1);if(d2<d)k=k2}if(k<0)return;
       let el=box.querySelector(`[data-cmpp="${k}"]`);if(!el&&onlyDiff){onlyDiff=false;draw();el=box.querySelector(`[data-cmpp="${k}"]`)}const row=el&&el.closest('.cmp-row,.u-blk');if(!row)return;row.scrollIntoView({block:'center'});row.classList.remove('cmp-flash');void row.offsetWidth;row.classList.add('cmp-flash');setTimeout(()=>row.classList.remove('cmp-flash'),2600)};
-    const away=async sl=>{try{au.pause()}catch(er){}PL=null;box.hidden=true;
+    const away=async sl=>{try{au.pause()}catch(er){}PL=null;{const ae=document.activeElement;if(ae&&box.contains(ae))ae.blur()}box.hidden=true;
       window.__cmpAway={song,back:s2=>{window.__cmpAway=null;sgCmpPill(false);if(!Q)setTab('edit');box.hidden=false;nowLoop();requestAnimationFrame(()=>{fit();if(s2!=null)goSlot(s2)})}};
       setTab('song');if(!Q&&SG.hqTitle!==song)await sgOpenKey('p:'+song+'/출력/음원분석');sgCmpPill(true);setTimeout(()=>sgRzGo(sl),!Q&&SG.hqTitle!==song?400:60)};
     box.addEventListener('contextmenu',e=>{const b=e.target.closest('.cmp-blk[data-sd],.u-blk');if(!b)return;const se=getSelection();if(se&&!se.isCollapsed&&b.contains(se.anchorNode))return;let r=null;
@@ -4115,7 +4115,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       requestAnimationFrame(()=>{fit();const m=box.querySelector('.cmp-ls');if(m&&Math.abs(m.scrollTop-st)>2)m.scrollTop=st;
         if(refocus){const r=refocus;refocus=null;const b=box.querySelector(`.cmp-blk[data-sd="${r.sd}"][data-ix="${r.ix}"]`);if(b){b.focus({preventScroll:true});try{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(b);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg)}catch(er){}}}})};   /* 글 고친 뒤 다른 칸을 눌러도 화면이 튀지 않게 */
     box.onchange=e=>{if(e.target.matches('[data-cmppick]')){const f=e.target.value;done(false);setTimeout(()=>edRhyCompare(song,f),0);return}if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}if(e.target.matches('[data-cmplp]'))loop=e.target.checked};
-    box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b)return;const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
+    box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b||box.hidden||!b.getClientRects().length)return;   /* 숨긴 칸의 글은 줄바꿈이 사라져 읽힘 → 무시 */const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
       {const nx=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.cmp-blk[data-sd]');refocus=nx?{sd:nx.dataset.sd,ix:nx.dataset.ix}:null}
       const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}snap();if(ls.length){if(b.dataset.sd==='L')reLen(ix,arr[ix],ls);arr[ix]=ls}else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
     box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx],[data-cmpr],[data-cmped],[data-cmpok],[data-cmpp],[data-cmpv],[data-cmprot],[data-cmpn],[data-cmpd],[data-cmpg],[data-cmpundo],[data-cmpch],[data-cmpj]');if(!t)return;
