@@ -1245,7 +1245,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 17:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-07 18:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4050,11 +4050,11 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       for(let i=a0+1;i<L.length;i++){if(!L[i].some(isCh))continue;if(CF.has(L[i])){if(LR[i])cur=LR[i].e;aft=false;continue}const len=bLen(L[i])||(LR[i]?LR[i].e-LR[i].s:0);if(!len)continue;
         const ly=L[i].some(l=>kind(l)==='t'&&!/^\s*[\[\(]/.test(l)),f0=fitAt(L[i],cur,noPh);let d=0,bv=f0?f0.s:0;
         if(f0&&f0.n>=2){const DS=aft&&ly?[-16,-12,-8,-4,4,8,12,16,24,32]:[-8,-4,4,8];for(const x of DS){if(cur+x<0)continue;const f=fitAt(L[i],cur+x,noPh);if(f&&f.s>bv+0.25){bv=f.s;d=x}}}   /* 간주 바로 뒤 노래 줄은 더 넓게 (간주 길이가 다른 경우가 많음) */
-        const st=Math.max(0,cur+d);if(!LR[i]||LR[i].s!==st)RF.add(L[i]);LR[i]={s:st,e:st+len};cur=st+len;aft=!ly}return RF.size};
+        const st=Math.max(0,cur+d);if(!LR[i]||LR[i].s!==st)RF.add(L[i]);LR[i]={...(LR[i]||{}),s:st,e:st+len};cur=st+len;aft=!ly}return RF.size};
     const bLy=B=>{const out=[];for(let i=0;i<B.length;i++){if(kind(B[i])!=='c')continue;const cols=[];B[i].replace(/[^\s|]+/g,(m,o)=>{cols.push(o);return m});let ly='';for(let j=i+1;j<B.length&&kind(B[j])!=='c';j++)if(kind(B[j])==='t'){ly=B[j];break}   /* 코드 줄 칸 위치 아래의 가사 조각 */
       const seg=cols.map(()=>'');let w=0;for(const ch of ly){let q=0;for(let x=0;x<cols.length;x++)if(cols[x]<=w)q=x;if(seg.length)seg[q]+=ch;w+=ceVW(ch)}seg.forEach(x=>out.push(x.trim()))}return out};
     let NW=null;const nowUpd=()=>{try{const old=box.querySelector('.cmp-now');const k=PL&&!au.paused?PL.k:null,a=k!=null&&pairs[k]?pairs[k][0]:null;   /* ▶ 듣는 동안: 지금 소리 = 왼쪽 악보의 몇 번째 코드 */
-      if(a==null||!LR[a]){if(old)old.remove();NW=null;return}const cs=bCh(L[a]),LY=bLy(L[a]);if(!cs.length){if(old)old.remove();return}const k2=(CE.rhy&&CE.rhy.k)||2,off=ceSlotAt(au.currentTime)-LR[a].s;
+      if(a==null||!LR[a]){if(old)old.remove();NW=null;return}const cs=bCh(L[a]),LY=bLy(L[a]);if(!cs.length){if(old)old.remove();return}const k2=(CE.rhy&&CE.rhy.k)||2,off=ceSlotAt(au.currentTime)-LR[a].s-(LR[a].pk||0);
       let cur=-1;cs.forEach((c,i)=>{if(off>=c.u&&off<c.u+c.len)cur=i});const host=(box.querySelector(`[data-cmpp="${k}"]`)||{closest:()=>null}).closest('.cmp-row,.u-blk');if(!host)return;
       let el=old;if(!el||el.previousElementSibling!==host||NW!==k+':'+a){if(old)old.remove();el=document.createElement('div');el.className='cmp-now';NW=k+':'+a;
         el.innerHTML='<span class="mt">지금 ▶</span>'+cs.map((c,i)=>`<button class="nw" data-cmpj="${c.u}" title="여기부터 듣기"><b>${esc(c.n)}</b><small>${Math.round(c.len/k2*10)/10}</small>${LY[i]?`<em>${esc(LY[i])}</em>`:''}<i></i></button>`).join('')+'<span class="mt nw-b"></span>';host.after(el)}
@@ -4062,7 +4062,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       const bt=el.querySelector('.nw-b');if(bt)bt.textContent=off<0?'(아직 이 줄 전)':cur<0?'(이 줄 끝남)':`${Math.floor((off-cs[cur].u)/4)+1}박째`}catch(er){}};
     (function nowLoop(){if(!box.isConnected||box.hidden){return}nowUpd();requestAnimationFrame(nowLoop)})();
     const fixAt=a0=>{if(a0==null||!L[a0])return;for(let p=a0-1;p>=0;p--)if(LR[p]){if(LR[a0]&&LR[p].e>LR[a0].s)LR[p]={s:LR[p].s,e:Math.max(LR[p].s+1,LR[a0].s)};break}CF.add(L[a0]);const n=refine(a0);buildRight();return n};   /* 내가 고친 묶음 = 확정 → 아래 다시 검토 */
-    const reLen=(ix,B0,B1)=>{if(!LR[ix])return;const d=bLen(B1)-bLen(B0);if(!d||!bLen(B0)||!bLen(B1))return;LR[ix]={s:LR[ix].s,e:LR[ix].e+d};for(let j=ix+1;j<L.length;j++){if(CF.has(L[j]))break;if(LR[j])LR[j]={s:Math.max(0,LR[j].s+d),e:Math.max(1,LR[j].e+d)}}L[ix]=B1;fixAt(ix);vnToast(`길이가 ${Math.abs(d)%16?Math.abs(d)/4+'박':Math.abs(d)/16+'마디'} ${d>0?'늘어 아래 묶음들을 뒤로':'줄어 아래 묶음들을 앞으로'} 옮김`,2000)};   /* 숫자를 고치면 아래가 같이 움직임 */
+    const reLen=(ix,B0,B1)=>{if(!LR[ix])return;const d=bLen(B1)-bLen(B0);if(!d||!bLen(B0)||!bLen(B1))return;LR[ix]={...LR[ix],s:LR[ix].s,e:LR[ix].e+d};for(let j=ix+1;j<L.length;j++){if(CF.has(L[j]))break;if(LR[j])LR[j]={...LR[j],s:Math.max(0,LR[j].s+d),e:Math.max(1,LR[j].e+d)}}L[ix]=B1;fixAt(ix);vnToast(`길이가 ${Math.abs(d)%16?Math.abs(d)/4+'박':Math.abs(d)/16+'마디'} ${d>0?'늘어 아래 묶음들을 뒤로':'줄어 아래 묶음들을 앞으로'} 옮김`,2000)};   /* 숫자를 고치면 아래가 같이 움직임 */
     const txtOf=B=>nz(B.filter(l=>kind(l)==='t').join('')),chOf=B=>B.filter(l=>kind(l)==='c').join(' ').trim().split(/\s+/).filter(Boolean).map(x=>{const b=blChord(chAlias(x));return b?b.r:-1});
     const sim=(A,B)=>{{const ia=L.indexOf(A),ib=Rb.indexOf(B),ra=ia>=0?LR[ia]:null,rb=ib>=0?RR[ib]:null;if(ra&&rb&&ra.s===rb.s&&ra.e===rb.e)return 1}const a=txtOf(A),b=txtOf(B);if(a.length>=2&&b.length>=2)return lcs(a,b)/Math.max(a.length,b.length);if(!a.length&&!b.length){const x=chOf(A),y=chOf(B);return x.length&&y.length?0.8*lcs(x,y)/Math.max(x.length,y.length):0}return 0};
     const align=()=>{const n=L.length,m=Rb.length,D=[...Array(n+1)].map(()=>new Float32Array(m+1)),B=[...Array(n+1)].map(()=>new Int8Array(m+1));
@@ -4108,18 +4108,18 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       {const nx=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.cmp-blk[data-sd]');refocus=nx?{sd:nx.dataset.sd,ix:nx.dataset.ix}:null}
       const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}snap();if(ls.length){if(b.dataset.sd==='L')reLen(ix,arr[ix],ls);arr[ix]=ls}else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
     box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx],[data-cmpr],[data-cmped],[data-cmpok],[data-cmpp],[data-cmpv],[data-cmprot],[data-cmpn],[data-cmpd],[data-cmpg],[data-cmpundo],[data-cmpch],[data-cmpj]');if(!t)return;
-      if(t.dataset.cmpj!=null){if(!PL)return;const a=(pairs[PL.k]||[])[0];if(a==null||!LR[a])return;au.currentTime=scTime(CE.song,LR[a].s+(+t.dataset.cmpj));if(au.paused)au.play().catch(()=>{});return}
+      if(t.dataset.cmpj!=null){if(!PL)return;const a=(pairs[PL.k]||[])[0];if(a==null||!LR[a])return;au.currentTime=scTime(CE.song,LR[a].s+(LR[a].pk||0)+(+t.dataset.cmpj));if(au.paused)au.play().catch(()=>{});return}
       if(t.dataset.cmpch!=null){snap();const n=chain();buildRight();draw();vnToast(n?`${n}묶음을 악보 길이대로 이었습니다 — 어긋나기 시작하는 곳의 간주 숫자를 고치거나 ⇆ 로 옮기세요`:'이미 악보 길이대로 이어져 있습니다',3500);return}
       if(t.dataset.cmpundo!=null){undo();return}
       if(t.dataset.cmpp!=null){playK(+t.dataset.cmpp);return}
       if(t.dataset.cmpg!=null){const k=+t.dataset.cmpg,r=RR[(pairs[k]||[])[1]];let a0=null;for(let q=k+1;q<pairs.length;q++){const a=pairs[q][0];if(a!=null&&LR[a]){a0=a;break}}   /* 원곡에만 있는 빈 구간: 아래 왼쪽 묶음들을 이 구간 시작으로 당김 */
         if(a0==null||!r){vnToast('당길 아래 묶음이 없습니다',1500);return}const d=r.s-LR[a0].s;if(!d)return;snap();
-        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};NSH[a0]=(NSH[a0]||0)+d;const nrf=fixAt(a0);draw();
+        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={...LR[i],s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};NSH[a0]=(NSH[a0]||0)+d;const nrf=fixAt(a0);draw();
         const nk=pairs.findIndex(p=>p[0]===a0);try{au.pause()}catch(er){}PL=null;if(nk>=0){playK(nk);box.querySelector(`[data-cmpp="${nk}"]`)?.scrollIntoView({block:'center'})}
         vnToast(`아래 묶음들을 ${Math.abs(d)%16?Math.abs(d)/4+'박':Math.abs(d)/16+'마디'} ${d<0?'앞으로':'뒤로'} 옮김${nrf?` · 아래 ${nrf}묶음 다시 맞춤(노란색)`:''} — 들어 보고 ⇆ 로 다듬기`,2500);return}
       if(t.dataset.cmpn!=null){const k=+t.dataset.cmpn;NUD=NUD===k?-1:k;draw();return}
       if(t.dataset.cmpd!=null){const d=+t.dataset.cmpd,[a0]=pairs[NUD]||[];if(a0==null)return;snap();   /* 이 묶음부터 끝까지 왼쪽 묶음의 원곡 자리를 d 칸 옮김 → 오른쪽 다시 만듦 */
-        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};NSH[a0]=(NSH[a0]||0)+d;const nrf=fixAt(a0);const keep=a0;draw();NUD=pairs.findIndex(p=>p[0]===keep);draw();try{au.pause()}catch(er){}PL=null;if(NUD>=0)playK(NUD);   /* 옮긴 자리를 바로 들어 보기 */vnToast(`${d>0?'뒤로':'앞으로'} ${Math.abs(d)>=16?Math.abs(d)/16+'마디':Math.abs(d)/4+'박'} 옮김`+(nrf?` · 아래 ${nrf}묶음 다시 맞춤(노란색)`:''),nrf?2500:1200);return}
+        for(let i=a0;i<L.length;i++)if(LR[i])LR[i]={...LR[i],s:Math.max(0,LR[i].s+d),e:Math.max(1,LR[i].e+d)};NSH[a0]=(NSH[a0]||0)+d;const nrf=fixAt(a0);const keep=a0;draw();NUD=pairs.findIndex(p=>p[0]===keep);draw();try{au.pause()}catch(er){}PL=null;if(NUD>=0)playK(NUD);   /* 옮긴 자리를 바로 들어 보기 */vnToast(`${d>0?'뒤로':'앞으로'} ${Math.abs(d)>=16?Math.abs(d)/16+'마디':Math.abs(d)/4+'박'} 옮김`+(nrf?` · 아래 ${nrf}묶음 다시 맞춤(노란색)`:''),nrf?2500:1200);return}
       if(t.closest('[data-cmprot]')){try{if(!document.fullscreenElement)await (box.requestFullscreen?box.requestFullscreen():Promise.reject());await screen.orientation.lock('landscape')}catch(er){vnToast('폰을 가로로 돌려 주세요 (이 폰은 앱이 화면을 돌릴 수 없음)',3500)}return}
       if(t.closest('[data-cmpv]')){store.set('chordcalc-cmpside',store.get('chordcalc-cmpside')==='1'?'0':'1');draw();return}
       if(t.dataset.pk==='inst'){   /* 가사 없는 묶음(구간 이름만) = 연주 구간 → 원곡 것으로 바꾸거나 그 자리에 넣음 */
@@ -4135,7 +4135,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       if(t.dataset.cmpu!=null){snap();const [a,b]=pairs[+t.dataset.cmpu];if(a!=null){L[a]=Rb[b].slice();if(!LR[a])LR[a]=RR[b]}else{let ins=0;for(let k=+t.dataset.cmpu-1;k>=0;k--)if(pairs[k][0]!=null){ins=pairs[k][0]+1;break}L.splice(ins,0,Rb[b].slice());LR.splice(ins,0,RR[b]||null)}draw();return}
       if(t.dataset.cmpx!=null){const [a]=pairs[+t.dataset.cmpx];if(a!=null){snap();L.splice(a,1);LR.splice(a,1)}draw();return}
       if(t.dataset.pk==='save'||t.dataset.pk==='saveR'){const RS=t.dataset.pk==='saveR',lab=t.textContent;t.disabled=true;t.textContent='저장하는 중…';
-        const PB=RS?Rb:L,PR=RS?RR:LR,pin={g:CE.song.tempo+':'+CE.song.bars,k:(CE.rhy&&CE.rhy.k)||2,p:PB.map((B,i)=>B.some(isCh)?(PR[i]?PR[i].s:null):undefined).filter(x=>x!==undefined)};   /* 📌 묶음마다 원곡 시작 칸 (⇆ 로 옮긴 것 그대로) */
+        const PB=RS?Rb:L,PR=RS?RR:LR,pin={v:2,g:CE.song.tempo+':'+CE.song.bars,k:(CE.rhy&&CE.rhy.k)||2,p:PB.map((B,i)=>B.some(isCh)?(PR[i]?PR[i].s+(PR[i].pk||0):null):undefined).filter(x=>x!==undefined)};   /* 📌 묶음마다 원곡 시작 칸 (⇆ 로 옮긴 것 그대로) */
         if(Q){const t2=(RS?Rb:L).map(B=>B.join('\n')).join('\n\n')+'\n';try{Object.assign(CE,CEkeep);if(!Q.s.rhyTxt0&&Q.s.rhyTxt)Q.s.rhyTxt0=Q.s.rhyTxt;Q.s.rhyPin={...pin,txt:t2};sgRhyApply(Q.s,t2);await sgRhySave();done(true);sgRender()}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent=lab}return}
         try{const txt='\ufeff'+(RS?Rb:L).map(B=>B.join('\r\n')).join('\r\n\r\n')+'\r\n',base=String(CE.rhy.file||'리듬악보').replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'').replace(/\s*\(원곡 비교\)$/,'').replace(/[\\/:*?"<>|]/g,' ').trim();
           const r=await edApi('/song-file',{song,kind:'jj',name:base.replace(/\s*\(원곡에서 만든\)$/,'')+(RS?' (원곡에서 만든).txt':' (원곡 비교).txt')},new Blob([txt],{type:'text/plain;charset=utf-8'}));
@@ -4148,7 +4148,8 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
       if(Q)Ltxt0=rhyNorm(Q.txt,{alias:chAlias,isChord:x=>CH.test(x)}).text;else try{const dec=rhyDecode(await (await fetch(ceUrl('입력',Rs.file),{cache:'no-store'})).arrayBuffer());Ltxt0=rhyNorm(dec.text,{alias:chAlias,isChord:x=>CH.test(x)}).text}catch(er){say('리듬악보 파일을 읽지 못했습니다: '+esc(er.message||er));return}
       L=blocks(Ltxt0);
       {const nzz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,''),PLs=Rs.lines.filter(x=>!x.gone&&x.s!=null);let pi=0;   /* 왼쪽 묶음 ↔ 맞춘 리듬악보 줄 (순서대로 · 가사 같으면) */
-        LR=L.map(B=>{if(!B.some(isCh))return null;const ty=nzz(B.filter(l=>kind(l)==='t').join(''));for(let q=pi;q<Math.min(PLs.length,pi+4);q++){const P=PLs[q],py=nzz(P.ly||'['+(P.label||'')+']');if(ty&&py&&(ty.slice(0,6)===py.slice(0,6))||(!ty&&!P.ly)){pi=q+1;return {s:P.s,e:P.e}}}return null})}
+        LR=L.map(B=>{if(!B.some(isCh))return null;const ty=nzz(B.filter(l=>kind(l)==='t').join(''));for(let q=pi;q<Math.min(PLs.length,pi+4);q++){const P=PLs[q],py=nzz(P.ly||'['+(P.label||'')+']');if(ty&&py&&(ty.slice(0,6)===py.slice(0,6))||(!ty&&!P.ly)){pi=q+1;const pk=cePickup(Rs,Rs.lines.indexOf(P),Rs.k||2);return pk?{s:P.s-pk,e:P.e,pk}:{s:P.s,e:P.e}}}return null});
+        for(let a=1;a<LR.length;a++){if(!LR[a]||!LR[a].pk)continue;for(let b=a-1;b>=0;b--)if(LR[b]){if(LR[b].e>LR[a].s)LR[b]={...LR[b],e:Math.max(LR[b].s+1,LR[a].s)};break}}}   /* 앞 묶음은 그 가사 전에서 끝 */
       /* 오른쪽 = 원곡에서 만든 리듬악보: 왼쪽 줄이 원곡에 놓인 바로 그 구간의 원곡 코드 · 받아 적은 가사 (숫자는 달라도 진행 · 타이밍은 같은 자리)
          왼쪽 줄이 없는 원곡 구간(반 마디 넘게)은 [전주] · [간주] · [후주] 묶음으로 */
       buildRight=()=>{const Rs=CE.rhy,k=Rs.k||2,tot=CE.song.bars*16,D=CE.D;
@@ -4520,7 +4521,7 @@ function ceHumLine(t){t=String(t||'').replace(/[\s~\-–.,!·'"()]/g,'');return 
 /* 리듬악보가 곡 중간부터(또는 앞부분만) 숫자를 2배로 적은 경우: 표기가 바뀌는 줄 하나를 찾아 그 뒤(앞) 줄만 반 길이로 — 후보 목록 */
 function ceHalfCfgs(k,lines){const o=[null];if(k>=4&&lines.length>1)for(let t=1;t<lines.length;t++){o.push({t,d:1});o.push({t,d:-1})}return o}
 /* 📌 비교 창에서 맞추고 저장한 자리: 리듬악보 줄마다 원곡 시작 칸 (같은 파일 · 같은 박자 분석일 때만) */
-function ceRhyPin(R){const g=CE.song.tempo+':'+CE.song.bars,P=(CE.pinMem&&CE.pinMem.file===R.file&&CE.pinMem)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyPin)||null;return P&&P.g===g&&Array.isArray(P.p)&&P.p.length===R.lines.length?P:null}
+function ceRhyPin(R){const g=CE.song.tempo+':'+CE.song.bars,P=(CE.pinMem&&CE.pinMem.file===R.file&&CE.pinMem)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyPin)||null;return P&&P.v===2&&P.g===g&&Array.isArray(P.p)&&P.p.length===R.lines.length?P:null}
 function cePickup(R,li,kk){const L=R.lines[li],pv=R.lines[li-1];if(L&&L.chords&&L.chords[0]&&L.chords[0].lead)return 0;if(!pv||!L||!L.ly||!L.cl||!(L.raw||[])[0]||!pv.chords.length||!L.chords.length)return 0;   /* 잔잔: 코드 줄이 띄어쓰기로 시작하고 가사가 더 앞이면 그 가사는 앞 줄 마지막 코드에서 부름 → 노래 시작이 줄 시작보다 이만큼(칸) 앞 */
   const c0=L.cl.search(/\S/),ly=L.raw[0],l0=ly.search(/\S/);if(c0<2||l0<0||l0>=c0-1)return 0;const idx=[];L.cl.replace(/[^\s|]+/g,(m,j)=>{idx.push(j);return m});const c1=idx.length>1?idx[1]:c0+8;
   const pl=pv.chords[pv.chords.length-1].len*kk;return Math.round(Math.min(pl,(c0-l0)/Math.max(1,c1-c0)*L.chords[0].len*kk))}
