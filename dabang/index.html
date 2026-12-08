@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 10:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 10:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4711,6 +4711,7 @@ function ceRhyLyInit(L,R){
   const li0=R.lines.indexOf(L),pL=li0>0?R.lines[li0-1]:null,pc=pL&&pL.chords&&pL.chords.length?pL.chords[pL.chords.length-1]:null,pre=Math.round((pc?pc.len:8)*R.k);   /* 첫 코드보다 앞 가사 = 앞 줄 마지막 코드 동안 부름 */
   const slotAt=col=>{if(idx.length&&col<idx[0]&&idx[0]>0)return L.s-(idx[0]-col)/idx[0]*pre;let j=0;while(j+1<idx.length&&idx[j+1]<=col)j++;const c0=idx[j]||0,c1=j+1<idx.length?idx[j+1]:end;return L.s+(us[j]+Math.max(0,Math.min(1,(col-c0)/Math.max(1,c1-c0)))*chs[j].len)*R.k};
   const ws=ceTok(raw).map(o=>({w:o.t,s:Math.round(slotAt(o.c))}));
+  if(!R.auto&&!R.fromScore){let pv=-1e9;ceTok(raw).forEach((o,i)=>{if(idx.includes(o.c+1)&&ceVW(o.t[0]||'')>1)ws[i].s=Math.round(slotAt(o.c+1))});return ws.map(w=>{   /* 코드 글자가 한글 첫 글자의 둘째 칸에 있으면 그 코드에서 부름 */let x=Math.max(L.s-Math.max(4,pre),Math.min(L.e+3,w.s));if(x<=pv)x=pv+1;pv=x;return {w:w.w,s:x}})}   /* 잔잔(입력 리듬악보): 줄 안 가사 자리 = 잔잔 칸 그대로 (원곡 받아 적기로 옮기지 않음) — 줄 시작만 원곡에서 */
   const an=ws.length?ceAnc(L).filter(x=>x.p).map(x=>x.s).filter(s=>Math.abs(s-ws[0].s)<=8).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0]:null;
   if(an!=null){const d=Math.round(an)-ws[0].s;ws.forEach(w=>w.s+=d)}
   else if(ws.length&&CE.ph&&CE.ph.length){const p=CE.ph.map(t=>ceSlotAt(t)).filter(x=>Math.abs(x-ws[0].s)<=8).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0];if(p!=null){const d=Math.round(p)-ws[0].s;ws.forEach(w=>w.s+=d)}}
