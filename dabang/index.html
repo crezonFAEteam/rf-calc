@@ -1248,7 +1248,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 16:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 16:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6172,7 +6172,8 @@ async function sgListFill(){
     sel.hidden=false;sgEl('sgOpen').hidden=true;sgEl('sgQList').hidden=true;return;
   }
   sgEl('sgOpen').hidden=false;
-  const dev0=(await sgDB.get('songIndex'))||[],dev=dev0.filter(x=>!x.quick),qk=dev0.filter(x=>x.quick);let pc=[];
+  const dev0=(await sgDB.get('songIndex'))||[],dev=dev0.filter(x=>!x.quick),qk=dev0.filter(x=>x.quick);
+  {let ch=0;for(const x of dev0)if(x.ed===undefined){let e=0;try{const r=await sgDB.get(x.key);e=Date.parse((r&&r.song&&r.song.backing&&r.song.backing.made)||'')||0}catch(er){}x.ed=e;ch=1}if(ch)try{await sgDB.set('songIndex',dev0)}catch(er){}}   /* 예전에 받은 곡: 저장된 곡 파일에서 PC 고친 때를 읽어 둠 (다시 받지 않아도 날짜가 맞게) */let pc=[];
   if(!sgPhone()&&await sgHelperOn()){try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}}
   const dd=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}.${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`};   /* 날짜는 고른 곡 옆에 작게 (PC 와 같게) */
   const devT=new Set(dev.map(x=>x.title));
