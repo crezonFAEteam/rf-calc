@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 11:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 11:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5096,6 +5096,8 @@ function ceRhySug(){
   let hit=0,n=0;
   D.forEach((x,i)=>{delete x.sug.rhy;const g=segs.find(g=>x.s>=g.s&&x.s<g.e);if(!g)return;
     const nm=ceAK(chAlias(g.n)),v=scSim(x.audio||x.name,nm),k=v>=3?'ok':v>=2?'type':'diff';x.sug.rhy={name:nm,k,orig:chAlias(g.n)};n++;if(k!=='diff')hit++});
+  D.forEach(x=>{if(x.sug.rhy)return;const pg=segs.filter(g=>g.e<=x.s).sort((a,b)=>b.e-a.e)[0],ng=segs.filter(g=>g.s>x.s).sort((a,b)=>a.s-b.s)[0];   /* 줄과 줄 사이 2박 이하 빈틈: 원곡 코드 대신 앞 줄 마지막 코드 그대로 */
+    if(pg&&ng&&ng.s-pg.e<=8&&x.s-pg.e<8){const nm=ceAK(chAlias(pg.n));x.sug.rhy={name:nm,k:'ok',orig:chAlias(pg.n),gap:true}}});
   if(sk)D.forEach(x=>{const g=gsegs.find(g=>x.s>=g.s&&x.s<g.e);if(!g)return;const nm=ceAK(g.n.replace(/ma9$/,'madd9')),v=scSim(x.audio||x.name,nm);x.sug[sk.k]={name:nm,k:v>=3?'ok':v>=2?'type':'diff'}});
   CE.rhyMatch=n?hit/n:0;CE.rhyN=n;
 }
