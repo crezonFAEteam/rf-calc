@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 10:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 10:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6162,22 +6162,23 @@ async function sgListFill(){
   sgEl('sgOpen').hidden=false;
   const dev0=(await sgDB.get('songIndex'))||[],dev=dev0.filter(x=>!x.quick),qk=dev0.filter(x=>x.quick);let pc=[];
   if(!sgPhone()&&await sgHelperOn()){try{pc=(await (await fetch(SG_HELPER+'/songs',{cache:'no-store'})).json()).songs||[]}catch(e){}}
-  const d2=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return `${p(x.getMonth()+1)}-${p(x.getDate())}`};
+  const dd=t=>{const x=new Date(t),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}.${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`};   /* 날짜는 고른 곡 옆에 작게 (PC 와 같게) */
   const devT=new Set(dev.map(x=>x.title));
   let h=`<option value="">정밀 분석곡 (${dev.length+pc.filter(x=>!devT.has(x.title)).length})</option>`;
   const pcBy={};pc.forEach(x=>{pcBy[x.title]=x});   /* PC 쪽이 더 새로우면(가사 다시 맞춤 등) PC 것으로 열기 */
-  if(dev.length)h+=`<optgroup label="이 기기에 저장된 곡">${dev.map(x=>{const n=pcBy[x.title];return n&&n.mtime*1000>x.at?`<option value="p:${esc(n.key)}">${esc(x.title)} · ${d2(n.mtime*1000)} (PC에서 새로 고침)</option>`:`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.quick?' · 간이':''}</option>`}).join('')}</optgroup>`;
+  if(dev.length)h+=`<optgroup label="이 기기에 저장된 곡">${dev.map(x=>{const n=pcBy[x.title];return n&&n.mtime*1000>x.at?`<option value="p:${esc(n.key)}" data-d="${dd(n.mtime*1000)}">${esc(x.title)} (PC에서 새로 고침)</option>`:`<option value="d:${esc(x.key)}" data-d="${dd(x.at)}">${esc(x.title)}${x.quick?' · 간이':''}</option>`}).join('')}</optgroup>`;
   const pcOnly=pc.filter(x=>!devT.has(x.title));
-  if(pcOnly.length)h+=`<optgroup label="PC 분석 도우미 (saygita\\songAnalyze)">${pcOnly.map(x=>`<option value="p:${esc(x.key)}">${esc(x.title)} · ${d2(x.mtime*1000)}${(x.parts||[]).includes('harmonica')?' · 하모니카':''}</option>`).join('')}</optgroup>`;
+  if(pcOnly.length)h+=`<optgroup label="PC 분석 도우미 (saygita\\songAnalyze)">${pcOnly.map(x=>`<option value="p:${esc(x.key)}" data-d="${dd((x.edited||x.mtime)*1000)}">${esc(x.title)}${(x.parts||[]).includes('harmonica')?' · 하모니카':''}</option>`).join('')}</optgroup>`;
   const pcDev=!sgPhone();
   if(!dev.length&&!pcOnly.length&&pcDev)h=`<option value="">정밀 분석곡 (0) — ${SG.helperOn?'아직 없음':'PC 분석 도우미가 꺼져 있음'}</option>`;
   sel.innerHTML=h;sel.hidden=!dev.length&&!pcOnly.length&&!pcDev;
   const q=sgEl('sgQList');   /* 간이 분석 곡: 따로 */
-  q.innerHTML=`<option value="">간이 분석곡 (${qk.length})</option>`+qk.map(x=>`<option value="d:${esc(x.key)}">${esc(x.title)} · ${d2(x.at)}${x.big?' · 영상 다시 고름':''}</option>`).join('');
+  q.innerHTML=`<option value="">간이 분석곡 (${qk.length})</option>`+qk.map(x=>`<option value="d:${esc(x.key)}" data-d="${dd(x.at)}">${esc(x.title)}${x.big?' · 영상 다시 고름':''}</option>`).join('');
   q.hidden=!qk.length;sgListDate();
 }
-function sgListDate(){const sel=sgEl('sgList');if(!sel)return;let d=sel.parentElement.querySelector('.sg-ldate');if(!d){d=document.createElement('span');d.className='sg-ldate';sel.after(d);sel.addEventListener('change',sgListDate)}else if(sel.nextElementSibling!==d)sel.after(d);
-  const o=sel.selectedOptions[0];let t=o&&o.value?(o.dataset.d||((o.textContent.match(/·\s*(\d{2}-\d{2})/)||[])[1]||'')):'';d.textContent=t;d.hidden=!t}   /* 곡 고르기 옆 날짜 */
+function sgListDate(){const lk=SG.song?store.get('chordcalc-sglast')||'':'';   /* 지금 연 곡을 목록에 보이게 + 옆에 날짜 (폰 · PC 같게) */
+  ['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);if(!sel)return;let d=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-ldate')?sel.nextElementSibling:null;if(!d){d=document.createElement('span');d.className='sg-ldate';sel.after(d)}if(!sel._ld){sel._ld=1;sel.addEventListener('change',()=>setTimeout(sgListDate,0))}
+    if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;const o=sel.selectedOptions[0];const t=o&&o.value?(o.dataset.d||''):'';d.textContent=t;d.hidden=!t||sel.hidden})}   /* 곡 고르기 옆 날짜 */
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
   try{
     const dev=(await sgDB.get('songIndex'))||[],d=dev.find(x=>x.title===title&&(!x.quick||sgPhone())&&!x.big);let x=null;
