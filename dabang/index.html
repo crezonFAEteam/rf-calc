@@ -729,6 +729,16 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #vaBar .va-pats{flex-wrap:nowrap;align-items:center;gap:6px}#vaBar .va-pats .cs-btn{flex:0 1 auto}#s7{display:flex}#s7 .cs-btn{flex:0 0 auto}
 .sg-set>summary .sg-tdate{order:1;flex:0 0 auto;align-self:center;margin-left:10px;font-size:.78rem;font-weight:400;opacity:.75;white-space:nowrap}@media (max-width:640px){.sg-set>summary::after{content:'';order:2;flex-basis:100%;height:0}.sg-set>summary .sg-tdate{order:3;margin-left:0;margin-right:8px;font-size:.74rem}.sg-set>summary #sgMeta{flex:1 1 0;min-width:0}}   /* 폰: 날짜는 둘째 줄(템포 앞)로 — 제목이 한 줄을 다 씀 */
 .sg-ldate{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center;margin-left:-2px}
+.sg-lbtn{display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:.92rem;padding:8px 30px 8px 10px;border-radius:8px;border:1px solid #bbb;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;color:#222;min-height:0;cursor:pointer}
+.sg-pop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center}
+.sg-pop>div{background:#2b2a3a;color:#eee;width:min(94vw,520px);max-height:78vh;overflow:auto;border-radius:12px;padding:4px 0;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.sg-pop .g{font-size:.72rem;color:#aaa;padding:8px 12px 2px}
+.sg-pop .r{display:flex;align-items:center;gap:6px;padding:0 4px 0 12px;border-bottom:1px solid #3c3b4e}
+.sg-pop .r.on{background:#46457a}
+.sg-pop .r>button{background:none;border:0;color:inherit;font:inherit;min-height:0;margin:0;box-shadow:none;cursor:pointer}
+.sg-pop .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding:10px 0}
+.sg-pop .d{font-size:.7rem;color:#999;white-space:nowrap}
+.sg-pop .x{font-size:1rem;padding:8px 8px;opacity:.8}
 </style>
 </head>
 <body>
@@ -1250,7 +1260,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 18:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 18:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6206,7 +6216,9 @@ async function sgListFill(){
 }
 function sgListDate(){const lk=SG.song?store.get('chordcalc-sglast')||'':'';   /* 지금 연 곡을 목록에 보이게 + 옆에 날짜 (폰 · PC 같게) */
   ['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);if(!sel)return;let d=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-ldate')?sel.nextElementSibling:null;if(!sel._ld){sel._ld=1;sel.addEventListener('change',()=>setTimeout(sgListDate,0))}
-    if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;if(d)d.hidden=true});   /* 날짜는 타이틀 바에 (곡 고르기 옆에는 안 씀) */
+    if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;if(d)d.hidden=true;
+    if(sgPhone()){let b=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-lbtn')?sel.nextElementSibling:null;if(!b){b=document.createElement('button');b.type='button';b.className='sg-lbtn';b.dataset.sgpop=id;sel.after(b)}   /* 폰: 기기 고르기 창 대신 앱 목록 (글씨 알맞게 · 제목 한 줄 · 지우기) */
+      sel.style.display='none';b.hidden=sel.hidden;const o=sel.selectedOptions[0];b.textContent=(o&&o.value?o.textContent:(sel.options[0]||{}).textContent)||'곡 고르기'}});   /* 날짜는 타이틀 바에 (곡 고르기 옆에는 안 씀) */
   const tg=sgEl('sgTDate');if(tg){let t='';{const mk=SG.song&&SG.song.backing&&Date.parse(SG.song.backing.made||'');if(mk){const d=new Date(mk),z=n=>String(n).padStart(2,'0');t=`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}}   /* 지금 연 곡 파일의 PC 고친 때가 먼저 */['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);const o=sel&&lk&&[...sel.options].find(o=>o.value===lk);if(o&&!t)t=o.dataset.d||''});tg.textContent=t;tg.hidden=!t}}
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
   try{
@@ -6219,6 +6231,17 @@ async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 �
   return null;
 }
 ['sgList','sgQList'].forEach(id=>sgEl(id).addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)sgOpenKey(v)}));
+function sgPop(id){const sel=sgEl(id);if(!sel)return;document.querySelectorAll('.sg-pop').forEach(x=>x.remove());const lk=store.get('chordcalc-sglast')||'';
+  const row=o=>o.value?`<div class="r${o.value===lk?' on':''}"><button class="n" data-pv="${esc(o.value)}">${esc(o.textContent)}</button><span class="d">${esc((o.dataset.d||'').slice(2,10))}</span>${o.value.startsWith('d:')?`<button class="x" data-px="${esc(o.value)}" title="이 기기에서 지우기">🗑</button>`:''}</div>`:'';
+  const h=[...sel.children].map(c=>c.tagName==='OPTGROUP'?`<div class="g">${esc(c.label)}</div>`+[...c.children].map(row).join(''):row(c)).join('');
+  const p=document.createElement('div');p.className='sg-pop';p.innerHTML=`<div>${h||'<div class="g">저장된 곡이 없습니다</div>'}</div>`;document.body.appendChild(p);
+  const on=p.querySelector('.r.on');if(on)on.scrollIntoView({block:'center'});
+  p.addEventListener('click',async e=>{const n=e.target.closest('[data-pv]'),x=e.target.closest('[data-px]');
+    if(x){const k=x.dataset.px.slice(2),t=x.parentNode.querySelector('.n').textContent;if(!confirm(`'${t}' 을(를) 이 기기에서 지울까요?`))return;
+      await sgDBdel(k);try{await sgDB.set('songIndex',((await sgDB.get('songIndex'))||[]).filter(y=>y.key!==k))}catch(er){}if(lk==='d:'+k)store.set('chordcalc-sglast','');await sgListFill();sgPop(id);return}
+    if(n){p.remove();sgOpenKey(n.dataset.pv);setTimeout(sgListDate,0);return}
+    if(e.target===p)p.remove()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sgpop]');if(b)sgPop(b.dataset.sgpop)});
 async function sgOpenKey(v,quiet){
   try{store.set('chordcalc-sglast',v);
     if(v.startsWith('d:')){const x=await sgDB.get(v.slice(2));if(!x){if(!quiet)alert('저장된 곡을 찾지 못했습니다.');return sgListFill()}
