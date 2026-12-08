@@ -727,7 +727,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .tabs button[aria-selected="true"]{background:#5ee07a!important;color:#0d2b15!important;font-weight:800!important;box-shadow:0 2px 8px rgba(46,200,90,.55)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
 .ps-set{display:flex;gap:8px;align-items:center;margin:0 0 10px}.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
 #vaBar .va-pats{flex-wrap:nowrap;align-items:center;gap:6px}#vaBar .va-pats .cs-btn{flex:0 1 auto}#s7{display:flex}#s7 .cs-btn{flex:0 0 auto}
-.sg-ldate{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center;margin-left:-2px}
+.sg-set>summary .sg-tdate{order:1;flex:0 0 auto;align-self:center;margin-left:10px;font-size:.78rem;font-weight:400;opacity:.75;white-space:nowrap}.sg-ldate{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center;margin-left:-2px}
 </style>
 </head>
 <body>
@@ -992,7 +992,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
     <div id="sgDeep" class="sg-deep" hidden></div>
     <div id="sgHelp" class="sg-help"><p class="sdesc" style="margin:6px 0">곡편집에서 만든 곡 폴더를 고르세요.<span class="phone-only"><br>휴대폰: <b>📂 곡 묶음(zip) 열기</b> = PC 에서 분석한 곡 · <b>🎵 음원 · 영상으로 간이 분석</b> = 폰의 음원 · 영상(소리만)을 바로 (박자 · 코드만, 1~2분)</span></p></div>
     <div id="sgMain" hidden>
-      <details class="sg-set" id="sgSet"><summary class="sg-head" title="눌러서 보기 · 키 · 카포 · 지판 설정 접기/펼치기"><b id="sgTitle"></b><span id="sgMeta" class="sg-meta"></span><span class="ss-v" id="sgSetSum"></span><span class="ss-tg"></span></summary>
+      <details class="sg-set" id="sgSet"><summary class="sg-head" title="눌러서 보기 · 키 · 카포 · 지판 설정 접기/펼치기"><b id="sgTitle"></b><span id="sgTDate" class="sg-tdate" hidden></span><span id="sgMeta" class="sg-meta"></span><span class="ss-v" id="sgSetSum"></span><span class="ss-tg"></span></summary>
       <div id="sgViews" class="chips"></div>
           <div id="sgKey"></div>
       </details>
@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 13:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 14:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5475,7 +5475,7 @@ function sgFix(song,fx){   /* 곡편집에서 악보 기준으로 고친 코드(
 function sgRender(){
   setTimeout(()=>{try{sgSetSum();sgTopFold()}catch(e){}},0);
   const s=SG.song;sgEl('sgMain').hidden=!s;sgEl('sgHelp').hidden=!!s;{const x=document.getElementById('sgCStrip');if(x)x.dataset.k=''}try{sgCStrip()}catch(e){}if(!s)return;
-  sgEl('sgTitle').textContent=String(s.title||'').replace(/^(음원|영상|녹음|원음)\s*-\s*/,'').replace(/^\d+\s*[._)\-]\s*/,'')||s.title;sgEl('sgTitle').title=s.title;   /* '음원 - 405. ' 같은 파일 이름 앞부분은 빼고 */
+  sgEl('sgTitle').textContent=String(s.title||'').replace(/^(음원|영상|녹음|원음)\s*-\s*/,'').replace(/^\d+\s*[._)\-]\s*/,'')||s.title;sgEl('sgTitle').title=s.title;try{sgListDate()}catch(er){}   /* '음원 - 405. ' 같은 파일 이름 앞부분은 빼고 */
   const chs=[...new Set(sgCh().map(c=>c.name))];
   sgEl('sgMeta').textContent=`템포 약 ${s.tempo} BPM · ${s.bars}마디 · 코드 ${chs.slice(0,10).join(' ')}${chs.length>10?' …':''}`+(s.quick?' · 간이 분석(박자 · 코드). 가사 · 트랙 분리 · TAB은 PC 분석에서':'')+(s.fixed?` · 🎼 악보 기준 보정 코드(${s.fixed}곳)`:'');
   /* 믹서 */
@@ -6184,8 +6184,9 @@ async function sgListFill(){
   q.hidden=!qk.length;sgListDate();
 }
 function sgListDate(){const lk=SG.song?store.get('chordcalc-sglast')||'':'';   /* 지금 연 곡을 목록에 보이게 + 옆에 날짜 (폰 · PC 같게) */
-  ['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);if(!sel)return;let d=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-ldate')?sel.nextElementSibling:null;if(!d){d=document.createElement('span');d.className='sg-ldate';sel.after(d)}if(!sel._ld){sel._ld=1;sel.addEventListener('change',()=>setTimeout(sgListDate,0))}
-    if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;const o=sel.selectedOptions[0];const t=o&&o.value?(o.dataset.d||''):'';d.textContent=t;d.hidden=!t||sel.hidden})}   /* 곡 고르기 옆 날짜 */
+  ['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);if(!sel)return;let d=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-ldate')?sel.nextElementSibling:null;if(!sel._ld){sel._ld=1;sel.addEventListener('change',()=>setTimeout(sgListDate,0))}
+    if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;if(d)d.hidden=true});   /* 날짜는 타이틀 바에 (곡 고르기 옆에는 안 씀) */
+  const tg=sgEl('sgTDate');if(tg){let t='';['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);const o=sel&&lk&&[...sel.options].find(o=>o.value===lk);if(o&&!t)t=o.dataset.d||''});tg.textContent=t;tg.hidden=!t}}
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
   try{
     const dev=(await sgDB.get('songIndex'))||[],d=dev.find(x=>x.title===title&&(!x.quick||sgPhone())&&!x.big);let x=null;
