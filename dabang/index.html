@@ -1248,7 +1248,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 16:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 17:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6192,7 +6192,7 @@ async function sgListFill(){
 function sgListDate(){const lk=SG.song?store.get('chordcalc-sglast')||'':'';   /* 지금 연 곡을 목록에 보이게 + 옆에 날짜 (폰 · PC 같게) */
   ['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);if(!sel)return;let d=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('sg-ldate')?sel.nextElementSibling:null;if(!sel._ld){sel._ld=1;sel.addEventListener('change',()=>setTimeout(sgListDate,0))}
     if(!sel.value&&lk&&[...sel.options].some(o=>o.value===lk))sel.value=lk;if(d)d.hidden=true});   /* 날짜는 타이틀 바에 (곡 고르기 옆에는 안 씀) */
-  const tg=sgEl('sgTDate');if(tg){let t='';['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);const o=sel&&lk&&[...sel.options].find(o=>o.value===lk);if(o&&!t)t=o.dataset.d||''});tg.textContent=t;tg.hidden=!t}}
+  const tg=sgEl('sgTDate');if(tg){let t='';{const mk=SG.song&&SG.song.backing&&Date.parse(SG.song.backing.made||'');if(mk){const d=new Date(mk),z=n=>String(n).padStart(2,'0');t=`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}}   /* 지금 연 곡 파일의 PC 고친 때가 먼저 */['sgList','sgQList'].forEach(id=>{const sel=sgEl(id);const o=sel&&lk&&[...sel.options].find(o=>o.value===lk);if(o&&!t)t=o.dataset.d||''});tg.textContent=t;tg.hidden=!t}}
 async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 값('d:…' 기기 저장본 / 'p:…' PC 도우미, 더 새로운 쪽) 또는 null */
   try{
     const dev=(await sgDB.get('songIndex'))||[],d=dev.find(x=>x.title===title&&(!x.quick||sgPhone())&&!x.big);let x=null;
