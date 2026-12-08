@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-07 21:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 10:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4153,6 +4153,9 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
           const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null),mine=r&&r.file?r.file.split(/[\\/]/).pop():'';
           for(const x of (m&&m.inputs)||[])if((x.kind==='jj'||x.kind==='chords')&&x.file!==mine&&x.use!==false)await edApi('/song-use',{song,file:x.file,use:'0'},'').catch(()=>{});
           if(mine){CE.pinMem={...pin,file:mine};if(CEkeep)CEkeep.pinMem=CE.pinMem}
+          {t.textContent='곡연습 악보에 반영하는 중…';let ok=false;   /* 저장하면 곧바로 반주보정(곡연습 악보)도 새로 — 편집에서 따로 💾 모두 저장 안 해도 */
+            try{await new Promise((y,n)=>{ceOpen(song,false,{quiet:true,say:()=>{},done:()=>{ceSave().then(y,n)}}).then(v=>{if(v===false)n(new Error('편집을 열지 못함'))},n)});ok=true}catch(er){console.error(er)}
+            vnToast(ok?'저장 · 곡연습 악보에도 반영했습니다':'저장했습니다 — 곡연습 악보 반영은 못 했으니 편집에서 💾 모두 저장을 눌러 주세요',ok?2200:5000)}
           done(true)}catch(er){alert('저장하지 못했습니다: '+(er.message||er));t.disabled=false;t.textContent=lab}}};
     CE.rhyPick=pick||null;let FL=[];if(!Q)fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'}).then(r=>r.json()).then(m=>{FL=((m&&m.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)).map(x=>x.file)}).catch(()=>{});
     const ready=async()=>{CE.rhyPick=null;const Rs=CE.rhy;if(!Rs||Rs.auto){say('비교할 리듬악보가 없습니다 — 먼저 TXT 추가 · 붙여넣기 · 잔잔으로 리듬악보를 넣으세요.');return}
@@ -4539,9 +4542,9 @@ function cePickup(R,li,kk){const L=R.lines[li],pv=R.lines[li-1];if(L&&L.chords&&
 function ceRhyPlace(){
   const R=CE.rhy;if(!R)return;
   if(R.auto){   /* 자동 생성: 자리는 이미 박 위치 그대로 — 저장해 둔 고침만 */
-    const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
+    const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLyV===2&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
     R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])&&lyOk(li)){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true}
-      if(sv&&Array.isArray(sv[li])&&lyOk(li)&&L.lw)L.lw=sv[li].map(x=>({w:x[0],s:x[1]}));ceRhyEval(L);L.nl=L.chords.map(c=>c.len).join(' ')});
+      if(sv&&Array.isArray(sv[li])&&lyOk(li)&&L.lw){L.lw=sv[li].map(x=>({w:x[0],s:x[1]}));L.edLy=true}ceRhyEval(L);L.nl=L.chords.map(c=>c.len).join(' ')});
     ceApplyRhyLyrics();return}
   R.lines=R.lines.filter(L=>!L.rep);   /* 다시 맞출 때는 되풀이해 넣은 줄 빼고 */
   R.lines.forEach(L=>{if(L.trim&&L.full){L.chords=L.full.map(c=>({...c}));L.nl=L.chords.map(c=>c.len).join(' ')}L.full=null;L.trim=false;L.gone=false});   /* 다시 맞출 때: 줄였던 연주 줄 원래대로 */
@@ -4687,11 +4690,11 @@ function ceRhyPlace(){
   R.mv=null;{const m=(CE.mvMem&&CE.mvMem.file===R.file&&CE.mvMem.m)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyMv)||null;   /* 경계 자세히에서 옮긴 노래 줄 */
     if(m&&R.pos){R.mv={};Object.keys(m).map(Number).sort((a,b)=>a-b).forEach(li=>{const d=+m[li];if(!d||!R.lines[li])return;R.mv[li]=d;const k=R.k||2,len=L=>L.chords.reduce((a,c)=>a+c.len,0)*k;
       let e=R.pos[li]*16+len(R.lines[li]);for(let j=li;j<R.lines.length;j++){if(j>li&&(!R.lines[j].ly||R.pos[j]*16-e>=4))break;e=R.pos[j]*16+len(R.lines[j]);R.pos[j]+=d/16}});ceRhyTrim(R)}}
-  const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
+  const same=CE.rec&&(CE.rec.rhyFile?CE.rec.rhyFile===R.file&&(R.auto||CE.rec.rhyPos===(R.k+':'+(R.pos||[R.st]).join(','))):false),sv=(same&&CE.rec.rhyLyV===2&&CE.rec.rhyLy)||null,sc=(same&&CE.rec.rhyCh)||null,nzL=t=>String(t||'').replace(/[^가-힣a-zA-Z0-9]/g,''),lyOk=li=>!sv||!Array.isArray(sv[li])||nzL(sv[li].map(x=>x[0]).join(''))===nzL((R.lines[li]||{}).ly);   /* 같은 리듬악보일 때만 · 줄 가사가 바뀌었으면 예전 자리는 버림 */
   R.lines.forEach((L,i)=>{L.s=(R.pos?R.pos[i]*16:R.st+L.u0*R.k);L.e=L.s+L.chords.reduce((a,c)=>a+c.len,0)*R.k;
     let p=L.s;L.chords.forEach(c=>{c.s=p;c.e=p+c.len*R.k;const a=at(Math.max(0,Math.min(tot-1,p+Math.floor(c.len*R.k/2))));c.audio=a?a.name:'';c.sim=a?scSim(ceRK(a.name),chAlias(c.n)):-1;p=c.e})});
   R.lines.forEach((L,li)=>{if(sc&&Array.isArray(sc[li])&&lyOk(li)){L.chords=sc[li].map(x=>({n:x[0],s:x[1],len:0,ly:''}));L.edCh=true;ceRhyEval(L)}
-    if(!L.ly)return;L.lw=sv&&Array.isArray(sv[li])&&lyOk(li)?sv[li].map(x=>({w:x[0],s:x[1]})):ceRhyLyInit(L,R)});
+    if(!L.ly)return;L.lw=sv&&Array.isArray(sv[li])&&lyOk(li)?(L.edLy=true,sv[li].map(x=>({w:x[0],s:x[1]}))):ceRhyLyInit(L,R)});   /* 손으로 고친 줄만 저장된 자리 · 나머지는 잔잔 칸 자리로 매번 새로 */
   {let last=-1e9;R.lines.forEach(L=>{if(!L.lw||!L.lw.length)return;const nx=L.lw.slice().sort((a,b)=>a.s-b.s);nx.forEach(w=>{if(w.s<=last)w.s=last+1;last=w.s});L.lw=nx});}   /* 줄 사이 순서 지킴: 다음 줄(못갖춘마디) 낱말이 앞 줄 끝 낱말보다 앞서지 않게 */
   ceApplyRhyLyrics();
 }
@@ -4708,14 +4711,14 @@ function ceRhyLyInit(L,R){
   const li0=R.lines.indexOf(L),pL=li0>0?R.lines[li0-1]:null,pc=pL&&pL.chords&&pL.chords.length?pL.chords[pL.chords.length-1]:null,pre=Math.round((pc?pc.len:8)*R.k);   /* 첫 코드보다 앞 가사 = 앞 줄 마지막 코드 동안 부름 */
   const slotAt=col=>{if(idx.length&&col<idx[0]&&idx[0]>0)return L.s-(idx[0]-col)/idx[0]*pre;let j=0;while(j+1<idx.length&&idx[j+1]<=col)j++;const c0=idx[j]||0,c1=j+1<idx.length?idx[j+1]:end;return L.s+(us[j]+Math.max(0,Math.min(1,(col-c0)/Math.max(1,c1-c0)))*chs[j].len)*R.k};
   const ws=ceTok(raw).map(o=>({w:o.t,s:Math.round(slotAt(o.c))}));
-  const an=ws.length?ceAnc(L).filter(x=>x.p).map(x=>x.s).filter(s=>Math.abs(s-ws[0].s)<=32).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0]:null;
+  const an=ws.length?ceAnc(L).filter(x=>x.p).map(x=>x.s).filter(s=>Math.abs(s-ws[0].s)<=8).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0]:null;
   if(an!=null){const d=Math.round(an)-ws[0].s;ws.forEach(w=>w.s+=d)}
   else if(ws.length&&CE.ph&&CE.ph.length){const p=CE.ph.map(t=>ceSlotAt(t)).filter(x=>Math.abs(x-ws[0].s)<=8).sort((a,b)=>Math.abs(a-ws[0].s)-Math.abs(b-ws[0].s))[0];if(p!=null){const d=Math.round(p)-ws[0].s;ws.forEach(w=>w.s+=d)}}
   const WW=CE.ww;if(WW&&WW.length&&ws.length){
     const nz=x=>String(x||'').replace(/[^가-힣a-zA-Z0-9]/g,'');
     const lcs=(x,y)=>{let p=new Array(y.length+1).fill(0);for(const cx of x){const c=[0];for(let j=1;j<=y.length;j++)c[j]=cx===y[j-1]?p[j-1]+1:Math.max(p[j],c[j-1]);p=c}return p[y.length]};
     let prev=-1e9;ws.forEach((w,i)=>{const a=nz(w.w);if(a.length<2){prev=w.s;return}
-      let best=null,bd=a.length>=3?33:13;WW.forEach(x=>{   /* 3글자 넘는 낱말은 2마디 안, 짧은 낱말은 3박 안 */
+      let best=null,bd=a.length>=3?17:9;WW.forEach(x=>{   /* 잔잔 칸 자리에서 3글자 넘는 낱말은 1마디 안, 짧은 낱말은 2박 안만 (멀리 있는 같은 낱말로 끌려가지 않게) */
       const b=nz(x.w);if(b.length<2)return;const d=Math.abs(x.s-w.s);if(d<bd&&x.s>prev&&lcs(a,b)>=Math.max(2,Math.ceil(Math.max(a.length,b.length)*0.6))){bd=d;best=x}});
       if(best){const nx=ws[i+1],d=Math.round(best.s)-w.s;if(!nx||Math.round(best.s)<nx.s+12){w.s=Math.round(best.s);w.a=1;if(i===0&&Math.abs(d)>12)ws.slice(1).forEach(x=>{if(x.s<w.s+1)x.s=w.s+1})}}prev=w.s});   /* 받아 적기에서 같은 낱말이 불린 칸 */
   }
@@ -4929,7 +4932,7 @@ async function ceOpen(title,fresh,opt){opt=opt||{};   /* opt.quiet: 화면은 �
     }
     if(CE.rhy&&!CE.rhy.auto){try{await ceVocalPhrases()}catch(e){}}
     ceRhyPlace();ceRhySug();
-    CE.base=(CE.rec&&CE.rec.chords&&CE.rec.chords.base)||ceBaseDefault();CE.cmp=null;CE.cmpDone=(CE.rec&&CE.rec.chords&&CE.rec.chords.cmpDone)||[];
+    CE.baseMan=!!(CE.rec&&CE.rec.chords&&CE.rec.chords.baseMan);CE.base=(CE.rec&&CE.rec.chords&&CE.rec.chords.base)||ceBaseDefault();{const b0=CE.base;if(b0==='audio'&&!CE.baseMan&&ceBaseDefault()==='rhy'){CE.base='rhy';D.forEach(x=>{if(x.pick==='audio'||x.add||x.auto)cePickBase(x)})}}   /* 잔잔(입력 리듬악보)이 있으면 코드는 잔잔 것 — 사용자가 직접 '음원' 기준을 고른 곡만 그대로 */CE.cmp=null;CE.cmpDone=(CE.rec&&CE.rec.chords&&CE.rec.chords.cmpDone)||[];
     if(CE.base==='rhy'&&!(Array.isArray(saved)&&saved.length))D.forEach(cePickBase);
     ceAuto();
     sgEl('ceAudio').src=ceUrl('출력','음원분석','원곡.mp3');
@@ -5076,7 +5079,7 @@ function ceRows(){
 /* 코드 출처 4가지 (우선순위): 기타타브 > 기타악보 > 음원 · 영상 · 링크 > 리듬악보. 기준 하나를 고르면 그것이 모든 마디의 기본, 없는 곳은 다음 순위 */
 const CE_ORD=[['tab','기타타브'],['gt','기타악보'],['audio','음원 · 영상 · 링크'],['rhy','리듬악보']];
 function ceSrcOk(k){if(k==='audio')return true;if(k==='rhy')return !!CE.rhy&&(CE.rhyMatch||0)>=0.4;const S=(CE.srcs||[]).find(S=>S.k===k);return !!S&&(S.match||0)>=0.4}
-function ceBaseDefault(){for(const [k] of CE_ORD){if(k==='rhy')continue;if(k==='audio'||((CE.srcs||[]).some(S=>S.k===k)&&ceSrcOk(k)))return k}return 'audio'}
+function ceBaseDefault(){const rj=CE.rhy&&!CE.rhy.auto&&!CE.rhy.fromScore;for(const [k] of CE_ORD){if(k==='rhy')continue;if(k==='audio'&&rj)return 'rhy';if(k==='audio'||((CE.srcs||[]).some(S=>S.k===k)&&ceSrcOk(k)))return k}return 'audio'}
 function cePickBase(x){const ord=[CE.base,...CE_ORD.map(o=>o[0]).filter(k=>k!==CE.base)];
   for(const k of ord){if(k==='audio'){x.pick='audio';x.name=x.audio;return}if(x.sug[k]&&(k===CE.base||ceSrcOk(k))){x.pick=k;x.name=x.sug[k].name;x.k=x.sug[k].k;return}}}
 /* 리듬악보를 코드 출처로: 리듬악보 보기에 보이는 코드(악보 기준 · 직접 고친 것) → 결정 칸마다 */
@@ -5213,9 +5216,9 @@ async function ceSave(markDone){
   if(CE.rhy&&CE.rhy.kForce){rec.rhyFile=CE.rhy.file;rec.rhyK=CE.rhy.kForce}else delete rec.rhyK;
   if(CE.rhy&&CE.rhy.mv&&Object.keys(CE.rhy.mv).length){rec.rhyFile=CE.rhy.file;rec.rhyMv={...CE.rhy.mv}}else delete rec.rhyMv;
   if(CE.rhy&&CE.rhy.pinned&&CE.rhy.pin){rec.rhyFile=CE.rhy.file;rec.rhyPin=CE.rhy.pin}else delete rec.rhyPin;
-  if(CE.rhy&&CE.lyFromRhy){rec.rhyFile=CE.rhy.file;rec.rhyPos=CE.rhy.k+":"+(CE.rhy.pos||[CE.rhy.st]).join(",");rec.rhyLy=CE.rhy.lines.map(L=>L.lw?L.lw.map(w=>[w.w,w.s]):null);rec.rhyCh=CE.rhy.lines.map(L=>L.edCh?L.chords.map(c=>[c.n,c.s]):null);
+  if(CE.rhy&&CE.lyFromRhy){rec.rhyFile=CE.rhy.file;rec.rhyPos=CE.rhy.k+":"+(CE.rhy.pos||[CE.rhy.st]).join(",");rec.rhyLyV=2;rec.rhyLy=CE.rhy.lines.map(L=>L.edLy&&L.lw?L.lw.map(w=>[w.w,w.s]):null);rec.rhyCh=CE.rhy.lines.map(L=>L.edCh?L.chords.map(c=>[c.n,c.s]):null);
     rec.lyFrom='rhythm';rec.lyrics=CE.song.lyrics;rec.lines=CE.song.lines}else{delete rec.lyFrom;delete rec.lyrics;delete rec.lines}rec.lyAuto=rec.lyAuto||!!CE.lyAuto;rec.sections={...CE.sec};rec.voicings={...CE.vmap};
-  rec.chords={base:CE.base,cmpDone:CE.cmpDone||[],media:CE.song.source,sources:CE.srcs.map(S=>({kind:S.k,file:S.file,shift:S.shift})),decisions:D.map(x=>({s:x.s,name:x.name,pick:x.pick,audio:x.audio,add:x.add||undefined,tab:(x.sug.tab||{}).name||null,gt:(x.sug.gt||{}).name||null,k:x.k}))};
+  rec.chords={base:CE.base,baseMan:CE.baseMan||undefined,cmpDone:CE.cmpDone||[],media:CE.song.source,sources:CE.srcs.map(S=>({kind:S.k,file:S.file,shift:S.shift})),decisions:D.map(x=>({s:x.s,name:x.name,pick:x.pick,audio:x.audio,add:x.add||undefined,tab:(x.sug.tab||{}).name||null,gt:(x.sug.gt||{}).name||null,k:x.k}))};
   CE.rec=rec;
   const post=(name,body)=>fetch(SG_HELPER+'/song-file?'+new URLSearchParams({song:CE.title,kind:'out',name}),{method:'POST',body:JSON.stringify(body,null,1)});
   const chords=D.map(x=>({s:x.s,name:x.name}));
@@ -5248,7 +5251,7 @@ sgEl('ceBox').addEventListener('click',async e=>{
     try{a.currentTime=Math.max(0,scTime(CE.song,s0));a.play();CE.stopAt=scTime(CE.song,s1)+0.2;rg.classList.add('playing')}catch(er){}return}
   const st=t.closest('[data-cestep]');if(st){CE.step=st.dataset.cestep;CE.cur=-1;CE.view=CE.step==='rhythm'?'rhythm':['strum','intro','inter','outro'].includes(CE.step)?'tab':'lead';ceRender();return}
   const ly=t.closest('[data-cely]');if(ly&&CE.lyFromRhy){const i=+ly.dataset.cely,d=+ly.dataset.d,Ls=CE.rhy.lines.filter(L=>L.lw&&L.lw.length).sort((a,b)=>a.lw[0].s-b.lw[0].s),L=Ls[i];if(!L)return;
-    L.lw.forEach(w=>w.s+=d);CE.lyShift[i]=(+CE.lyShift[i]||0)+d;ceApplyRhyLyrics();ceRender();return}
+    L.lw.forEach(w=>w.s+=d);L.edLy=true;CE.lyShift[i]=(+CE.lyShift[i]||0)+d;ceApplyRhyLyrics();ceRender();return}
   if(ly){const i=+ly.dataset.cely,d=+ly.dataset.d,l=CE.song.lines[i],nx=CE.song.lines[i+1];if(!l)return;
     (CE.song.lyrics||[]).forEach(w=>{if(w.t>=l.t-0.05&&(!nx||w.t<nx.t-0.05))w.s+=d});l.s+=d;CE.lyShift[i]=(+CE.lyShift[i]||0)+d;if(!CE.lyShift[i])delete CE.lyShift[i];ceRender();return}
   if(t.closest('[data-celyauto]')&&CE.lyFromRhy){(async()=>{await ceVocalPhrases();let n=0;CE.rhy.lines.forEach(L=>{if(!L.lw||!L.lw.length)return;const w0=L.lw.slice().sort((a,b)=>a.s-b.s)[0];
@@ -5259,7 +5262,7 @@ sgEl('ceBox').addEventListener('click',async e=>{
   const rk=t.closest('[data-cerk]');if(rk&&CE.rhy){CE.rhy.kForce=+rk.dataset.cerk;CE.rhy.lines.forEach(L=>{delete L.lw});ceRhyPlace();ceRhySug();if(CE.base==='rhy')CE.D.forEach(cePickBase);ceRender();return}
   const ks=t.closest('[data-ceks]');if(ks&&CE.rhy){let s=(CE.rhy.shift||0)+(+ks.dataset.ceks);if(s>6)s-=12;if(s<-6)s+=12;
     CE.rhy.shift=s;CE.rhy.shiftMan=true;CE.rhy.lines.forEach(L=>{delete L.lw});ceRhyPlace();ceRhySug();if(CE.base==='rhy')CE.D.forEach(cePickBase);ceRender();return}
-  const bs=t.closest('[data-cebase]');if(bs){CE.base=bs.dataset.cebase;CE.cmp=null;CE.cmpDone=[];CE.D.forEach(cePickBase);ceRender();return}
+  const bs=t.closest('[data-cebase]');if(bs){CE.base=bs.dataset.cebase;CE.baseMan=true;CE.cmp=null;CE.cmpDone=[];CE.D.forEach(cePickBase);ceRender();return}
   const cm=t.closest('[data-cecmp]');if(cm){CE.cmp=CE.cmp===cm.dataset.cecmp?null:cm.dataset.cecmp;ceRender();return}
   const pickCmp=x=>{const k=CE.cmp;if(k==='audio'){x.pick='audio';x.name=x.audio}else if(x.sug[k]){x.pick=k;x.name=x.sug[k].name;x.k=x.sug[k].k}};
   const c1=t.closest('[data-cecmpone]');if(c1){pickCmp(CE.D[+c1.dataset.cecmpone]);ceRender();return}
