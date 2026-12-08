@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 11:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4933,7 +4933,7 @@ async function ceOpen(title,fresh,opt){opt=opt||{};   /* opt.quiet: 화면은 �
     }
     if(CE.rhy&&!CE.rhy.auto){try{await ceVocalPhrases()}catch(e){}}
     ceRhyPlace();ceRhySug();
-    CE.baseMan=!!(CE.rec&&CE.rec.chords&&CE.rec.chords.baseMan);CE.base=(CE.rec&&CE.rec.chords&&CE.rec.chords.base)||ceBaseDefault();{const b0=CE.base;if(b0==='audio'&&!CE.baseMan&&ceBaseDefault()==='rhy'){CE.base='rhy';D.forEach(x=>{if(x.pick==='audio'||x.add||x.auto)cePickBase(x)})}}   /* 잔잔(입력 리듬악보)이 있으면 코드는 잔잔 것 — 사용자가 직접 '음원' 기준을 고른 곡만 그대로 */CE.cmp=null;CE.cmpDone=(CE.rec&&CE.rec.chords&&CE.rec.chords.cmpDone)||[];
+    CE.baseMan=!!(CE.rec&&CE.rec.chords&&CE.rec.chords.baseMan);CE.base=(CE.rec&&CE.rec.chords&&CE.rec.chords.base)||ceBaseDefault();{const b0=CE.base;if(b0==='audio'&&!CE.baseMan&&ceBaseDefault()==='rhy')CE.base='rhy';if(CE.base==='rhy')D.forEach(x=>{if(x.pick==='audio'||x.pick==='rhy'||x.add||x.auto)cePickBase(x)})}   /* 잔잔(입력 리듬악보)이 있으면 코드는 잔잔 것 — 사용자가 직접 '음원' 기준을 고른 곡만 그대로 · 리듬악보 기준이면 저장된 코드 이름도 지금 줄 자리로 다시 (자리를 옮기면 예전 이름이 밀려 보임) */CE.cmp=null;CE.cmpDone=(CE.rec&&CE.rec.chords&&CE.rec.chords.cmpDone)||[];
     if(CE.base==='rhy'&&!(Array.isArray(saved)&&saved.length))D.forEach(cePickBase);
     ceAuto();
     sgEl('ceAudio').src=ceUrl('출력','음원분석','원곡.mp3');
