@@ -1247,7 +1247,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 14:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 14:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6446,7 +6446,7 @@ function followNow(id){
     const bb=box.getBoundingClientRect(),H=window.innerHeight;   /* 페이지(전체 화면)는 움직이지 않음 — 악보 칸 안만 */
     const vt=Math.max(bb.top,pt),vb=Math.min(bb.bottom,H),vh=Math.max(60,vb-vt),B=folBlock(s),y=B.top;
     /* 화면에 실제로 보이는 범위 기준: 지금 줄이 그 범위의 절반을 넘거나 벗어나기 전에 미리 위쪽(15%)으로 */
-    if(y<vt+2||B.bottom>vb-4||y-vt>vh*0.5)box.scrollTo({top:Math.max(0,box.scrollTop+(y-vt)-vh*0.15),behavior:'smooth'});return}}
+    if(y<vt+2||B.bottom>vb-4||y-vt>vh*0.5){const want=Math.max(0,box.scrollTop+(y-vt)-vh*0.15),mx=box.scrollHeight-box.clientHeight;if(want>mx+2){let sp=box.querySelector(':scope>.fol-sp');if(!sp){sp=document.createElement('div');sp.className='fol-sp';sp.setAttribute('aria-hidden','true');box.appendChild(sp)}sp.style.height=Math.ceil((parseFloat(sp.style.height)||0)+want-mx)+'px'}box.scrollTo({top:want,behavior:'smooth'})}return}}   /* 마지막 줄 근처: 칸 아래가 모자라 더 못 올라가면 빈 자리를 덧붙여 계속 따라감 */
   /* 세로: 위에 고정된 영역(지판 · 탭 줄) 아래부터 보이는 범위 */
   let top=0;const pin=document.getElementById('pin'),tabs=document.querySelector('.tabs');
   if(pin&&!pin.classList.contains('off')){const pr=pin.getBoundingClientRect();if(pr.top<=1)top=Math.max(top,pr.bottom)}
