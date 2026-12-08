@@ -740,6 +740,27 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .sg-pop .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;padding:10px 0}
 .sg-pop .d{font-size:.7rem;color:#999;white-space:nowrap}
 .sg-pop .x{font-size:1rem;padding:8px 8px;opacity:.8}
+/* 곡 설정 칸: 제목 줄이 위 · 펼치면 내용이 아래 · 제목 줄은 제목(+날짜)만 · 곡 고르기 한 줄 · 촘촘하게 */
+#sgSet[open]{flex-direction:column!important;padding:0 0 6px!important}
+#sgSet[open]>summary{border-radius:9px 9px 0 0!important;margin:0 0 6px!important}
+#sgSet>summary{flex-wrap:nowrap!important;align-items:center!important;padding:5px 10px!important}
+#sgSet>summary::after{display:none!important}
+#sgSet>summary #sgTitle{flex:1 1 0;min-width:0}
+#sgSet>summary .sg-tdate{order:1!important;margin:0 0 0 6px!important;font-size:.72rem!important}
+#sgSet>summary .ss-v{display:none!important}
+#sgSet>summary .ss-tg{font-size:.72rem;padding:2px 8px}
+#sgSet>.sg-meta{display:block;font-size:.72rem;color:var(--muted)!important;margin:0 10px 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sgSet .sg-top.in-set{flex-wrap:nowrap!important;gap:5px!important;padding-bottom:5px!important;margin-bottom:5px!important}
+#sgSet .sg-brk{display:none!important}
+#sgSet .sg-top.in-set #sgList,#sgSet .sg-top.in-set #sgQList,#sgSet .sg-top.in-set .sg-lbtn{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}
+#sgSet .sg-top.in-set .sg-lbtn{font-size:.8rem;padding:4px 22px 4px 8px;background-position:right 6px center}
+#sgSet .sg-top.in-set #sgOpen{flex:0 0 auto;white-space:nowrap}
+#sgSet[open] .sg-key{margin:4px 0 0;gap:4px 8px;font-size:.82rem}
+#sgSet[open] .sg-key button,#sgSet[open] .sg-key select,#sgSet[open] .sg-key .chip{font-size:.78rem!important;padding:2px 8px!important;min-height:0!important;line-height:1.3}
+#sgSet[open] .sg-mixset{margin-top:5px;padding-top:4px}
+#sgSet[open] .sg-mixset button{font-size:.75rem!important;padding:1px 8px!important;min-height:0!important}
+#sgSet[open] .sg-mx{gap:6px;margin:1px 0;font-size:.82rem;align-items:center}
+#sgSet[open] .sg-mxv{font-size:.72rem}
 </style>
 </head>
 <body>
@@ -1260,7 +1281,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 19:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-08 19:35';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5511,6 +5532,7 @@ function sgRender(){
   if(!views.some(v=>v[0]===SG.view))SG.view=views[0][0];
   sgEl('sgViews').innerHTML=`<select class="sg-vpick" data-sgvsel="1" aria-label="악보 고르기">${views.map(([k,l])=>`<option value="${k}"${SG.view===k?' selected':''}>${esc(l)}</option>`).join('')}</select>`+`<button class="ghost sm sg-zzbtn sg-csbtn" data-cs="${SG.cstrip?'0':'1'}" aria-pressed="${SG.cstrip}" title="코드 모양 띠 보이기/숨기기">🎸 코드 모양</button><button class="ghost sm sg-zzbtn" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')!=='0'}" title="잔잔 색 켜기/끄기">🎨 잔잔 색</button>`+(s.quick&&!sgPhone()?`<button class="ghost sm" data-sgrequick="1" title="지금 열린 음원을 간이 분석으로 새로 (넣은 리듬악보는 다시 맞춤)">↻ 다시 분석</button><button class="ghost sm" data-sgrhyin="1" title="리듬악보(코드 줄 · 가사 줄 · 길이 숫자 줄)를 넣으면 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로">📜 리듬악보 ${s.rhyTxt?'다시 넣기':'넣기'}</button>${s.rhyTxt?`<button class="ghost sm" data-sgrhycmp="1" title="넣은 리듬악보 ↔ 간이 분석 원곡 코드를 나란히 비교 · 고치기 (PC 없이)">⚖ 원곡과 비교</button>`:''}${s.rhyTxt?'<button class="ghost sm" data-sgrhyout="1" title="리듬악보를 빼고 간이 분석 코드로">빼기</button>':''}${s.rhyInfo?`<span class="mt" style="margin-left:6px">${esc(s.rhyInfo)}</span>`:''}`:'');
   {const v=sgEl('sgViews'),sh=sgEl('sgSheet');if(v&&sh&&v.nextElementSibling!==sh)sh.before(v);if(v)v.classList.add('sg-vsel')}   /* 악보 고르기 = 악보 칸 머리 */
+  {const M=sgEl('sgMeta'),S=sgEl('sgSet');if(M&&S&&M.parentElement.tagName==='SUMMARY')S.querySelector('summary').after(M)}   /* 템포 · 마디 · 코드 = 펼친 칸 안 (제목 줄은 제목만) */
   {const L=sgEl('sgList'),O=sgEl('sgOpen'),Q=sgEl('sgQList'),F=sgEl('sgFileBtn');if(L&&O&&!L.parentElement.querySelector('.sg-brk')){L.after(O);const br=document.createElement('span');br.className='sg-brk';O.after(br);if(Q)br.after(Q);if(Q&&F)Q.after(F)}if(F)F.classList.toggle('ph-hide',sgPhone());sgListDate()}
   {const sk=sgEl('sgSeek'),tm=document.querySelector('#p-song .sg-time');if(sk&&tm&&!sk.parentElement.classList.contains('sg-seekrow')){const w=document.createElement('div');w.className='sg-seekrow';sk.before(w);w.append(tm,sk)}}   /* 시간 = 재생 막대 앞 */
   {const sd=document.querySelector('#p-song .sg-side'),k=sgEl('sgKey');if(sd&&k&&!sd.dataset.mv){sd.dataset.mv='1';const w=document.createElement('div');w.className='sg-mixset';const lb=sd.querySelector('.sg-mixlb');if(lb)w.appendChild(lb);w.appendChild(sgEl('sgMix'));k.after(w);sd.hidden=true;sd.closest('.sg-grid')?.classList.add('noside')}}   /* 트랙 음량 = 위 설정 칸으로 · 반복할 마디 숨김 */
