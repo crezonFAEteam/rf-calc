@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 18:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 18:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3789,8 +3789,9 @@ const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · �
 const edFmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
 async function edApi(path,o,body){
   const r=await fetch(SG_HELPER+path+(o?'?'+new URLSearchParams(o):''),body!==undefined?{method:'POST',body}:{cache:'no-store'});
-  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('도우미 응답 '+r.status));return j;
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('도우미 응답 '+r.status));if(j.an)edAutoAn(j.an);return j;
 }
+function edAutoAn(id){ED.busy[id]='곡 분석 시작';setTimeout(()=>{try{edPoll(id,id,'곡 분석')}catch(e){}},300)}   /* 음원 · 영상 · 링크를 처음 넣으면 도우미가 곡 분석을 바로 시작 → 진행 보기 */
 const ED_EMPTY={title:'',inputs:[],analysis:[],final:[{folder:'기타반주보정',files:[]},{folder:'기타솔로',files:[]},{folder:'휴대폰 공유파일',files:[]}],phone:{},media:null};
 /* 📱 폰 곡편집 (PC 없이): 이 폰에서 간이 분석한 곡 — 리듬악보 넣기(붙여넣기 · 🎼 잔잔 · TXT) · ⚖ 원곡과 비교 · 곡연습 */
 async function edPhone(){const box=sgEl('edUpdBox');sgEl('p-edit').classList.add('ed-phone');   /* 폰: PC 용 곡 고르기 · 입력 칸은 숨김 */const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -3811,7 +3812,7 @@ function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈�
   const dis=!!msg;['edSong','edOpenSong','edOpenDir','edRename','edRemove','edImpFile','edImpLink','edImpRec','edImpZip'].forEach(i=>sgEl(i).disabled=dis);
   sgEl('p-edit').classList.toggle('ed-dis',dis);
 }
-const SG_HELPER_BUILD=20261210;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
+const SG_HELPER_BUILD=20261211;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
 function edTab(t){ED.tab=t||ED.tab||'in';store.set('chordcalc-edtab',ED.tab);
   document.querySelectorAll('[data-edtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edtab===ED.tab));
   document.querySelectorAll('#edBody .ed-pane').forEach(x=>x.hidden=x.dataset.pane!==ED.tab)}
@@ -3881,7 +3882,7 @@ async function edPoll(id,song,label){
   ED.polls=ED.polls||{};if(ED.polls[id])return;ED.polls[id]=1;try{
   for(;;){
     let j;try{j=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(id),{cache:'no-store'})).json()}catch(e){ED.busy[song]=null;edRender();return}
-    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
+    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(j.an)edAutoAn(j.an);if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
     ED.busy[song]=`${label}: ${Math.round(j.pct||0)}% — ${j.msg||''}`;ED.pct=ED.pct||{};ED.pct[song]=j.pct||0;const e=sgEl('edProg'),pb=sgEl('edPbar'),hd=document.querySelector('#edOut .ed-st.run b');if(e&&ED.song===song){e.textContent=ED.busy[song];if(pb)pb.style.width=Math.max(2,Math.round(j.pct||0))+'%';if(hd)hd.textContent='⏳ 분석 중 '+Math.round(j.pct||0)+'%';const sp=document.querySelector('#edOut .ed-st.run span');if(sp)sp.textContent=j.msg||''}else if(ED.song===song)edRender();
     await new Promise(r=>setTimeout(r,1000));
   }}finally{delete ED.polls[id]}
@@ -4302,7 +4303,7 @@ async function edRhyFileDiff(song,T){   /* T: 폰 간이 분석 곡 {s: 곡, f: 
 async function edAdd(k,i){
   const song=ED.song;if(!song)return;const a=ED_KINDS.find(x=>x.k===k).add[i][1];
   try{
-    if(a==='@link'){const url=(prompt('「'+song+'」 곡에 넣을 유튜브 등 링크 주소 (원음을 받아 입력에 넣습니다. 분석은 [곡 분석])\n※ 다른 새 곡이면 [취소] → 위쪽 「새 곡 — 🔗 링크 가져오기」','')||'').trim();if(!url)return;
+    if(a==='@link'){const url=(prompt('「'+song+'」 곡에 넣을 유튜브 등 링크 주소 (원음을 받아 입력에 넣고 곡 분석을 시작합니다)\n※ 다른 새 곡이면 [취소] → 위쪽 「새 곡 — 🔗 링크 가져오기」','')||'').trim();if(!url)return;
       const j=await edApi('/song-link',{song,url},'');ED.busy[song]='링크에서 원음 받는 중…';edRender();edPoll(j.id,song,'링크 받기');return}
     if(a==='@rec'){SG.recTarget=song;sgRecord();return}
     if(a==='@paste'){let pre='',pnm='';   /* 지금 쓰는 리듬악보를 넣은 채로 열기 (고쳐서 같은 이름으로 저장) */
@@ -4353,10 +4354,10 @@ sgEl('edImpFile').addEventListener('click',async()=>{
     ED.song=j.folder.split('\\').pop();await edShow()}catch(e){alert('가져오지 못했습니다: '+(e.message||e));edShow()}
 });
 sgEl('edImpLink').addEventListener('click',async()=>{
-  const url=(prompt('유튜브 등 링크 주소 — 영상 제목으로 곡 폴더를 만들고 원음을 받아 둡니다 (분석은 [곡 분석])','')||'').trim();if(!url)return;
+  const url=(prompt('유튜브 등 링크 주소 — 영상 제목으로 곡 폴더를 만들고 원음을 받고 곡 분석을 시작합니다','')||'').trim();if(!url)return;
   try{const j=await edApi('/song-link',{url},'');sgEl('edUpdBox').textContent='링크에서 원음 받는 중…';
     for(;;){await new Promise(r=>setTimeout(r,1000));const s=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(j.id),{cache:'no-store'})).json();
-      if(s.state==='done'){ED.song=String(s.out).split('\\').pop();return edShow()}
+      if(s.state==='done'){ED.song=String(s.out).split('\\').pop();if(s.an)edAutoAn(s.an);return edShow()}
       if(s.state==='error'){alert('받지 못했습니다: '+(s.msg||''));return edShow()}
       sgEl('edUpdBox').textContent=`링크에서 원음 받는 중… ${Math.round(s.pct||0)}% ${s.msg||''}`}
   }catch(e){alert('가져오지 못했습니다: '+(e.message||e))}
