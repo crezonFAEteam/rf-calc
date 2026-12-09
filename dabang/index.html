@@ -1309,7 +1309,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 12:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3631,6 +3631,7 @@ function sgShowTime(t,force){
 /* ---------- 키 · 카포: 조옮김(T, 반음) = 악보를 다른 키로, 카포(C) = 코드 이름은 카포 기준 모양 · TAB 숫자는 카포를 0으로 ----------
    S(음원도 같이) 켜면 소리도 T 반음만큼 (sgPitchApply). 곡마다 기억 */
 SG.kc={t:0,c:0};
+function sgCP(){const c=SG.kc.c||0;return c<=6?c:0}   /* 실제 카포 프렛: 모양이 원키보다 낮을 때만 (높을 때는 카포 없이 모양만) */
 function sgKcLoad(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');SG.kc=a[SG.song.title]||{t:0,c:0}}catch(e){SG.kc={t:0,c:0}}}
 SG.bd=(()=>{try{return Object.assign({sc:false,ch:false,ez:false},JSON.parse(store.get('chordcalc-sgboard')||'{}'))}catch(e){return {sc:false,ch:false,ez:false}}})();
 function sgBdSave(){try{store.set('chordcalc-sgboard',JSON.stringify(SG.bd))}catch(e){}}
@@ -3725,10 +3726,10 @@ function sgCStrip(){
     const cards=[];for(let j=k-(csNarrow()?1:2);j<=k+(csNarrow()?1:2);j++){if(j<0||j>=L.length){cards.push('<div class="cs-card" style="visibility:hidden"></div>');continue}const v=vOf(L[j].name);
       cards.push(`<div class="cs-card ${j<k?'past':j===k?'cur':j===k+1?'next1':'next'}"><div class="cs-nm">${esc(L[j].name)}</div><div class="bx">${v?chordBoxH(v):'<div style="height:90px"></div>'}</div></div>`)}
     const seg=[];for(let j=k-4;j<=k+4;j++){if(j<0||j>=L.length)continue;seg.push(`<div class="cs-seg ${j<k?'done':j===k?'cur':''}">${j===k?'<span class="cs-lab">'+esc(L[j].name)+'</span><i id="csFill"></i>':''}</div>`)}
-    const sl=e._k!=null&&k===e._k+1;e._k=k;const T=SG.kc.t,rt=SG.rate||1;e.innerHTML=`<button class="cs-hide" data-cs="0" title="코드 띠 숨기기">숨기기 ✕</button><div class="cs-row"><div class="cs-ctl"><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b><i class="cs-l">${rt===1?'원래 속도':(+rt.toFixed(2))+'배속'}</i><i class="cs-s">${rt===1?'1배':(+rt.toFixed(2))+'배'}</i></b><button data-csr="1" aria-label="빠르게">▶</button></span><span class="cs-pill cs-kp"><button class="cs-tb" data-sgtr="-1" aria-label="조바꿈 반음 내림">−</button><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b><i class="cs-l">[${nn(mod(sgKey0()+T))}키] 원키${T?(T>0?' +':' ')+T:''}</i><i class="cs-s">${nn(mod(sgKey0()+T))}키${T?(T>0?' +':' ')+T:''}</i>${SG.kc.c?`<small>카포 ${SG.kc.c} · ${nn(mod(sgKey0()+T-SG.kc.c))} 모양</small>`:''}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button><button class="cs-tb" data-sgtr="1" aria-label="조바꿈 반음 올림">+</button></span></div><div class="cs-cards${sl?' cs-slide':''}">${cards.join('')}</div></div><div class="cs-bar">${seg.join('')}</div>`}
+    const sl=e._k!=null&&k===e._k+1;e._k=k;const T=SG.kc.t,rt=SG.rate||1,co=(c0=>c0>6?c0-12:c0)(mod(-(SG.kc.c||0)));e.innerHTML=`<button class="cs-hide" data-cs="0" title="코드 띠 숨기기">숨기기 ✕</button><div class="cs-row"><div class="cs-ctl"><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b><i class="cs-l">${rt===1?'원래 속도':(+rt.toFixed(2))+'배속'}</i><i class="cs-s">${rt===1?'1배':(+rt.toFixed(2))+'배'}</i></b><button data-csr="1" aria-label="빠르게">▶</button></span><span class="cs-pill cs-kp"><button class="cs-tb" data-sgtr="-1" aria-label="조바꿈 반음 내림">−</button><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b>[${nn(mod(sgKey0()+T-(SG.kc.c||0)))}키] 원키${co===6?' ±6':co?(co>0?' +':' ')+co:''}${T||sgCP()?`<small>${[T?'조바꿈 '+(T>0?'+':'')+T:'',sgCP()?'카포 '+sgCP()+'프렛':''].filter(Boolean).join(' · ')}</small>`:''}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button><button class="cs-tb" data-sgtr="1" aria-label="조바꿈 반음 올림">+</button></span></div><div class="cs-cards${sl?' cs-slide':''}">${cards.join('')}</div></div><div class="cs-bar">${seg.join('')}</div>`}
   const c=L[k],f=document.getElementById('csFill');if(c&&f)f.style.width=Math.max(0,Math.min(100,(sl-c.s)/Math.max(1,c.e-c.s)*100))+'%'}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-csr]');if(r){sgRateStep(+r.dataset.csr);return}
-  const c=e.target.closest('[data-cskc]');if(c&&SG.song){SG.kc.c=Math.max(0,Math.min(9,(SG.kc.c||0)+(+c.dataset.cskc)));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()}});   /* 코드 띠 ♭♯ = 카포 (소리 그대로 · 코드 모양만) */
+  const c=e.target.closest('[data-cskc]');if(c&&SG.song){SG.kc.c=mod((SG.kc.c||0)-(+c.dataset.cskc));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()}});   /* 코드 띠 ♭♯ = 카포 (소리 그대로 · 코드 모양만) */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;SG.cstrip=b.dataset.cs==='1';store.set('chordcalc-cstrip',SG.cstrip?'1':'0');const x=document.getElementById('sgCStrip');if(x)x.dataset.k='';sgCStrip();document.querySelectorAll('.sg-csbtn').forEach(y=>{y.setAttribute('aria-pressed',SG.cstrip);y.dataset.cs=SG.cstrip?'0':'1'})});
 (function(){const off=store.get('chordcalc-boardshow')==='0';const apply=v=>{document.body.classList.toggle('bd-off',!v);const c=document.getElementById('boardShow');if(c)c.checked=v};
   document.addEventListener('DOMContentLoaded',()=>apply(!off));document.addEventListener('change',e=>{if(e.target&&e.target.id==='boardShow'){store.set('chordcalc-boardshow',e.target.checked?'1':'0');apply(e.target.checked)}})})();
@@ -5907,7 +5908,7 @@ function sgEzV(cc,name){const bk=SG.song&&SG.song.backing&&SG.song.backing.voici
 function sgDots(){let top=sgDotsNow();
   if(SG.song&&SG.bd.ez&&!(SG.view==='sheet'||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica')){   /* TAB 보기: 지금 치는 음 아래에 쉬운 코드 모양 */
     const c=sgChordAt(Math.max(0,SG.slot)),cc=c&&blChord(c.name),v0=cc&&sgEzV(cc,c.name);
-    if(v0){const CP=SG.kc.c,used=new Set([...top.matchAll(/data-i="(\d)" data-fr="(\d+)"/g)].map(m=>m[1]+'-'+m[2])),q=Q[cc.qi];let bg='';
+    if(v0){const CP=sgCP(),used=new Set([...top.matchAll(/data-i="(\d)" data-fr="(\d+)"/g)].map(m=>m[1]+'-'+m[2])),q=Q[cc.qi];let bg='';
       v0.forEach((f0,i)=>{if(f0<0)return;const f=f0+CP;if(used.has(i+'-'+f))return;const x=mod(TUNE[i]+f-CP-cc.r);bg+=dot(i,f,(q.iv.some(y=>mod(y)===x)?role(x,q):'tone')+' mid',st.lbl==='deg'?degree(x,q):nn(mod(TUNE[i]+f)))});
       top=bg+top}}
   if(!SG.song||!(SG.bd.sc||SG.bd.ch))return top;
@@ -5923,7 +5924,7 @@ function sgDots(){let top=sgDotsNow();
 function sgDotsNow(){
   if(!SG.song)return'';const sl=Math.max(0,SG.slot),c=sgChordAt(sl);let s='';
   const cc=c&&blChord(c.name);
-  const CP=SG.kc.c;
+  const CP=sgCP();
   if(SG.view==='sheet'||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica'){const v0=cc&&(SG.bd.ez?sgEzV(cc,c.name):(BLV[c.name]||getV(cc)));if(!v0)return'';const v=v0.map(f=>f<0?f:f+CP);   /* 카포 모양 + 카포 프렛 = 실제 자리 */
     v.forEach((f,i)=>{if(f<0){s+=`<text x="12" y="${sy(i)+8}" class="mute">×</text>`;return}const pc=mod(TUNE[i]+f-CP),x=mod(pc-cc.r),q=Q[cc.qi];
       s+=dot(i,f,(q.iv.some(y=>mod(y)===x)?role(x,q):'tone')+' on',st.lbl==='deg'?degree(x,q):nn(mod(TUNE[i]+f)))});return s}
@@ -5933,7 +5934,7 @@ function sgDotsNow(){
 }
 function sgCap(){if(!SG.song)return'곡연습: [분석 결과 열기]로 곡 분석 폴더를 여세요.';const c=sgChordAt(Math.max(0,SG.slot));
   const k=mod(sgKey0()+SG.kc.t),cc=c&&blChord(c.name),bg=[SG.bd.sc?`흐린 점 = ${nn(k)} 메이저 스케일 (${nn(mod(k+9))} 마이너와 같은 음)`:'',SG.bd.ch&&cc?`색 점 = ${nn(mod(cc.r+SG.kc.c))}${c.name.slice(nn(cc.r).length)} 구성음${SG.kc.c?' (실제 소리 기준)':''}`:'',SG.bd.ez?'🤚 쉬운 코드(오픈 코드) 운지':''].filter(Boolean).join(' · ');
-  return (bg?bg+' · ':'')+`${SG.song.title} · ${Math.floor(Math.max(0,SG.slot)/16)+1}마디${c?' · '+c.name+(SG.kc.c?` (카포 ${SG.kc.c})`:''):''}. `+(SG.view==='sheet'||(SG.song.parts[SG.view]||{}).kind==='harmonica'?'지금 코드의 운지입니다.':'진한 점이 지금 치는 음입니다.')}
+  return (bg?bg+' · ':'')+`${SG.song.title} · ${Math.floor(Math.max(0,SG.slot)/16)+1}마디${c?' · '+c.name+(sgCP()?` (카포 ${sgCP()})`:''):''}. `+(SG.view==='sheet'||(SG.song.parts[SG.view]||{}).kind==='harmonica'?'지금 코드의 운지입니다.':'진한 점이 지금 치는 음입니다.')}
 /* ---------- 탭 소리 녹음 (Edge · Chrome 화면 공유의 '탭 오디오') ---------- */
 async function sgRecord(){
   if(SG.rec){SG.rec.mr.stop();return}
@@ -7350,7 +7351,7 @@ function tabChordV(tab){
   if(tab==='scale')return st.schShape?shapeV():st.schSel?findVoicings(st.schSel.r,st.schSel.qi,null)[0]:null;
   if(tab==='blues'){const lk=BL.lk;if(!lk)return null;const t=BL.cur?BL.cur.t:blRestT(lk),sg=lk.segs.find(x=>t>=x.start&&t<x.start+x.len)||lk.segs[0];return sg&&(BLV[sg.c.name]||getV(sg.c))}
   if(tab==='adlib'){if(!ad.licks.length)return null;const lk=ad.licks[ad.cur?ad.cur.k:0],n=ad.cur?lk.notes[ad.cur.n]:null,sg=n?lk.segs.find(x=>n.t>=x.start&&n.t<x.start+x.len):lk.segs[0];return sg&&getV(sg.c)}
-  if(tab==='song'){if(!SG.song)return null;const c=sgChordAt(Math.max(0,SG.slot)),cc=c&&blChord(c.name),v=cc&&(BLV[c.name]||getV(cc));const CP=SG.kc.c||0;return v&&v.map(f=>f<0?f:f+CP)}
+  if(tab==='song'){if(!SG.song)return null;const c=sgChordAt(Math.max(0,SG.slot)),cc=c&&blChord(c.name),v=cc&&(BLV[c.name]||getV(cc));const CP=sgCP();return v&&v.map(f=>f<0?f:f+CP)}
   return null;
 }
 function setTab(t){
