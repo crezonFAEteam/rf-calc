@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 14:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5838,7 +5838,7 @@ function sgRzGo(sl){try{if(SG.view!=='rhythm'&&!(SG.view==='sheet'&&document.que
   if(sgMaster()&&SG.song&&SG.song.beats)sgSeek(sgTime(sl));
   requestAnimationFrame(()=>{const rt=SG.view==='sheet'?'#sgSheet':'#sgTab',c=[...document.querySelectorAll(rt+' .rz-t')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re)||document.querySelector(rt+' .sg-c[data-b="'+Math.floor(sl/4)+'"]');if(c){c.scrollIntoView({block:'center'});c.classList.remove('cmp-flash');void c.offsetWidth;c.classList.add('cmp-flash');setTimeout(()=>c.classList.remove('cmp-flash'),2600)}})}catch(e){}}
 function sgCmpPill(on){let b=document.getElementById('sgCmpBack');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='sgCmpBack';b.className='play sm';b.textContent='⚖ 비교로 돌아가기';b.title='지금 듣는 자리의 비교 묶음으로 (악보 칸을 우클릭해도 됨)';b.onclick=()=>{const A=window.__cmpAway;if(A)A.back(SG.slot>=0?SG.slot:null);else b.remove()};document.body.appendChild(b)}}
-function sgCmpFrom(sl){if(Date.now()-(sgCmpFrom.t||0)<1200)return;sgCmpFrom.t=Date.now();const A=window.__cmpAway;if(A){A.back(sl);return}const q=SG.song;   /* 곡연습 악보 칸 우클릭 → 원곡과 비교 그 자리 */
+function sgCmpFrom(sl){if(Date.now()-(sgCmpFrom.t||0)<1200)return;sgCmpFrom.t=Date.now();if(SG.playing)sgPause();SG.seg=null;const A=window.__cmpAway;if(A){A.back(sl);return}const q=SG.song;   /* 곡연습 악보 칸 우클릭 → 원곡과 비교 그 자리 */
   if(SG.hqTitle){window.__cmpGo=sl;setTab('edit');const t=SG.hqTitle;edRhyCompare(t).then(v=>{if(v)try{edLoad(t)}catch(er){}});return}
   if(q&&q.rhyTxt){window.__cmpGo=sl;edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt});return}vnToast(q&&q.folder&&!q.quick?'폰에서 비교하려면 이 곡 zip 을 한 번 다시 열어 주세요':'이 곡은 비교할 리듬악보가 없습니다',2400)}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#p-song .rz-t,#p-song .sg-c[data-b]');if(!c||!SG.song)return;e.preventDefault();sgCmpFrom(c.dataset.rs!=null?+c.dataset.rs:+c.dataset.b*4)});
