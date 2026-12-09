@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 17:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 17:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4939,8 +4939,8 @@ function ceRhyHtml(sheet){
   const rows=R.lines.map((L,i)=>{const t0=scTime(CE.song,Math.max(0,L.s));
     const cs=L.chords.map(c=>`<span class="ce-rc ${cls(c.sim)}" title="음원: ${esc(c.audio||'—')}"><b>${esc(c.n)}</b> <small>${fmt(c.e-c.s)}</small>${c.sim<3&&c.audio?` <small class="ce-ra">음원 ${esc(c.audio)}</small>`:''}</span>`).join('');
     return `<tr><td><button class="ghost sm ce-rplay" data-cerange="${L.s},${L.e}" title="이 줄을 원곡으로 듣기">▶</button></td><td>${sgFmt(Math.max(0,t0))}</td><td>${Math.floor(L.s/16)+1}~${Math.ceil(L.e/16)}</td><td><div class="ce-rcs">${cs}</div></td><td>${L.label?'<b>['+esc(L.label)+']</b> ':''}${esc(L.ly||(L.label?'':'(연주)'))}</td></tr>`}).join('');
-  const rb=n=>Math.round(n),songB=CE.song.bars,rhyB=R.units/8,ratioBtns=[[1,'½배'],[2,'1배'],[4,'2배']].map(([k,l])=>`<button class="ghost sm" data-cerk="${k}" aria-pressed="${R.k===k}">${l}</button>`).join('');
-  const ratioLine=`<div class="ce-bar-tools">박자 ${ratioBtns} <span class="mt">${rb(rhyB*R.k/2)}마디 / 곡 ${songB}마디</span></div>`;
+  const rb=n=>Math.round(n),songB=CE.song.bars,rhyB=R.units/8,ratioBtns=[[1,'½배'],[2,'1배'],[4,'2배']].map(([k,l])=>{const r=rhyB*k/2/songB,ok=r>=0.85&&r<=1.15;return `<button class="ghost sm" data-cerk="${k}" aria-pressed="${R.k===k}" title="${rb(rhyB*k/2)}마디 / 곡 ${songB}마디">${l}${ok?' ✓':''}</button>`}).join('');
+  const ratioLine=`<div class="ce-bar-tools">박자 ${ratioBtns} <span class="mt">${rb(rhyB*R.k/2)}마디 / 곡 ${songB}마디 · ✓ = 곡 길이와 맞음</span></div>`;
   const why=R.k===2?'숫자 1 = 8분음표 (4 = 반 마디, 8 = 한 마디) — 적힌 그대로':R.k===4?'음원 분석의 박이 실제의 <b>두 배 빠르기</b>로 잡혀 있어 리듬악보 한 마디 = 분석 두 마디로 맞춤':'숫자가 <b>두 배</b>로 적힌 것으로 보고 절반으로 (8 = 반 마디, 16 = 한 마디)';
   const fl=R.lines.find(L=>L.ly)||R.lines[0];
   if(sheet)return ceRhySheet(R,fmt,cls);
