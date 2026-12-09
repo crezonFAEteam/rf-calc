@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 14:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 14:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6314,7 +6314,7 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl
     o._t=setInterval(()=>{n--;if(n>0){o.textContent=n;return}clearInterval(o._t);o.remove();sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150)},800)}});
 /* ---------- 폰에서 ⚖ 원곡과 비교 (zip 곡도 간이 분석 곡처럼) · 📤 고친 것 PC로 보내기
    비교에서 저장하면 이 기기 곡에 바로. 📤 = 같은 와이파이면 PC 도우미에 바로, 아니면 '곡명.고침.txt' 를 구글 드라이브(saysay)에 → PC 도우미가 반영하고 zip 다시 ---------- */
-function sgEdBtns(){const s=SG.song;return `${s&&(SG.hqTitle||s.rhyTxt)?`<button data-rzcmp="1" title="원곡과 비교 (지금 자리)">⚖</button>`:''}${s&&s.phN?`<button class="rz-send" data-rzsend="1" title="고친 것 PC로 보내기">📤</button>`:''}`}
+function sgEdBtns(){const s=SG.song;return `${s&&(SG.hqTitle||s.rhyTxt||(s.folder&&!s.quick))?`<button data-rzcmp="1" title="원곡과 비교 (지금 자리)">⚖</button>`:''}${s&&s.phN?`<button class="rz-send" data-rzsend="1" title="고친 것 PC로 보내기">📤</button>`:''}`}
 function sgEdBar(){document.querySelectorAll('#p-song .rz-fsbar').forEach(x=>{const k=[...x.children].filter(b=>!b.matches('[data-rzcmp],[data-rzsend]'));x.innerHTML=sgEdBtns();k.forEach(b=>x.appendChild(b))})}
 function sgPhMark(q){if(!q||!q.folder||q.quick)return;q.phD=Object.assign(q.phD||{},{rhy:1});q.phN=(q.phN||0)+1;setTimeout(sgEdBar,0)}   /* PC 곡(zip)을 폰에서 고침 → 📤 */
 async function sgEdKeep(){const s=SG.song;if(!s)return;try{const key='song:'+s.title,o=await sgDB.get(key);if(o){o.song=s;await sgDB.set(key,o)}}catch(e){}}
