@@ -307,7 +307,7 @@ html.zz-on #sgSheet .sg-ch,html.zz-on #sgSheet .rz-c,html.zz-on #p-song #sgTab .
 .cs-show{margin:4px 0}
 .cs-row{display:flex;align-items:center;justify-content:center;gap:12px}.cs-row .cs-cards{min-width:0}.cs-ctl{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.cs-pill i{font-style:normal}.cs-pill .cs-s{display:none}.cs-pill{display:inline-flex;align-items:center;gap:4px;background:#2b2d33;border:1px solid #4a4d55;border-radius:10px;padding:2px 4px}
 .cs-pill b{color:#eee;font-weight:700;min-width:6.5em;text-align:center;white-space:nowrap;font-size:.95rem}.cs-pill button{background:none;border:0;color:#ddd;font-size:1rem;cursor:pointer;padding:4px 8px;line-height:1}
-@media (max-width:699px){.cs-row{gap:4px}.cs-row .cs-cards{flex:1 1 0}.cs-ctl{gap:6px;padding-top:12px}.cs-pill{padding:1px 0;gap:0;border-radius:8px}.cs-pill b{min-width:4.6em;font-size:.85rem}.cs-pill button{padding:3px 3px;font-size:.8rem}.cs-row .cs-pill .cs-kb{width:24px;height:24px;font-size:.85rem}.cs-row .cs-pill .cs-tb{padding:3px 3px;font-size:1rem}.cs-row .cs-kp b{min-width:0;font-size:.74rem;letter-spacing:-.02em;flex:1}.cs-row .cs-kp{gap:2px}.cs-pill .cs-l{display:none}.cs-pill .cs-s{display:inline}.sg-cstrip{padding-top:20px!important}.sg-cstrip .cs-hide{top:2px!important;right:6px!important}.cs-ctl{padding-top:0}}
+@media (max-width:699px){.cs-row{gap:4px}.cs-row .cs-cards{flex:1 1 0}.cs-ctl{gap:6px;padding-top:12px}.cs-pill{padding:1px 0;gap:0;border-radius:8px}.cs-pill b{min-width:4.6em;font-size:.85rem}.cs-pill button{padding:3px 3px;font-size:.8rem}.cs-row .cs-pill .cs-kb{width:24px;height:24px;font-size:.85rem}.cs-row .cs-pill .cs-tb{padding:3px 3px;font-size:1rem}.cs-row .cs-pill b{min-width:0;font-size:.8rem;letter-spacing:-.02em;flex:1}.cs-row .cs-kp{gap:2px}.cs-pill .cs-l{display:none}.cs-pill .cs-s{display:inline}.sg-cstrip{padding-top:20px!important}.sg-cstrip .cs-hide{top:2px!important;right:6px!important}.cs-ctl{padding-top:0}}
 .cs-pill .cs-kb{width:30px;height:30px;border-radius:50%;padding:0;font-weight:800;font-size:1.05rem;color:#222}.cs-pill .cs-kb[data-cskc="-1"]{background:#b9c3d6}.cs-pill .cs-kb[data-cskc="1"]{background:#f2b632}.cs-pill .cs-tb{font-weight:800;font-size:1.15rem;color:#fff;padding:4px 6px}.cs-pill b small{display:block;font-size:.72rem;color:#ffd400;font-weight:600}.cs-tp b small{color:#9fc6ff}.cs-ctl .cs-pill{justify-content:space-between}
 @media (max-width:640px){.cs-card{width:108px}.cs-card .cs-nm{font-size:1.35rem}.cs-cards{gap:6px}.cs-seg{width:30px}}
 .bd-show{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;user-select:none}.bd-show input{margin:0}
@@ -1309,7 +1309,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 13:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 13:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
