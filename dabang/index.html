@@ -761,6 +761,28 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #sgSet[open] .sg-mixset button{font-size:.75rem!important;padding:1px 8px!important;min-height:0!important}
 #sgSet[open] .sg-mx{gap:6px;margin:1px 0;font-size:.82rem;align-items:center}
 #sgSet[open] .sg-mxv{font-size:.72rem}
+/* 리듬악보 = 잔잔처럼: 숫자(길이) 위 · 코드 · 가사, 점 · 칸 테두리 없음 · 지금 줄 색 + 진행 색 채움 */
+.rz.jz .rz-row{gap:4px 0;margin:0 0 6px;border-radius:4px;align-items:stretch}
+.rz.jz .rz-t{border-left:0!important;border-radius:0!important;padding:1px 10px 3px 3px!important;box-shadow:none!important;background:transparent}
+.rz.jz .rz-n{display:block!important;font-size:.78em;line-height:1.05;color:var(--muted)}
+.rz.jz .rz-d{display:none!important}
+.rz.jz .rz-c{line-height:1.15}
+.rz.jz .rz-t.cl{background:rgba(70,90,210,.16)}
+.rz.jz .rz-t.rzp{background:rgba(120,120,135,.22)}
+#p-song .rz.jz .rz-t.now{background:linear-gradient(90deg,rgba(120,120,135,.22) var(--p,0%),rgba(70,90,210,.16) var(--p,0%))!important;border-left:0!important;box-shadow:none!important}
+.rz.jz.zzc .rz-t.cl{background:rgba(70,90,230,.5)}
+.rz.jz.zzc .rz-t.rzp{background:rgba(190,190,205,.38)}
+#p-song .rz.jz.zzc .rz-t.now{background:linear-gradient(90deg,rgba(190,190,205,.38) var(--p,0%),rgba(70,90,230,.5) var(--p,0%))!important}
+.rz.jz.zzc .rz-n{color:#c3c3c9}
+/* 리듬악보 전체 화면 (오른쪽 위 화살표) */
+.rz-fsbar{position:sticky;top:4px;z-index:6;display:flex;justify-content:flex-end;gap:6px;height:0;overflow:visible;pointer-events:none}
+.rz-fsbar button{pointer-events:auto;min-height:0;margin:0;width:34px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,60,.75);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer}
+.rz-fsbar .rz-fsp{display:none}
+#p-song #sgTab.sg-fs{position:fixed!important;inset:0!important;z-index:9000;margin:0!important;max-height:none!important;height:100%!important;overflow:auto!important;border-radius:0!important;padding:6px 8px!important;background:var(--surface,#fff)}
+#p-song #sgTab.sg-fs:has(.rz.zzc){background:#363545}
+#p-song #sgTab.sg-fs .rz-fsp{display:block}
+#p-song #sgTab.sg-fs .rz{min-height:100%}
+body.sg-fsb{overflow:hidden}
 </style>
 </head>
 <body>
@@ -1281,7 +1303,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-08 19:35';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 09:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5780,8 +5802,11 @@ function sgRhyAuto(){
 }
 /* 📜 리듬악보 흐름 보기: 결정한 코드 · 가사(곡연습과 같은 것)로 — 코드마다 길이 숫자(8 = 한 마디) · 박 점(한 박 = 점 하나) · 가사 */
 function sgRzMark(root,sl,t,s){   /* 흐름 보기: 지금 코드 칸 · 박 막대 · 가사 낱말 */
-  document.querySelectorAll(root+' .rz-t.now,'+root+' .rz-d i.on,'+root+' .rz-d i.pd,'+root+' .rz-l i.now').forEach(x=>x.classList.remove('now','on','pd'));
+  document.querySelectorAll(root+' .rz-t.now,'+root+' .rz-t.rzp,'+root+' .rz-t.cl,'+root+' .rz-d i.on,'+root+' .rz-d i.pd,'+root+' .rz-l i.now').forEach(x=>x.classList.remove('now','on','pd','cl','rzp'));
   const c=[...document.querySelectorAll(root+' .rz-t')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re);
+  if(c&&c.closest('.rz.jz')){const y=c.getBoundingClientRect().top,same=x=>x&&x.classList.contains('rz-t')&&Math.abs(x.getBoundingClientRect().top-y)<4;for(let x=c.previousElementSibling;same(x);x=x.previousElementSibling)x.classList.add('cl','rzp');for(let x=c.nextElementSibling;same(x);x=x.nextElementSibling)x.classList.add('cl');   /* 잔잔처럼: 지금 줄 색 + 지나간 만큼 진행 색으로 채움 */
+    let f=(sl-c.dataset.rs)/Math.max(1,c.dataset.re-c.dataset.rs);try{const b=s.beats,bi=Math.floor(sl/4);if(b&&b[bi]!=null&&b[bi+1]!=null)f=(sl-c.dataset.rs+Math.min(1,Math.max(0,(t-b[bi])/(b[bi+1]-b[bi])))*4-(sl%4))/Math.max(1,c.dataset.re-c.dataset.rs)}catch(e){}
+    c.style.setProperty('--p',(Math.max(0,Math.min(1,f))*100).toFixed(1)+'%')}
   if(c){c.classList.add('now');const bi=Math.floor((sl-c.dataset.rs)/4);c.querySelectorAll('.rz-d i').forEach((d,i)=>{if(i<bi)d.classList.add('pd');else if(i===bi)d.classList.add('on')})}
   const W=s.lyrics||[];let wi=-1;for(let k=0;k<W.length;k++){if(W[k].t<=t+0.05)wi=k;else break}
   if(wi>=0&&t<=W[wi].e+0.6)document.querySelectorAll(root+' .rz-l i[data-w="'+wi+'"]').forEach(w=>w.classList.add('now'))
@@ -5814,7 +5839,8 @@ function sgRhyFlow(mode){
     const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.round((g.e-g.s)/2);
     const ly=sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' ');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
-  el.innerHTML=`${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||5)-1]};--sgs:${VN_RZ[(VN.rz||5)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
+  el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
+  el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar"><button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:''}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||5)-1]};--sgs:${VN_RZ[(VN.rz||5)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
 }
 function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없으면 분석 결과로 자동 */
   return sgRhyFlow();   /* 묶음 보기 없앰 */
@@ -5823,7 +5849,7 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
   el.innerHTML=`<div class="tabttl" style="cursor:default">📜 리듬악보 <span class="chips" style="display:inline-flex;margin-left:8px"><button class="chip" data-sgrz="flow" data-m="rhythm" aria-pressed="false">흐름 보기</button><button class="chip" data-sgrz="box" data-m="rhythm" aria-pressed="true">묶음 보기</button></span> — ${esc(R.file||'')}${(SG.kc.t||SG.kc.c)?' (조옮김 · 카포는 이 보기에 적용되지 않음)':''}</div><div class="ce-rtxs ce-rsheet sg-rhy">`+
     R.blocks.map((b,i)=>`<div class="ce-rtx${b.gen?' gen':''}" data-sgrb="${i}" data-s="${b.s}" data-e="${b.e}"><pre style="font-size:${(13*VN_RZ[(VN.rz||5)-1]).toFixed(1)}px">${b.pre}</pre></div>`).join('')+'</div>';
 }
-function sgTabView(){if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
+function sgTabView(){if(SG.view!=='rhythm'){sgEl('sgTab').classList.remove('sg-fs');document.body.classList.remove('sg-fsb')}if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
   if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)/(lk.bar||16));sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusHTML(lk,'g',SG.tfb)}`;return}
   SG.tfb=null;sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusBtn()}${tabFullPre(lk,'g','sgTab')}`;{const p=sgEl('sgTab').querySelector('pre');if(p)p._per=VN.tab||tabPer(16,'sgTab')}}
 function sgMark(t){
@@ -6254,6 +6280,10 @@ async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 �
 }
 ['sgList','sgQList'].forEach(id=>sgEl(id).addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)sgOpenKey(v)}));
 document.addEventListener('change',e=>{const v=e.target.closest&&e.target.closest('[data-sgvsel]');if(v){SG.view=v.value;sgSave();sgRender()}});   /* 악보 고르기 (콤보) */
+document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl=e.target.closest('[data-rzplay]');   /* 리듬악보 전체 화면 (화살표) · 그 안에서 재생/멈춤 */
+  if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
+  if(pl){sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SG.fs){const b=document.querySelector('[data-rzfs]');if(b)b.click()}});
 function sgPop(id){const sel=sgEl(id);if(!sel)return;document.querySelectorAll('.sg-pop').forEach(x=>x.remove());const lk=store.get('chordcalc-sglast')||'';
   const row=o=>o.value?`<div class="r${o.value===lk?' on':''}"><button class="n" data-pv="${esc(o.value)}">${esc(o.textContent)}</button><span class="d">${esc((o.dataset.d||'').slice(2,10))}</span>${o.value.startsWith('d:')?`<button class="x" data-px="${esc(o.value)}" title="이 기기에서 지우기">🗑</button>`:''}</div>`:'';
   const h=[...sel.children].map(c=>c.tagName==='OPTGROUP'?`<div class="g">${esc(c.label)}</div>`+[...c.children].map(row).join(''):row(c)).join('');
@@ -7392,6 +7422,6 @@ if(uiSaved&&uiSaved.y)requestAnimationFrame(()=>requestAnimationFrame(()=>window
 </script>
 <script>document.querySelectorAll('details.fold').forEach(d=>{const k='chordcalc-fold-'+d.dataset.fold;try{const v=localStorage.getItem(k);if(v!=null)d.open=v==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});</script>
 <script>/* 곡연습 악보 칸 높이 = 고정 머리 아래 남은 화면 전부 (앱 확대 % 와 상관없이) */
-(function(){let last='';const zOf=e=>{const h=e.offsetHeight;return h?e.getBoundingClientRect().height/h:1};function fit(){try{const H=document.documentElement,tb=document.querySelector('.tabs'),zt=tb?zOf(tb):1,pin=(parseFloat(getComputedStyle(H).getPropertyValue('--pinH'))||0),th=tb?tb.getBoundingClientRect().height:40;['sgSheet','sgTab'].forEach(id=>{const b=document.getElementById(id);if(!b||b.hidden||!b.offsetHeight)return;const zb=zOf(b)||1,v=Math.max(220,Math.round((innerHeight-Math.max(pin,th)-10)/zb)),k=id+v;if(b.dataset.fitv==k)return;b.dataset.fitv=k;b.style.setProperty('max-height',v+'px','important')})}catch(e){}}addEventListener('resize',fit);setInterval(fit,800);fit()})();</script>
+(function(){let last='';const zOf=e=>{const h=e.offsetHeight;return h?e.getBoundingClientRect().height/h:1};function fit(){try{const H=document.documentElement,tb=document.querySelector('.tabs'),zt=tb?zOf(tb):1,pin=(parseFloat(getComputedStyle(H).getPropertyValue('--pinH'))||0),th=tb?tb.getBoundingClientRect().height:40;['sgSheet','sgTab'].forEach(id=>{const b=document.getElementById(id);if(!b||b.hidden||!b.offsetHeight)return;if(b.classList.contains('sg-fs')){b.style.removeProperty('max-height');b.dataset.fitv='';return}const zb=zOf(b)||1,v=Math.max(220,Math.round((innerHeight-Math.max(pin,th)-10)/zb)),k=id+v;if(b.dataset.fitv==k)return;b.dataset.fitv=k;b.style.setProperty('max-height',v+'px','important')})}catch(e){}}addEventListener('resize',fit);setInterval(fit,800);fit()})();</script>
 </body>
 </html>
