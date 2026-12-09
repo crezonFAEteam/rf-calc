@@ -1063,7 +1063,7 @@ body.sg-fsb{overflow:hidden}
         <button id="sgLoop" class="ghost" aria-pressed="false" title="끝까지(또는 고른 마디 끝까지) 가면 처음부터 반복">⟳ 반복</button>
         <button class="ghost follow" data-follow aria-pressed="true" title="재생 중 지금 위치가 보이도록 자동 스크롤">⇣ 따라가기</button>
         <span id="folSt" class="fol-st" hidden></span><span class="sg-time"><output id="sgCur">0:00</output> / <output id="sgDur">0:00</output></span>
-        <label class="sg-rate">속도 <select id="sgRate"><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.75">75%</option><option value="0.8">80%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.2">120%</option><option value="1.25">125%</option><option value="1.3">130%</option><option value="1.4">140%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></label>
+        <label class="sg-rate" style="display:none">속도 <select id="sgRate"><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option><option value="0.55">55%</option><option value="0.6">60%</option><option value="0.65">65%</option><option value="0.7">70%</option><option value="0.75">75%</option><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="0.95">95%</option><option value="1">100%</option><option value="1.02">102%</option><option value="1.05">105%</option><option value="1.1">110%</option><option value="1.15">115%</option><option value="1.2">120%</option><option value="1.25">125%</option><option value="1.3">130%</option><option value="1.4">140%</option><option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option></select></label>
       </div>
       <input type="range" id="sgSeek" class="sg-seek" min="0" max="1000" value="0" aria-label="재생 위치"></div>
       <div class="sg-cstrip" id="sgCStrip" hidden></div>
@@ -1307,7 +1307,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 10:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3629,7 +3629,7 @@ function sgShowTime(t,force){
 /* ---------- 키 · 카포: 조옮김(T, 반음) = 악보를 다른 키로, 카포(C) = 코드 이름은 카포 기준 모양 · TAB 숫자는 카포를 0으로 ----------
    S(음원도 같이) 켜면 소리도 T 반음만큼 (sgPitchApply). 곡마다 기억 */
 SG.kc={t:0,c:0};
-function sgKcLoad(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');SG.kc=a[SG.song.title]||{t:0,c:0}}catch(e){SG.kc={t:0,c:0}}}
+function sgKcLoad(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');SG.kc=a[SG.song.title]||{t:0,c:0};SG.kc.c=0}catch(e){SG.kc={t:0,c:0}}}
 SG.bd=(()=>{try{return Object.assign({sc:false,ch:false,ez:false},JSON.parse(store.get('chordcalc-sgboard')||'{}'))}catch(e){return {sc:false,ch:false,ez:false}}})();
 function sgBdSave(){try{store.set('chordcalc-sgboard',JSON.stringify(SG.bd))}catch(e){}}
 function sgKcSave(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');a[SG.song.title]=SG.kc;store.set('chordcalc-songkey',JSON.stringify(a))}catch(e){}}
@@ -3665,9 +3665,6 @@ function sgKeyBar(){
   return `<div class="sg-key">곡 키 <b>${nn(key)}</b>${mi?`<span class="sg-k0" title="${nn(mod(key+9))}m 이 중심인 곡 — ${nn(key)} 메이저와 같은 음 (나란한조)">(${nn(mod(key+9))}m 중심)</span>`:''}${T?`<span class="sg-k0">(분석 ${nn(k0)}${mi?' · '+nn(mod(k0+9))+'m':''})</span>`:''}
     <span class="sg-kgrp">조옮김 <button class="ghost sm" data-sgtr="-1" aria-label="반음 내림">−</button><b class="sg-kv">${T>0?'+'+T:T}</b><button class="ghost sm" data-sgtr="1" aria-label="반음 올림">+</button>
 </span>
-    <span class="sg-kgrp">카포 <select id="sgCapo">${Array.from({length:10},(_,i)=>`<option value="${i}"${i===C?' selected':''}>${i?i+'프렛':'없음'}</option>`).join('')}</select></span>
-    ${C?`<span class="sg-k0">→ <b>${nn(shape)}</b> 모양</span>`:''}
-    <span class="sg-kgrp sg-shapes">${sgShapes(key).filter(o=>o.c>0).slice(0,2).map(o=>`<button class="ghost sm" data-sgcapo="${o.c}" aria-pressed="${o.c===C}" title="카포 ${o.c}프렛에 ${nn(o.sh)} 코드 모양으로 치기">${o.c}카포 ${nn(o.sh)}</button>`).join('')}</span>
     
     <span class="sg-kgrp">지판 <button class="ghost sm" data-sgbd="sc" aria-pressed="${SG.bd.sc}" title="곡 키의 스케일 음을 지판 전체에 흐리게 — 지금 ${nn(key)} 메이저 (= ${nn(mod(key+9))}m 내추럴 마이너와 같은 음)">🎼 ${nn(key)} 메이저</button><button class="ghost sm" data-sgbd="ch" aria-pressed="${SG.bd.ch}" title="지금 코드의 구성음을 지판 전체에 색으로">🎸 코드</button><button class="ghost sm" data-sgbd="ez" aria-pressed="${SG.bd.ez}" title="지금 코드를 운지가 가장 쉬운 오픈 코드 모양으로 (곡편집에서 고른 운지가 있으면 그것)">🤚 쉬운 코드</button></span>
     ${T||C?`<button class="ghost sm" data-sgkreset="1">원래대로</button>`:''}
