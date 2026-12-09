@@ -782,6 +782,17 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .rz-fsbar{position:sticky;top:4px;z-index:6;display:flex;justify-content:flex-end;gap:6px;height:0;overflow:visible;pointer-events:none}
 .rz-fsbar button{pointer-events:auto;min-height:0;margin:0;width:34px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,60,.75);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer}
 .rz-fsbar .rz-fsp{display:none}
+.rz-fsbar .rz-send{width:auto;padding:0 6px;font-size:.9rem;background:#d9822b}.rz-fsbar .rz-ed[aria-pressed=true]{background:#ffd400;color:#222}
+body.rz-editing #p-song .rz .rz-t{outline:1.5px dashed rgba(255,212,0,.75);outline-offset:-2px;cursor:pointer}
+.sg-edpop{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(420px,calc(100% - 16px));z-index:9600;background:#26252f;color:#eee;border:1px solid #57567a;border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:75vh;overflow:auto}
+.sg-edpop .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sg-edpop .hd button{background:none;border:0;color:#bbb;font-size:1.1rem;cursor:pointer}
+.sg-edpop input{background:#fff;color:#111;border:1px solid #888;border-radius:8px;padding:6px 8px;font-size:1.05rem;min-width:0}
+.sg-edpop .ed-cl{display:flex;align-items:center;gap:8px;font-weight:700}.sg-edpop .ed-cl input{flex:1;font-weight:800}
+.sg-edpop .ed-lbl{font-size:.8rem;color:#aaa;margin:8px 0 4px}.sg-edpop .ed-w{display:flex;align-items:center;gap:6px;margin:4px 0}.sg-edpop .ed-w input{flex:1}
+.sg-edpop .ed-w button{width:36px;height:34px;border-radius:8px;border:1px solid #666;background:#3a3946;color:#fff;cursor:pointer;padding:0}.sg-edpop .ed-w .mv{font-style:normal;color:#ffd400;font-size:.8rem;min-width:3em}
+.sg-edpop .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.sg-edpop .tp-v{font-size:.8rem;color:#aaa}
+.sg-tappop .tap-big{display:block;width:100%;height:110px;border-radius:14px;border:0;background:#ffd400;color:#222;font:800 2rem system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
+.sg-tappop .tap-big:active{background:#ffb000}.sg-tappop .tp-st{text-align:center;margin:6px 0;font-weight:700}.sg-tappop .tp-n{display:flex;gap:6px;justify-content:space-between}
 #rzCnt{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9500;width:150px;height:150px;border-radius:50%;background:rgba(20,20,30,.78);color:#ffd400;font:800 96px/150px system-ui,sans-serif;text-align:center;pointer-events:none;animation:rzCnt .8s ease-out infinite}
 @keyframes rzCnt{from{transform:translate(-50%,-50%) scale(1.25);opacity:.4}25%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 #p-song #sgTab.sg-fs{position:fixed!important;inset:0!important;z-index:9000;margin:0!important;max-height:none!important;height:100%!important;overflow:auto!important;border-radius:0!important;padding:6px 8px!important;background:var(--surface,#fff)}
@@ -1309,7 +1320,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 13:35';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-09 14:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3809,7 +3820,7 @@ function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈�
   const dis=!!msg;['edSong','edOpenSong','edOpenDir','edRename','edRemove','edImpFile','edImpLink','edImpRec','edImpZip'].forEach(i=>sgEl(i).disabled=dis);
   sgEl('p-edit').classList.toggle('ed-dis',dis);
 }
-const SG_HELPER_BUILD=20261208;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
+const SG_HELPER_BUILD=20261209;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
 function edTab(t){ED.tab=t||ED.tab||'in';store.set('chordcalc-edtab',ED.tab);
   document.querySelectorAll('[data-edtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edtab===ED.tab));
   document.querySelectorAll('#edBody .ed-pane').forEach(x=>x.hidden=x.dataset.pane!==ED.tab)}
@@ -5861,7 +5872,7 @@ function sgRhyFlow(mode){
     const ly=sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' ');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
-  el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar"><button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:''}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
+  el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
 }
 function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없으면 분석 결과로 자동 */
   return sgRhyFlow();   /* 묶음 보기 없앰 */
@@ -5972,6 +5983,7 @@ function sgRecUi(){const b=sgEl('sgRec'),t=sgEl('sgRecT');
 /* ---------- 조작 ---------- */
 document.getElementById('p-song').addEventListener('click',e=>{
   const b=e.target.closest('button');
+  if(!b&&SG.song&&SG.ed){const c=e.target.closest('#p-song .rz .rz-t[data-rs]');if(c){sgEdOpen(c);return}}
   if(!b&&SG.song&&e.target.closest('#p-song .rz')){const c=e.target.closest('.rz-t[data-rs]');   /* 흐름 보기 (코드 · 가사 / 리듬악보) */
     if(c){SG.seg=null;sgSeek(Math.max(0,sgTime(+c.dataset.rs)));sgPlay();return}
     if(SG.playing){sgPause();SG.seg=null}else{SG.seg=null;sgPlay()}return}
@@ -6307,6 +6319,82 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl
     if(SG.playing){sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150);return}
     o=document.createElement('div');o.id='rzCnt';let n=3;o.textContent=n;document.body.appendChild(o);   /* 재생 전 3 · 2 · 1 */
     o._t=setInterval(()=>{n--;if(n>0){o.textContent=n;return}clearInterval(o._t);o.remove();sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150)},800)}});
+/* ---------- 연습하다 바로 고치기 ✏ · 박자 맞추기 🥁 · PC로 보내기 📤
+   고친 것은 이 기기 곡에 바로 저장. 📤 = 같은 와이파이면 PC 도우미에 바로, 아니면 '곡명.고침.txt' 를 구글 드라이브(saysay)에 → PC 도우미가 반영하고 zip 다시 ---------- */
+SG.ed=false;
+function sgEdBtns(){const s=SG.song;return `<button class="rz-ed" data-rzed="1" aria-pressed="${!!SG.ed}" title="고치기: 켜고 칸을 누르면 코드 · 가사 고치기">✏</button><button data-rztap="1" title="박자 맞추기">🥁</button>${s&&s.phN?`<button class="rz-send" data-rzsend="1" title="고친 것 PC로 보내기">📤${s.phN}</button>`:''}`}
+function sgEdBar(){document.querySelectorAll('#p-song .rz-fsbar').forEach(x=>{const k=[...x.children].filter(b=>!b.matches('[data-rzed],[data-rztap],[data-rzsend]'));x.innerHTML=sgEdBtns();k.forEach(b=>x.appendChild(b))});document.body.classList.toggle('rz-editing',!!SG.ed)}
+async function sgEdKeep(){const s=SG.song;if(!s)return;try{const key='song:'+s.title,o=await sgDB.get(key);if(o){o.song=s;await sgDB.set(key,o)}}catch(e){}}
+function sgEdCommit(){const s=SG.song;s.phD=s.phD||{};s.backing=s.backing||{kind:'saygita-backing'};
+  if(s.phD.ly){const L=s.lines||[];L.forEach((l,i)=>{const nx=L[i+1];const ws=(s.lyrics||[]).filter(w=>w.s>=l.s-2&&(!nx||w.s<nx.s-2));if(ws.length)l.text=ws.map(w=>w.w).join(' ')});
+    s.backing.lyFrom='rhythm';s.backing.lyrics=(s.lyrics||[]).map(w=>({...w}));s.backing.lines=L.map(l=>({...l}))}
+  SG._ch=null;SG.lk={};sgRender();sgEdBar();sgEdKeep()}
+function sgSetChord(a,b,name){const cs=SG.song.chords;let after=null;for(const c of cs){if(c.s<b)after=c.name;else break}
+  const hasB=cs.some(c=>c.s===b),tot=(SG.song.bars||0)*16;
+  SG.song.chords=cs.filter(c=>c.s<a||c.s>=b).concat([{s:a,name}],(!hasB&&after&&b<tot)?[{s:b,name:after}]:[]).sort((x,y)=>x.s-y.s)}
+function sgEdOpen(c){const s=SG.song;if(!s)return;document.querySelectorAll('.sg-edpop').forEach(x=>x.remove());
+  const a=+c.dataset.rs,b=+c.dataset.re,cur=(c.querySelector('.rz-c')||{}).textContent||'',ks=[...new Set([...c.querySelectorAll('[data-w]')].map(x=>+x.dataset.w))].filter(i=>s.lyrics&&s.lyrics[i]);
+  const p=document.createElement('div');p.className='sg-edpop';p._a=a;p._b=b;p._cur=cur==='·'?'':cur;p._mv={};
+  p.innerHTML=`<div class="hd"><b>${Math.floor(a/16)+1}마디 고치기</b><button data-edx="1" aria-label="닫기">✕</button></div>
+    <label class="ed-cl">코드 <input class="ed-ch" value="${esc(p._cur)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    ${ks.length?`<div class="ed-lbl">가사 · ◀ ▶ = 반 박씩 옮기기 · 지우려면 비우기</div>`+ks.map(i=>`<div class="ed-w" data-k="${i}"><button data-edmv="-2" aria-label="반 박 앞으로">◀</button><input value="${esc(s.lyrics[i].w)}" autocomplete="off" spellcheck="false"><button data-edmv="2" aria-label="반 박 뒤로">▶</button><i class="mv"></i></div>`).join(''):'<div class="ed-lbl">이 칸에는 가사가 없습니다</div>'}
+    <div class="ft"><button class="ghost" data-edplay="1">▶ 이 칸 듣기</button><button class="play" data-edok="1">저장</button></div>`;
+  document.body.appendChild(p)}
+function sgEdSave(p){const s=SG.song;if(!s)return;s.phD=s.phD||{};let n=0;const k=SG.kc.t-SG.kc.c;
+  const nm=p.querySelector('.ed-ch').value.trim();
+  if(nm!==p._cur){if(!nm||!blChord(nm)){alert('코드 이름을 읽지 못했습니다: '+(nm||'(비어 있음)')+'\n예) C · Am · G7 · F#m · Bb · D/F#');return}
+    sgSetChord(p._a,p._b,sgTrName(nm,mod(-k)||12));n++;s.phD.ch=1}
+  const del=[];p.querySelectorAll('.ed-w').forEach(r=>{const i=+r.dataset.k,w=s.lyrics[i],t=r.querySelector('input').value.trim(),mv=p._mv[i]||0;if(!w)return;
+    if(!t){del.push(i);return}
+    if(t!==w.w){if(Array.isArray(w.y)&&[...t].length!==w.y.length)delete w.y;w.w=t;n++}
+    if(mv){const d=(w.e!=null?w.e:w.t)-w.t;w.s=Math.max(0,w.s+mv);if(Array.isArray(w.y))w.y=w.y.map(x=>Math.max(0,x+mv));w.t=+sgTime(w.s).toFixed(2);w.e=+(w.t+d).toFixed(2);n++}});
+  if(del.length){del.sort((x,y)=>y-x).forEach(i=>s.lyrics.splice(i,1));n+=del.length}
+  if(n>(s.phD.ch&&nm!==p._cur?1:0)){s.phD.ly=1;s.lyrics.sort((x,y)=>x.s-y.s)}
+  p.remove();if(!n)return;s.phN=(s.phN||0)+n;sgEdCommit();vnToast('고쳤습니다 · 📤 로 PC에 보내기',1600)}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-rzed]')){SG.ed=!SG.ed;sgEdBar();if(SG.ed)vnToast('고치기 켬 · 고칠 칸을 누르세요',1500);return}
+  if(t.closest('[data-rzsend]')){sgEdSend();return}
+  if(t.closest('[data-rztap]')){sgTapOpen();return}
+  const p=t.closest('.sg-edpop');if(!p)return;
+  if(t.closest('[data-edx]')){p.remove();return}
+  if(t.closest('[data-edok]')){sgEdSave(p);return}
+  if(t.closest('[data-edplay]')){SG.seg={a:p._a,z:p._b};sgSeek(Math.max(0,sgTime(p._a)-0.3));sgPlay();return}
+  const m=t.closest('[data-edmv]');if(m){const r=m.closest('.ed-w'),i=+r.dataset.k;p._mv[i]=(p._mv[i]||0)+(+m.dataset.edmv);const v=p._mv[i]/4;r.querySelector('.mv').textContent=v?(v>0?'+':'')+v+'박':''}});
+async function sgEdSend(){const s=SG.song;if(!s||!s.phN)return;const D=s.phD||{},bk=s.backing||{},files={};
+  if(D.ch)files['보정코드.json']={kind:'saygita-chordfix',chords:s.chords.map(c=>({s:c.s,name:c.name}))};
+  if(D.ly||D.sync){const o={kind:'saygita-backing'};if(D.sync)o.syncOff=+bk.syncOff||0;if(D.ly){o.lyFrom='rhythm';o.lyrics=bk.lyrics;o.lines=bk.lines}files['반주보정.json']=o}
+  const name=String(s.folder||s.title).replace(/[\\/:*?"<>|]+/g,'_'),fx={kind:'saygita-phonefix',v:1,song:s.folder||s.title,title:s.title,at:new Date().toISOString(),n:s.phN,files},body=JSON.stringify(fx);
+  const done=m=>{s.phN=0;sgEdBar();sgEdKeep();if(m)alert(m)};
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);const r=await fetch(SG_HELPER+'/phone-fix',{method:'POST',body,signal:ac.signal});clearTimeout(tm);const j=await r.json();
+    if(j&&j.ok){done('PC에 바로 반영했습니다.\n곡 폴더와 구글 드라이브의 zip 도 새로 만들었습니다.');return}
+    if(j&&j.error){alert('PC가 반영하지 못했습니다: '+j.error);return}}catch(e){}
+  const f=new File([body],name+'.고침.txt',{type:'text/plain'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name+' 고침'});done('구글 드라이브에 저장할 때 폴더는 saysay (또는 내 드라이브)로 고르세요.\nPC가 켜져 있으면 1분쯤 뒤 반영되고, 같은 폴더의 zip 이 새것으로 바뀝니다.');return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  done('고침 파일('+f.name+')을 내려받았습니다.\n구글 드라이브 앱에서 saysay 폴더에 올려 주세요. PC가 켜져 있으면 1분쯤 뒤 반영됩니다.')}
+function sgTapOpen(){const s=SG.song;if(!s)return;document.querySelectorAll('.sg-tappop').forEach(x=>x.remove());
+  const p=document.createElement('div');p.className='sg-edpop sg-tappop';p._d=[];
+  p.innerHTML=`<div class="hd"><b>🥁 박자 맞추기</b><button data-tpx="1" aria-label="닫기">✕</button></div>
+    <div class="ed-lbl">노래를 틀고 박자에 맞춰 아래 버튼을 톡톡 (8번 이상)</div>
+    <button class="tap-big" data-tptap="1">톡</button><div class="tp-st">아직 안 누름</div>
+    <div class="ed-lbl">또는 직접: 악보(가사 · 코드)를 소리에 맞게</div>
+    <div class="tp-n"><button class="ghost" data-tpn="-0.05">◀ 0.05초 빠르게</button><button class="ghost" data-tpn="0.05">0.05초 늦게 ▶</button></div>
+    <div class="ft"><span class="tp-v"></span><button class="play" data-tpok="1" disabled>맞추기</button></div>`;
+  document.body.appendChild(p);sgTapShow(p);
+  p.querySelector('[data-tptap]').addEventListener('pointerdown',e=>{e.preventDefault();if(!SG.playing){vnToast('먼저 노래를 틀어 주세요',1200);return}
+    const t=sgMaster().currentTime,b=s.beats;let lo=0,hi=b.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(b[m]<=t)lo=m;else hi=m}const i=Math.abs(b[lo]-t)<=Math.abs(b[hi]-t)?lo:hi;
+    p._d.push(t-b[i]);if(p._d.length>24)p._d.shift();sgTapShow(p)})}
+function sgTapMed(p){const d=[...p._d].sort((x,y)=>x-y);return d.length?d[d.length>>1]:0}
+function sgTapShow(p){const n=p._d.length,m=sgTapMed(p),ok=p.querySelector('[data-tpok]');
+  p.querySelector('.tp-st').textContent=n?`${n}번 · ${n>=8?(Math.abs(m)<0.03?'잘 맞습니다':`악보가 소리보다 ${Math.abs(m).toFixed(2)}초 ${m>0?'빠름':'늦음'}`):'조금 더 눌러 주세요'}`:'아직 안 누름';
+  ok.disabled=!(n>=8&&Math.abs(m)>=0.03);ok.textContent=n>=8&&Math.abs(m)>=0.03?`맞추기 (${m>0?'+':''}${m.toFixed(2)}초)`:'맞추기';
+  const bk=(SG.song.backing||{});p.querySelector('.tp-v').textContent=`지금까지 ${(+bk.syncOff||0)>0?'+':''}${(+bk.syncOff||0).toFixed(2)}초`}
+function sgSync(d){const s=SG.song;if(!s||!d)return;d=Math.round(d*1000)/1000;s.beats=s.beats.map(x=>x+d);s.backing=s.backing||{kind:'saygita-backing'};s.backing.syncOff=Math.round(((+s.backing.syncOff||0)+d)*1000)/1000;
+  s.phD=s.phD||{};s.phD.sync=1;s.phN=(s.phN||0)+1;sgEdCommit()}
+document.addEventListener('click',e=>{const p=e.target.closest('.sg-tappop');if(!p)return;
+  if(e.target.closest('[data-tpx]')){p.remove();return}
+  const n=e.target.closest('[data-tpn]');if(n){sgSync(+n.dataset.tpn);sgTapShow(p);return}
+  if(e.target.closest('[data-tpok]')){sgSync(sgTapMed(p));p._d=[];sgTapShow(p);vnToast('맞췄습니다 · 📤 로 PC에 보내기',1600)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SG.fs){const b=document.querySelector('[data-rzfs]');if(b)b.click()}});
 function sgPop(id){const sel=sgEl(id);if(!sel)return;document.querySelectorAll('.sg-pop').forEach(x=>x.remove());const lk=store.get('chordcalc-sglast')||'';
   const row=o=>o.value?`<div class="r${o.value===lk?' on':''}"><button class="n" data-pv="${esc(o.value)}">${esc(o.textContent)}</button><span class="d">${esc((o.dataset.d||'').slice(2,10))}</span>${o.value.startsWith('d:')?`<button class="x" data-px="${esc(o.value)}" title="이 기기에서 지우기">🗑</button>`:''}</div>`:'';
