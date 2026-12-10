@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-10 09:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-10 10:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4015,7 +4015,6 @@ function edPasteRhy(song,pre,pnm,ref){
       const nm=(box.querySelector('.ed-pname').value||'붙여넣기').trim().replace(/\.txt$/i,'').replace(/[\\/:*?"<>|]/g,' ');
       t.disabled=true;t.textContent='저장하는 중…';
       try{const crlf=s=>'\ufeff'+s.replace(/\r?\n/g,'\r\n'),N=rhyNorm(ta.value,{alias:chAlias,isChord:x=>CH.test(x)});
-        if(N.changes.length)await edApi('/song-file',{song,kind:'jj',name:nm+' (원본).txt'},new Blob([crlf(ta.value)],{type:'text/plain;charset=utf-8'}));   /* 원본은 그대로 보관 (출력에는 안 씀) */
         const r=await edApi('/song-file',{song,kind:'jj',name:nm+'.txt'},new Blob([crlf(N.changes.length?N.text:ta.value)],{type:'text/plain;charset=utf-8'}));   /* 우리 규칙으로 정리한 것을 사용 */
         /* 새로 넣은 것을 쓰게: 다른 리듬악보는 출력에 사용 끔 */
         const m=await (await fetch(SG_HELPER+'/list/'+encodeURIComponent(song),{cache:'no-store'})).json().catch(()=>null);
