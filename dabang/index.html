@@ -1311,7 +1311,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-09 20:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-10 09:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3812,7 +3812,7 @@ function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈�
   const dis=!!msg;['edSong','edOpenSong','edOpenDir','edRename','edRemove','edImpFile','edImpLink','edImpRec','edImpZip'].forEach(i=>sgEl(i).disabled=dis);
   sgEl('p-edit').classList.toggle('ed-dis',dis);
 }
-const SG_HELPER_BUILD=20261212;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
+const SG_HELPER_BUILD=20261214;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
 function edTab(t){ED.tab=t||ED.tab||'in';if(ED.tab==='an')ED.tab='in';store.set('chordcalc-edtab',ED.tab);
   document.querySelectorAll('[data-edtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edtab===ED.tab));
   document.querySelectorAll('#edBody .ed-pane').forEach(x=>x.hidden=x.dataset.pane!==ED.tab)}
@@ -3822,7 +3822,7 @@ async function edShow(){
   edTab();sgEl('edUpdBox').innerHTML='';
   let ping=null;if(!sgPhone())try{ping=await (await fetch(SG_HELPER+'/ping',{cache:'no-store',signal:AbortSignal.timeout(1500)})).json()}catch(e){}
   sgEl('edRestart').hidden=!(ping&&ping.restart);
-  if(!ping||ping.app!=='saygita'){edState(sgPhone()?'곡편집은 PC 분석 도우미가 필요합니다.<br>· 같은 와이파이에서 PC 분석 도우미의 <b>[📱 아이패드 · 폰에서 접속]</b>을 켜고, 이 폰 브라우저에서 <b>PC 주소</b>(예: <b>http://192.168.0.120:52525</b> — PC 곡편집에 표시)로 열면 곡편집 · PC 곡 목록 · 링크 분석을 쓸 수 있습니다.':'PC 분석 도우미가 응답하지 않습니다.<br>· <b>이 PC에 설치되어 있으면</b>: 바탕화면 [쎄이기타 분석 도우미]를 눌러 켠 뒤 [새로고침]<br>· <b>설치되어 있지 않으면</b>: <button class="play" data-sghelper>⬇ 분석 도우미 설치 파일 받기 (암호)</button> → 압축 풀기 → <b>설치하기.bat</b> 더블클릭 ("PC 보호" 창이 뜨면 [추가 정보] → [실행]) → 약 3GB · 10~30분 → 가사 읽기 Y · 자동 시작 Y → 끝나면 이 화면에서 [새로고침]'+(location.protocol==='https:'?'<br><span class="mt">설치했는데도 응답이 없으면: 주소창 왼쪽 자물쇠 → “로컬 네트워크 액세스” 허용, 또는 <a href="http://127.0.0.1:52525/" target="_blank" rel="noopener">http://127.0.0.1:52525</a> 로 여세요</span>':''));ED.list=null;edRender();sgEl('edPaths').textContent='';if(sgPhone())edPhone();return}
+  if(!ping||ping.app!=='saygita'){edState(sgPhone()?'곡편집은 PC 분석 도우미가 필요합니다.<br>· 같은 와이파이에서 PC 분석 도우미의 <b>[📱 아이패드 · 폰에서 접속]</b>을 켜고, 이 폰 브라우저에서 <b>PC 주소</b>(예: <b>http://192.168.0.120:52525</b> — PC 곡편집에 표시)로 열면 곡편집 · PC 곡 목록 · 링크 분석을 쓸 수 있습니다.':'PC 분석 도우미가 꺼져 있습니다. <button class="play" data-hstart>▶ 도우미 켜기</button><br>· 켜기가 안 되면: 바탕화면 [쎄이기타 분석 도우미]를 눌러 켠 뒤 [새로고침]<br>· <b>설치되어 있지 않으면</b>: <button class="play" data-sghelper>⬇ 분석 도우미 설치 파일 받기 (암호)</button> → 압축 풀기 → <b>설치하기.bat</b> 더블클릭 ("PC 보호" 창이 뜨면 [추가 정보] → [실행]) → 약 3GB · 10~30분 → 가사 읽기 Y · 자동 시작 Y → 끝나면 이 화면에서 [새로고침]'+(location.protocol==='https:'?'<br><span class="mt">설치했는데도 응답이 없으면: 주소창 왼쪽 자물쇠 → “로컬 네트워크 액세스” 허용, 또는 <a href="http://127.0.0.1:52525/" target="_blank" rel="noopener">http://127.0.0.1:52525</a> 로 여세요</span>':''));ED.list=null;edRender();sgEl('edPaths').textContent='';if(sgPhone())edPhone();return}
   if(!ping.edit){edState('PC 분석 도우미가 <b>예전 버전</b>으로 켜져 있어 곡편집을 쓸 수 없습니다. 도우미 창(검은 창)을 닫고 <b>"분석 도우미 켜기.bat"</b>으로 다시 켠 뒤 [새로고침]을 누르세요. (새 파일은 이미 설치되어 있습니다) — 다른 PC에 예전에 설치했다면 <button class="ghost sm" data-sghelper>⬇ 새 설치 파일 받기 (암호)</button> 로 받아 <b>설치하기.bat</b> 를 다시 실행하세요 (이어서 설치 · 곡 폴더는 그대로).');ED.list=null;edRender();sgEl('edPaths').textContent='';return}
   edState(null);
   try{
@@ -3974,6 +3974,10 @@ async function edLanSet(on){
   for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,700));try{const j=await (await fetch(SG_HELPER+'/ping',{cache:'no-store'})).json();if(j.app==='saygita'&&!!j.lan===on)break}catch(e){}}
   edShow();
 }
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hstart]');if(!b)return;   /* 도우미 켜기: saygita:// (도우미가 한 번이라도 켜졌을 때 Windows 에 등록됨) → 켜질 때까지 기다렸다가 다시 읽기 */
+  b.disabled=true;b.textContent='켜는 중…';location.href='saygita://start';
+  for(let i=0;i<25;i++){await new Promise(r=>setTimeout(r,1000));try{const j=await (await fetch(SG_HELPER+'/ping',{cache:'no-store'})).json();if(j.app==='saygita'){edShow();try{sgListFill()}catch(er){}return}}catch(er){}}
+  b.disabled=false;b.textContent='▶ 도우미 켜기';alert('도우미가 켜지지 않았습니다. 바탕화면 [쎄이기타 분석 도우미]로 켜 주세요.')});
 async function edShareDir(){
   const j=await (await fetch(SG_HELPER+'/share-dir',{cache:'no-store'})).json().catch(()=>null);
   if(!j){alert('도우미에서 공유폴더 정보를 받지 못했습니다 (도우미를 새로 시작해 보세요).');return}
