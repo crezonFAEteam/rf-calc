@@ -417,6 +417,7 @@ body[data-page="edit"] #boardScroll,body[data-page="edit"] .board-bar,body[data-
 .ed-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ed-top select{min-width:220px;max-width:100%}
 .ed-imp{margin-top:6px}
+.gd-new{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;padding:7px 10px;border-radius:8px;background:#e6a23c;color:#000;font-weight:700}.gd-new .play{padding:3px 12px}
 .gd-ls{display:flex;flex-direction:column;gap:5px;max-height:72vh;overflow:auto}.gd-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}.gd-nm{flex:1 1 60%;font-weight:700}.gd-tag{font-size:.8rem;padding:1px 8px;border-radius:10px;white-space:nowrap}.gd-tag.new{background:#e6a23c;color:#000;font-weight:700}.gd-tag.no{color:var(--muted);border:1px solid var(--line)}.gd-tag.ok{color:#4caf50}.gd-d{flex-basis:100%;font-size:.8rem;color:var(--muted)}
 .ed-pick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
 .cmp-flash{animation:cmpFl 2.5s ease-out}@keyframes cmpFl{0%,45%{box-shadow:0 0 0 3px #5ee07a;background-color:color-mix(in srgb,#5ee07a 28%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
@@ -1312,7 +1313,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-10 11:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-10 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3390,7 +3391,7 @@ function lyTune(song,rec){   /* rec = 반주보정.json: syncOff(초) · lyShift
 function lySnap(song){if(!song||song._lySnap)return song;song._lySnap=1;
   const f=x=>{if(x&&typeof x.s==='number'){const r=16-((x.s%16)+16)%16;if(r>0&&r<=1.5){x.s0=x.s;x.s=Math.round(x.s+r)}}};
   (song.lyrics||[]).forEach(f);(song.lines||[]).forEach(f);return song}
-function sgLoad(song,urls){lySnap(song);
+function sgLoad(song,urls){lySnap(song);setTimeout(()=>{try{gdCheck(song)}catch(e){}},1500);
   if(!song||song.kind!=='saygita-song'){alert('곡 분석 파일(song.json)이 아닙니다.');return}
   sgPause();Object.values(SG.els).forEach(a=>{try{a.pause();URL.revokeObjectURL(a.src)}catch(e){}});
   SG.song=song;AL.gk='';SG.hq=0;SG.hqCache={};SG.orig=Object.assign({},urls);SG.hqBase=null;SG.hqWant=0;sgHqMsg('');SG.solo1=null;sgKcLoad();SG._ch=null;SG.els={};SG.ids=[];SG.mix={};SG.lk={};SG.slot=-1;SG.word=-1;SG.from=0;SG.to=-1;
@@ -6255,12 +6256,13 @@ const SG_GD_ID='195199608077-8bjtm5vn9h4ena7m4m17u34kkna07i2j.apps.googleusercon
 const GD={tok:null,exp:0,tc:null,ld:null,busy:false};
 function gdScript(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
   return GD.ld=GD.ld||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.ld=null;no(new Error('구글 연결 파일을 받지 못했습니다 (인터넷 확인)'))};document.head.appendChild(s)})}
-function gdTokOk(){if(!GD.tok){try{const o=JSON.parse(sessionStorage.getItem('sg-gdtok')||'null');if(o){GD.tok=o.t;GD.exp=o.e}}catch(e){}}return !!GD.tok&&Date.now()<GD.exp-60000}
+const GD_SC='https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
+function gdTokOk(w){if(!GD.tok){try{const o=JSON.parse(sessionStorage.getItem('sg-gdtok')||'null');if(o){GD.tok=o.t;GD.exp=o.e;GD.sc=o.s||''}}catch(e){}}return !!GD.tok&&Date.now()<GD.exp-60000&&(!w||/drive\.file/.test(GD.sc||''))}
 function gdLogin(){return new Promise((ok,no)=>{
-  GD.tc=GD.tc||google.accounts.oauth2.initTokenClient({client_id:SG_GD_ID,scope:'https://www.googleapis.com/auth/drive.readonly',callback:()=>{}});
-  GD.tc.callback=r=>{if(r.error)return no(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;try{sessionStorage.setItem('sg-gdtok',JSON.stringify({t:GD.tok,e:GD.exp}))}catch(e){}store.set('chordcalc-gdok','1');ok()};
+  GD.tc=GD.tc||google.accounts.oauth2.initTokenClient({client_id:SG_GD_ID,scope:GD_SC,callback:()=>{}});
+  GD.tc.callback=r=>{if(r.error)return no(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;GD.sc=r.scope||'';try{sessionStorage.setItem('sg-gdtok',JSON.stringify({t:GD.tok,e:GD.exp,s:GD.sc}))}catch(e){}store.set('chordcalc-gdok2','1');ok()};
   GD.tc.error_callback=e=>no(new Error(e&&e.type==='popup_closed'?'연결 창을 닫았습니다':'연결하지 못했습니다'));
-  GD.tc.requestAccessToken({prompt:store.get('chordcalc-gdok')?'':'consent'})})}
+  GD.tc.requestAccessToken({prompt:store.get('chordcalc-gdok2')?'':'consent'})})}
 async function gdApi(path,raw){const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{headers:{Authorization:'Bearer '+GD.tok}});
   if(r.status===401){GD.tok=null;try{sessionStorage.removeItem('sg-gdtok')}catch(e){}const e=new Error('다시 연결해 주세요');e.auth=1;throw e}
   if(!r.ok)throw new Error('구글 드라이브 오류 '+r.status);return raw?r:r.json()}
@@ -6271,7 +6273,32 @@ async function gdFiles(){
   const d=(await gdApi('files?'+new URLSearchParams({q:`name='${SG_GD_DIR}' and mimeType='application/vnd.google-apps.folder' and trashed=false`,fields:'files(id,modifiedTime)'}))).files||[];
   if(!d.length)throw new Error(`구글 드라이브에서 ${SG_GD_DIR} 폴더를 찾지 못했습니다`);
   let best=[];for(const x of d){const f=(await ls(x.id)).files||[];if(f.length>=best.length){best=f;fid=x.id}}
-  store.set('chordcalc-gdfid',fid);return best}
+  store.set('chordcalc-gdfid',fid);GD.files=best;GD.ft=Date.now();return best}
+async function gdGet(f,prog){const r=await gdApi('files/'+f.id+'?alt=media',1),rd=r.body.getReader(),parts=[],tot=+f.size||0;let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(prog&&tot)prog(Math.min(99,Math.floor(n*100/tot)))}
+  return new File(parts,f.name,{type:'application/zip'})}
+async function gdTake(f,file){await sgFiles([file]);
+  if(SG.song&&(SG.song.folder||SG.song.title)){const g=JSON.parse(store.get('chordcalc-gdgot')||'{}');g[f.name]=f.modifiedTime;store.set('chordcalc-gdgot',JSON.stringify(g))}}
+async function gdUpload(name,text){   /* 폰에서 고친 것 → saysay 에 바로 (PC 도우미가 찾아 반영) */
+  if(!store.get('chordcalc-gdfid'))await gdFiles();
+  const b='sgb'+Date.now(),meta={name,parents:[store.get('chordcalc-gdfid')],mimeType:'text/plain'};
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{Authorization:'Bearer '+GD.tok,'Content-Type':'multipart/related; boundary='+b},body});
+  if(r.status===401){GD.tok=null;try{sessionStorage.removeItem('sg-gdtok')}catch(e){}throw new Error('다시 연결해 주세요')}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('올리기 오류 '+r.status+(m?' '+m:''))}return r.json()}
+async function gdCheck(s){   /* 곡을 열면: 드라이브에 더 새 판이 있으면 위에 '새 판 있음 [받기]' (구글 연결된 동안) */
+  let el=sgEl('gdNew');
+  if(!el){el=document.createElement('div');el.id='gdNew';el.className='gd-new';el.hidden=true;const m=sgEl('sgMain');if(!m)return;m.parentNode.insertBefore(el,m)}
+  el.hidden=true;if(!SG_GD_ID||!s||s.quick||(!sgPhone()&&SG.helperOn)||!gdTokOk())return;
+  const n0=String(s.folder||s.title||'');if(!n0)return;
+  let fs=GD.files;if(!fs||Date.now()-(GD.ft||0)>120000){try{fs=await gdFiles()}catch(e){return}}
+  const f=fs.find(x=>x.name.replace(/(\s*\(\d+\))?\.zip$/i,'').trim()===n0);if(!f||SG.song!==s)return;
+  const got=JSON.parse(store.get('chordcalc-gdgot')||'{}');if(got[f.name]===f.modifiedTime)return;
+  const d=((await sgDB.get('songIndex'))||[]).find(x=>!x.quick&&(x.f===n0||x.title===n0));if(d&&d.at>=Date.parse(f.modifiedTime))return;
+  const x=new Date(f.modifiedTime),p=v=>String(v).padStart(2,'0');
+  el.innerHTML=`☁ 새 판 있음 (${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}) <button class="play">받기</button>`;el.hidden=false;
+  el.querySelector('button').onclick=async e=>{const b=e.target;b.disabled=true;try{const file=await gdGet(f,v=>{b.textContent=v+'%'});el.hidden=true;await gdTake(f,file)}catch(er){b.disabled=false;b.textContent='받기';alert('받지 못했습니다: '+(er.message||er))}}}
+
 async function gdOpen(){
   let box=sgEl('gdPick');if(!box){box=document.createElement('div');box.id='gdPick';box.className='ed-pick';document.body.appendChild(box)}
   box.hidden=false;gdScript().catch(()=>{});
@@ -6294,11 +6321,7 @@ async function gdOpen(){
     if(a==='in'){t.disabled=true;t.textContent='연결하는 중…';try{await gdScript();await gdLogin()}catch(er){alert(er.message||er)}return show()}
     const f=GD.list&&GD.list[+t.dataset.gdi];if(!f)return;
     GD.busy=true;const tg=t.querySelector('.gd-tag');tg.className='gd-tag new';
-    try{const r=await gdApi('files/'+f.id+'?alt=media',1),rd=r.body.getReader(),parts=[],tot=+f.size||0;let n=0;
-      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;tg.textContent='받는 중 '+(tot?Math.min(99,Math.floor(n*100/tot)):'')+'%'}
-      const file=new File(parts,f.name,{type:'application/zip'});box.hidden=true;GD.busy=false;
-      await sgFiles([file]);
-      if(SG.song&&(SG.song.folder||SG.song.title)){const g=JSON.parse(store.get('chordcalc-gdgot')||'{}');g[f.name]=f.modifiedTime;store.set('chordcalc-gdgot',JSON.stringify(g))}}
+    try{const file=await gdGet(f,x=>{tg.textContent='받는 중 '+x+'%'});box.hidden=true;GD.busy=false;await gdTake(f,file)}
     catch(er){GD.busy=false;if(er.auth)return show();alert('받지 못했습니다: '+(er.message||er));show()}};
   show();
 }
@@ -6383,6 +6406,8 @@ async function sgEdSend(){const s=SG.song;if(!s||!s.phN)return;const D=s.phD||{}
     if(s.rhyTxt){const f=String(s.rhyFile||'리듬악보 - '+(s.folder||s.title)+'.txt'),nm=/\(원곡 비교\)\.txt$/i.test(f)?f:f.replace(/\.txt$/i,'')+' (원곡 비교).txt';input={name:/^리듬악보 - /.test(nm)?nm:'리듬악보 - '+nm,text:s.rhyTxt}}}
   const name=String(s.folder||s.title).replace(/[\\/:*?"<>|]+/g,'_'),fx={kind:'saygita-phonefix',v:2,song:s.folder||s.title,title:s.title,at:new Date().toISOString(),n:s.phN,files,input},body=JSON.stringify(fx);
   const done=m=>{s.phN=0;sgEdBar();sgEdKeep();if(m)alert(m)};
+  if(SG_GD_ID&&sgPhone()){try{if(!gdTokOk(1)){await gdScript();await gdLogin()}await gdUpload(name+'.고침.txt',body);done('구글 드라이브 saysay 에 올렸습니다.\nPC가 켜져 있으면 1분쯤 뒤 반영되고, 묶음 목록에 새것으로 뜹니다.');return}
+    catch(er){if(!confirm('드라이브에 바로 올리지 못했습니다 ('+(er.message||er)+').\n공유 창으로 보낼까요?'))return}}
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);const r=await fetch(SG_HELPER+'/phone-fix',{method:'POST',body,signal:ac.signal});clearTimeout(tm);const j=await r.json();
     if(j&&j.ok){done('PC에 바로 반영했습니다.\n곡 폴더와 구글 드라이브의 zip 도 새로 만들었습니다.');return}
     if(j&&j.error){alert('PC가 반영하지 못했습니다: '+j.error);return}}catch(e){}
