@@ -1312,7 +1312,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-10 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-10 11:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3330,7 +3330,7 @@ const sgDB={open(){return new Promise((ok,no)=>{const r=indexedDB.open('saygita-
 async function sgOpen(handle){
   try{
     let dir=handle;
-    if(!dir){if(!window.showDirectoryPicker||matchMedia('(pointer:coarse)').matches){if(SG_GD_ID)gdOpen();else sgEl('sgZipIn').click();return}   /* 휴대폰: 폴더 대신 zip 파일 고르기 */dir=await window.showDirectoryPicker({id:'saygita-song',mode:'read',startIn:SG.lastDir||SG.lastAudio||'music'})}
+    if(!dir){const ph=!window.showDirectoryPicker||matchMedia('(pointer:coarse)').matches;if(SG_GD_ID&&(ph||!SG.helperOn)){gdOpen();return}if(ph){sgEl('sgZipIn').click();return}   /* 도우미 없는 PC도 드라이브 목록 */   /* 휴대폰: 폴더 대신 zip 파일 고르기 */dir=await window.showDirectoryPicker({id:'saygita-song',mode:'read',startIn:SG.lastDir||SG.lastAudio||'music'})}
     if(dir.queryPermission&&(await dir.queryPermission({mode:'read'}))!=='granted'&&(await dir.requestPermission({mode:'read'}))!=='granted')return;
     const ls=async d=>{const f={};for await(const [n,h] of d.entries())if(h.kind==='file')f[n]=h;return f};
     let files=await ls(dir);
