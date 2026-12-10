@@ -1312,7 +1312,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-10 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-10 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6251,7 +6251,7 @@ async function sgPickAudio(){
   sgFiles(await Promise.all(hs.map(h=>h.getFile())));
 }
 /* ---------- 휴대폰: 구글 드라이브 saysay 의 곡 묶음 목록 (바뀐 곡 표시 · 눌러서 바로 받기) ---------- */
-const SG_GD_ID='',SG_GD_DIR='saysay';
+const SG_GD_ID='195199608077-8bjtm5vn9h4ena7m4m17u34kkna07i2j.apps.googleusercontent.com',SG_GD_DIR='saysay';
 const GD={tok:null,exp:0,tc:null,ld:null,busy:false};
 function gdScript(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
   return GD.ld=GD.ld||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.ld=null;no(new Error('구글 연결 파일을 받지 못했습니다 (인터넷 확인)'))};document.head.appendChild(s)})}
