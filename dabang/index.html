@@ -1313,7 +1313,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-10 12:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 09:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3546,6 +3546,14 @@ function sgVol(){const anySolo=SG.ids.some(i=>SG.mix[i].solo);
   for(const i of SG.ids){const x=SG.mix[i],e=SG.els[i],v=(anySolo?x.solo:!x.mute)?Math.max(0,Math.min(2,x.vol)):0,g=SG.gn.get(e);
     e.volume=Math.min(1,v);if(g)g.gain.value=v>1?v:1}}
 /* ---------- 재생 · 동기 ---------- */
+function sgMS(){   /* 잠금 화면 · 알림창 재생 표시: 곡 이름 + 재생/정지 · 10초 앞뒤 (모든 트랙을 같이) */
+  const ms=navigator.mediaSession;if(!ms||!SG.song)return;
+  try{if(!SG.msOn||ms.metadata?.title!==(SG.song.title||'')){ms.metadata=new MediaMetadata({title:SG.song.title||'',artist:'쎄이기타',artwork:[{src:new URL('icon-192.png',location.href).href,sizes:'192x192',type:'image/png'}]})}
+    if(!SG.msOn){SG.msOn=1;const mv=d=>{const m=sgMaster();if(m)sgSeek(m.currentTime+d)};
+      const h={play:()=>{if(!SG.playing)sgPlay()},pause:()=>{if(SG.playing)sgPause()},stop:()=>{if(SG.playing)sgPause()},seekbackward:d=>mv(-((d&&d.seekOffset)||10)),seekforward:d=>mv((d&&d.seekOffset)||10),seekto:d=>{if(d&&isFinite(d.seekTime))sgSeek(d.seekTime)}};
+      for(const k in h)try{ms.setActionHandler(k,h[k])}catch(e){}}
+    ms.playbackState=SG.playing?'playing':'paused';
+    const m=sgMaster();if(m&&isFinite(m.duration)&&m.duration>0&&ms.setPositionState)ms.setPositionState({duration:m.duration,playbackRate:m.playbackRate||1,position:Math.max(0,Math.min(m.duration,m.currentTime))})}catch(e){}}
 function sgPlay(){
   sgUnlock();const m=SG.els[SG.ids[0]];if(!m)return;if(BL.playing)blStop();if(ad.playing)adStop();
   if(SG.ac&&SG.ac.state!=='running')SG.ac.resume();if(sgPitchSemi()||SG.ps)sgPitchApply();
@@ -3557,7 +3565,7 @@ function sgPlay(){
     sgKeepPitch(e);e.playbackRate=SG.rate;if(Math.abs(e.currentTime-t)>0.03)e.currentTime=t;
     e.play().catch(err=>{SG.perr[i]=(err&&err.name)||String(err)})});
   clearTimeout(SG.pchk);const t0=t;SG.pchk=setTimeout(()=>sgPlayCheck(t0),1500);
-  SG.playing=true;sgEl('sgPlay').textContent='정지';
+  SG.playing=true;sgEl('sgPlay').textContent='정지';sgMS();
   clearInterval(SG.sync);SG.sync=setInterval(sgSync,250);   /* 트랙끼리 어긋나면 맞춤 */
   if(!SG.raf)SG.raf=requestAnimationFrame(sgTick);
 }
@@ -3614,9 +3622,9 @@ function sgKeepPitch(e){const k=SG.rate!==1;if(e.preservesPitch!==k){e.preserves
 function sgPause(){
   try{folSt(document.getElementById('sgSheet'),'');folSt(document.getElementById('sgTab'),'')}catch(x){}
   Object.values(SG.els).forEach(e=>{try{e.pause()}catch(x){}});SG.playing=false;clearInterval(SG.sync);clearTimeout(SG.pchk);
-  const b=sgEl('sgPlay');if(b)b.textContent='재생';
+  const b=sgEl('sgPlay');if(b)b.textContent='재생';sgMS();
 }
-function sgSeek(t){const m=sgMaster();if(!m)return;t=Math.max(0,Math.min((m.duration||1e9)-0.05,t));SG.ids.forEach(i=>{try{SG.els[i].currentTime=t}catch(e){}});sgShowTime(t,true)}
+function sgSeek(t){const m=sgMaster();if(!m)return;t=Math.max(0,Math.min((m.duration||1e9)-0.05,t));SG.ids.forEach(i=>{try{SG.els[i].currentTime=t}catch(e){}});sgShowTime(t,true);if(SG.msOn)sgMS()}
 function sgTick(){
   SG.raf=0;const m=sgMaster();if(!m||!SG.song)return;
   const t=m.currentTime;
