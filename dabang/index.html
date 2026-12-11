@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 17:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 18:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6264,6 +6264,7 @@ async function sgFiles(fs){
       try{const M=m['목록.json']?JSON.parse(await m['목록.json'].text()):null,ins=((M&&M.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file)&&m[x.file]),pk=ins.find(x=>/\(원곡 비교\)/.test(x.file))||ins[0];   /* 폰에서도 ⚖ 원곡과 비교 (간이 분석 곡과 같은 방식) */
         if(pk){song.rhyTxt=rhyDecode(new Uint8Array(await m[pk.file].arrayBuffer())).text;song.rhyFile=pk.file}}catch(e){}if(m['보정코드.json'])try{sgFix(song,JSON.parse(await m['보정코드.json'].text()))}catch(e){}
       if(m['반주보정.json'])try{const bk=JSON.parse(await m['반주보정.json'].text());if(bk.kind==='saygita-backing'){song.backing=bk;lyTune(song,bk)}}catch(e){}
+      try{const B=song.backing&&song.backing.rhythm&&song.backing.rhythm.blocks;if(song.rhyTxt&&Array.isArray(B)&&B.length){const L=ceRhyParse(rhyNorm(song.rhyTxt,{alias:chAlias,isChord:x=>CH.test(x)}).text).filter(x=>x.chords.length),P=B.filter(b=>!b.gen).map(b=>b.s);if(P.length===L.length)song.rhyPin={v:2,g:song.tempo+':'+song.bars,k:(song.backing.rhyPin&&song.backing.rhyPin.k)||2,p:P,txt:song.rhyTxt}}}catch(e){}   /* 묶음의 악보 자리(PC · 다른 폰에서 맞춘 것)를 폰 ⚖ 비교의 📌 자리로 — 없으면 비교 창이 자동 자리로 열리고, 저장하면 맞춘 자리를 덮어씀 */
       for(const st of song.stems||[])if(m[st.file])urls[st.id]=URL.createObjectURL(m[st.file]);sgLoad(song,urls);return}
     if(sj){const song=JSON.parse(await sj.text()),urls={};for(const st of song.stems||[]){const f=fs.find(x=>x.name===st.file);if(f)urls[st.id]=URL.createObjectURL(f)}sgLoad(song,urls);return}
     const au=fs.find(f=>/^(audio|video)\//.test(f.type)||/\.(mp3|mp4|m4a|wav|webm|ogg|oga|flac|aac|mov|mkv)$/i.test(f.name));
