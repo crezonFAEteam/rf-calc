@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 18:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 18:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3076,7 +3076,8 @@ function tuTick0(){
   /* 정밀: 목표 줄 대역 신호에서 측정 (자동에서 새로 튕긴 줄이 아직 확인 전이면 앞 줄 대역으로 재지 않음) */
   let got=false;
   if(si!=null&&loud&&!atkP&&!tail&&!(TU.pend&&!manual)&&now-TU.fcAt>60){   /* 필터가 자리 잡은 뒤 */
-    TU.an2.getFloatTimeDomainData(TU.buf2);const tg=tuHz(tuMidi(si)),bw=manual?1.414:1.155,r2=tuPitchBand(TU.buf2.subarray(8192-wlen(Math.max((TU.atk||0)+250,TU.fcAt||0))),sr,tg/bw,tg*bw);   /* 자동은 ±250센트만 (옆 줄 음이 섞여도 안 잡힘) */
+    TU.an2.getFloatTimeDomainData(TU.buf2);const tg=tuHz(tuMidi(si)),bw=manual?1.414:1.155,r2=tuPitchBand(TU.buf2.subarray(8192-wlen(Math.max((TU.atk||0)+250,TU.fcAt||0))),sr,tg/bw,tg*bw);
+    if(manual&&r2){const rb=tuPitch(tuDec(TU.buf.subarray(8192-wlen(Math.max((TU.atk||0)+250,TU.fcAt||0)))),sr/2,55,470);if(rb&&rb.clar>TU.P.clarW&&Math.abs(1200*Math.log2(rb.f/(2*r2.f)))<60)r2.f=rb.f}   /* 수동: 고른 줄 범위만 보면 다른 줄 소리(예: 133Hz)를 한 옥타브 아래(66Hz · C2)로 잘못 읽음 → 넓게 잰 값이 정확히 2배면 그 값 (폰 녹음으로 확인) */   /* 자동은 ±250센트만 (옆 줄 음이 섞여도 안 잡힘) */
     if(r2&&r2.clar>TU.P.clar){got=true;TU.gotAt=now;if(!late)(TU.body=TU.body||[]).push(r2.f);   /* 잡음이 섞이면 선명도가 낮아지므로 기준을 낮추고, 대신 아래 지속성 확인으로 거름 */TU.last=now;
       if(TU.shown&&Math.abs(tuCt(r2.f,tuTM(TU.hist2)))>TU.P.newC){   /* 지금 음과 20센트 넘게 다른 값: 12번 이어질 때만 새 음 (줄감개를 많이 돌린 경우) */
         const cd=TU.cand;if(cd.length&&Math.abs(tuCt(r2.f,cd[cd.length-1]))>30)cd.length=0;cd.push(r2.f);
@@ -3119,7 +3120,7 @@ function tuShow(f,now){
   g('tuNote').textContent=nn(near);g('tuOct').textContent=String(Math.floor(near/12)-1);
   g('tuHz').textContent=f.toFixed(2)+' Hz  ·  목표 '+(6-si)+'번 줄 '+tuName(target)+' '+tuHz(target).toFixed(2)+' Hz';
   g('tuCents').textContent=far?'':((Math.round(c)>0?'+':Math.round(c)<0?'−':'')+Math.abs(Math.round(c))+' 센트');
-  g('tuMsg').textContent=far?(TU.mode==='manual'?`${6-si}번 줄 ${tuName(target)}과 많이 다릅니다 (지금 ${tuName(near)})`:'음이 많이 벗어났습니다')
+  g('tuMsg').textContent=far?(TU.mode==='manual'?`${6-si}번 줄 ${tuName(target)}과 많이 다릅니다 (지금 ${tuName(near)}) — 다른 줄을 튕겼다면 [자동]으로`:'음이 많이 벗어났습니다')
     :lock?'맞았습니다 ✓ (고정)':ok?'거의 맞음 — 그대로 잠깐…':Math.abs(c)<10?(c<0?'아주 조금 낮음 — 살짝 조이세요 ↑':'조금 높음 — 목표보다 살짝 아래로 풀었다가 조여서 맞추세요 ↓↑'):(c<0?'낮음 — 줄을 조이세요 ↑':'높음 — 목표보다 아래로 풀었다가 조여서 맞추세요 ↓↑');
   g('tuMsg').className='tu-msg'+(lock?' ok':ok?' near':'');
   tuNeedle(far?(c<0?-50:50):c,ok&&!far);tuFine(far?null:c,lock);
