@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 16:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 17:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4798,7 +4798,7 @@ function ceRhyPlace(){
     {let q=floor;for(let i=(runs.length?runs[runs.length-1][1]:0);i<R.lines.length;i++){pos[i]=q;q+=lenS(i)}}   /* 후주 */
     if(extra.length){extra.forEach(([C,a])=>{R.lines.push(C);pos.push(a)});const ord=R.lines.map((L,i)=>i).sort((a,b)=>pos[a]-pos[b]);R.lines=ord.map(i=>R.lines[i]);const p2=ord.map(i=>pos[i]);pos.length=0;p2.forEach(x=>pos.push(x))}
     if(runs.length){R.pos=pos.map(x=>x/16);R.st=pos[0]||0;R.method='📏 잔잔 그대로 (노래 구간은 숫자 그대로 · 전주 · 간주만 원곡에 맞춤)';ceRhyTrim(R)}}
-  {const P0=ceRhyPin({file:R.file,lines:L0}),P=P0&&!(R.kForce&&P0.k&&P0.k!==R.kForce)?P0:null;if(P){R.lines=L0;R.reps=[];   /* 📌 저장한 자리 그대로 (자동 자리 찾기 결과 대신) */
+  {const L1=L0.filter(L=>!L.rep),P0=ceRhyPin({file:R.file,lines:L1}),P=P0&&!(R.kForce&&P0.k&&P0.k!==R.kForce)?P0:null;if(P){R.lines=L1;R.reps=[];   /* L0 에 '간주 되풀이' 줄이 끼어들 수 있음 → 빼고 비교 (안 빼면 줄 수가 달라 📌 자리를 버림) */   /* 📌 저장한 자리 그대로 (자동 자리 찾기 결과 대신) */
     R.lines.forEach(L=>{if(L.trim&&L.full){L.chords=L.full.map(c=>({...c}))}L.full=null;L.trim=false;L.gone=false;if(L.sc&&L.sc!==1)L.chords.forEach(c=>c.len/=L.sc);L.sc=0;if(L.half)L.chords.forEach(c=>c.len*=2);L.half=false;L.nl=L.chords.map(c=>c.len).join(' ')});
     R.k=P.k||R.k||2;let pe=0;R.pos=R.lines.map((L,i)=>{const a=P.p[i]!=null?P.p[i]:pe;pe=a+L.chords.reduce((x,c)=>x+c.len,0)*R.k;return a/16});R.pinned=true;R.pin=P;R.method='📌 비교 창에서 맞춘 자리';ceRhyTrim(R)}}
   R.mv=null;{const m=(CE.mvMem&&CE.mvMem.file===R.file&&CE.mvMem.m)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyMv)||null;   /* 경계 자세히에서 옮긴 노래 줄 */
