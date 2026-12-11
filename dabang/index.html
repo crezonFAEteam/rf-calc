@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 14:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5890,12 +5890,13 @@ function sgRhyFlow(mode){
   const f=ws.findIndex(x=>x.length),l=ws.length-1-[...ws].reverse().findIndex(x=>x.length);
   const sec=seg.map((g,i)=>{if(ws[i].length)return '';if(f<0)return '';if(i<f)return i===0?'(전주)':'';if(i>l)return i===l+1?'(후주)':'';
     let a=i;while(a>0&&!ws[a-1].length)a--;let b=i;while(b<seg.length-1&&!ws[b+1].length)b++;return a===i&&seg[b].e-seg[a].s>=64?'(간주)':''});
-  const hp=sgHarp(),hpl=seg.map((g,i)=>hp&&!ws[i].length?hp.notes.map((n,ni)=>({n,ni})).filter(x=>x.n.s>=g.s-0.5&&x.n.s<g.e-0.5).map(x=>`<i class="rz-hp" data-hn="${x.ni}">${harpLab(hp.m[x.n.p],x.n.p)+(mode==='sheet'?`<small class="rz-sol">${sgSolf(x.n.p)}</small>`:'')}</i>`).join(''):'');   /* 하모니카: 노래 없는 칸에 구멍 번호 (코드 · 가사 보기와 같게) */
+  const hp=sgHarp(),hpl=seg.map((g,i)=>{if(!hp)return '';const lastE=ws[i].length?Math.max(...ws[i].map(x=>+(W[x.k]&&W[x.k].e)||1e9)):-1;   /* 가사 있는 칸도 노래가 끝난 뒤 나오는 하모니카는 씀 (예: '요?' 뒤 바로 간주) */
+    return hp.notes.map((n,ni)=>({n,ni})).filter(x=>x.n.s>=g.s-0.5&&x.n.s<g.e-0.5&&(lastE<0||(x.n.t!=null?x.n.t:sgTime(x.n.s))>lastE+0.15)).map(x=>`<i class="rz-hp" data-hn="${x.ni}">${harpLab(hp.m[x.n.p],x.n.p)+(mode==='sheet'?`<small class="rz-sol">${sgSolf(x.n.p)}</small>`:'')}</i>`).join('')});   /* 하모니카: 노래 없는 칸(또는 노래 끝난 뒤)에 구멍 번호 */
   const rows=[[]];let li=0;
   seg.forEach((g,i)=>{if(br&&li<LS.length&&LS[li]<=g.s+2&&rows[rows.length-1].length){rows.push([])}while(li<LS.length&&LS[li]<=g.s+2)li++;
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
     const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.round((g.e-g.s)/2);
-    const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]?' ':'')+hpl[i]:'');
+    const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
   el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
