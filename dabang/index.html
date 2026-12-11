@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 15:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 15:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4018,9 +4018,13 @@ function edPasteRhy(song,pre,pnm,ref){
       <p class="pk-sum">코드 줄 / 가사 줄(또는 [전주] 같은 구간 이름) / 길이 숫자 줄(4 = 반 마디, 8 = 한 마디)을 묶음마다 빈 줄로 나눠 붙여넣으세요. Ema9 = Em add9.</p>
       <textarea class="ed-paste" spellcheck="false" placeholder="G     D        Ema9 G      D          Ema9&#10; 그대 보내고 멀리    가을 새와 작별하듯&#10;4 4 8 4 4 8"></textarea>
       <div class="pk-bar">파일 이름 <input type="text" class="ed-pname" value="${esc(pnm||song+' 붙여넣기')}"> .txt <span class="pk-sum ed-pinfo"></span></div>
+      <div class="pk-bar ce-bar-tools ed-pbar" hidden></div>
       <div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">취소</button><button class="play" data-pk="ok">저장</button></div></div>`;
-    const ta=box.querySelector('textarea'),info=box.querySelector('.ed-pinfo');
-    const chk=()=>{const L=ceRhyParse(ta.value).filter(x=>x.chords.length);info.textContent=ta.value.trim()?(L.length?`읽힌 묶음 ${L.length}개 · 가사 줄 ${L.filter(x=>x.ly).length}개`:'코드 줄을 찾지 못했습니다'):'';return L.length};
+    const ta=box.querySelector('textarea'),info=box.querySelector('.ed-pinfo'),pb=box.querySelector('.ed-pbar');let songB=0;
+    const bars=()=>{if(!songB||!ta.value.trim()){pb.hidden=true;return}let u=0;try{u=rhyNorm(ta.value,{alias:chAlias,isChord:x=>CH.test(x)}).units||0}catch(er){}if(!u){pb.hidden=true;return}   /* 박자 확인: 숫자 합 ÷ 8 = 마디 (1배) */
+      const rhyB=u/8;pb.hidden=false;pb.innerHTML='박자 '+[[1,'½배'],[2,'1배'],[4,'2배']].map(([k,l])=>{const n=Math.round(rhyB*k/2),r=rhyB*k/2/songB,ok=r>=0.85&&r<=1.15;return `<span class="ghost sm" style="display:inline-block;padding:2px 10px;border:1px solid #ccc;border-radius:14px${ok?';background:#d99a2b;color:#fff;border-color:#d99a2b':''}">${l} ${n}마디${ok?' ✓':''}</span>`}).join(' ')+` <span class="mt">/ 곡 ${songB}마디 · ✓ = 곡 길이와 맞음</span>`};
+    fetch(SG_HELPER+'/song/'+encodeURIComponent(song)+'/'+encodeURIComponent('출력')+'/'+encodeURIComponent('음원분석')+'/song.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{songB=+(j&&j.bars)||0;bars()}).catch(()=>{});
+    const chk=()=>{const L=ceRhyParse(ta.value).filter(x=>x.chords.length);info.textContent=ta.value.trim()?(L.length?`읽힌 묶음 ${L.length}개 · 가사 줄 ${L.filter(x=>x.ly).length}개`:'코드 줄을 찾지 못했습니다'):'';bars();return L.length};
     if(pre){ta.value=pre;chk()}
     ta.addEventListener('input',chk);setTimeout(()=>ta.focus(),50);
     const done=v=>{box.hidden=true;box.innerHTML='';res(v)};
