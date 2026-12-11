@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 16:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 16:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5926,7 +5926,7 @@ function sgHpGrp(hp){   /* 하모니카: 앞 음이 끝나자마자 같은 음�
 function sgHpTl(hp,ni){const v=sgHpGrp(hp)[ni];return v&&v.tl?`<span class="hp-tl">${' ~'.repeat(v.tl)}</span>`:''}
 function sgHpHm(hp,ni){const v=sgHpGrp(hp)[ni];return v&&v.m&&v.m.length?` data-hm="${v.m.join(' ')}"`:''}
 function sgHpSkip(hp,ni){const v=sgHpGrp(hp)[ni];return !!(v&&v.skip!=null)}
-function sgSolf(p){return ['도','도#','레','미♭','미','파','파#','솔','라♭','라','시♭','시'][mod(p-sgKey0()-(SG.kc.t||0))]}   /* 하모니카 음 → 계명 (곡 키의 도 기준, 조옮김 따라감) */
+function sgSolf(p){return ['도','도#','레','미♭','미','파','파#','솔','라♭','라','시♭','시'][mod(p-((sgSolf.h=sgHarp())?sgSolf.h.k:sgKey0()+(SG.kc.t||0)))]}   /* 하모니카 음 → 계명 (하모니카 키의 도 = 4번 불기 기준: 4 도 · 4' 레 · 5 미 · 5' 파 · 6 솔 · 6' 라 · 7' 시 · 7 도) */
 function sgHpMark(root,t){const hp=sgHarp();if(!hp||!document.querySelector(root+' .rz-hp'))return;hp.notes.forEach((n,ni)=>{const e=n.t!=null?n.t:sgTime(n.s);if(e<=t+0.05&&t<e+Math.max(0.25,sgTime(n.s+n.d)-sgTime(n.s))){const x=document.querySelector(`${root} i[data-hn="${ni}"],${root} i[data-hm~="${ni}"]`);if(x)x.classList.add('now')}})}
 function sgMark(t){
   const s=SG.song,sl=SG.slot;
