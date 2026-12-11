@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 14:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-11 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6287,14 +6287,14 @@ const GD={tok:null,exp:0,tc:null,ld:null,busy:false};
 function gdScript(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
   return GD.ld=GD.ld||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.ld=null;no(new Error('구글 연결 파일을 받지 못했습니다 (인터넷 확인)'))};document.head.appendChild(s)})}
 const GD_SC='https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
-function gdTokOk(w){if(!GD.tok){try{const o=JSON.parse(sessionStorage.getItem('sg-gdtok')||'null');if(o){GD.tok=o.t;GD.exp=o.e;GD.sc=o.s||''}}catch(e){}}return !!GD.tok&&Date.now()<GD.exp-60000&&(!w||/drive\.file/.test(GD.sc||''))}
+function gdTokOk(w){if(!GD.tok){try{const o=JSON.parse(localStorage.getItem('sg-gdtok')||'null');if(o){GD.tok=o.t;GD.exp=o.e;GD.sc=o.s||''}}catch(e){}}return !!GD.tok&&Date.now()<GD.exp-60000&&(!w||/drive\.file/.test(GD.sc||''))}
 function gdLogin(){return new Promise((ok,no)=>{
   GD.tc=GD.tc||google.accounts.oauth2.initTokenClient({client_id:SG_GD_ID,scope:GD_SC,callback:()=>{}});
-  GD.tc.callback=r=>{if(r.error)return no(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;GD.sc=r.scope||'';try{sessionStorage.setItem('sg-gdtok',JSON.stringify({t:GD.tok,e:GD.exp,s:GD.sc}))}catch(e){}store.set('chordcalc-gdok2','1');ok()};
+  GD.tc.callback=r=>{if(r.error)return no(new Error(r.error));GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;GD.sc=r.scope||'';try{localStorage.setItem('sg-gdtok',JSON.stringify({t:GD.tok,e:GD.exp,s:GD.sc}))}catch(e){}store.set('chordcalc-gdok2','1');ok()};
   GD.tc.error_callback=e=>no(new Error(e&&e.type==='popup_closed'?'연결 창을 닫았습니다':'연결하지 못했습니다'));
   GD.tc.requestAccessToken({prompt:store.get('chordcalc-gdok2')?'':'consent'})})}
 async function gdApi(path,raw){const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{headers:{Authorization:'Bearer '+GD.tok}});
-  if(r.status===401){GD.tok=null;try{sessionStorage.removeItem('sg-gdtok')}catch(e){}const e=new Error('다시 연결해 주세요');e.auth=1;throw e}
+  if(r.status===401){GD.tok=null;try{localStorage.removeItem('sg-gdtok')}catch(e){}const e=new Error('다시 연결해 주세요');e.auth=1;throw e}
   if(!r.ok)throw new Error('구글 드라이브 오류 '+r.status);return raw?r:r.json()}
 async function gdFiles(){
   let fid=store.get('chordcalc-gdfid');
@@ -6314,7 +6314,7 @@ async function gdUpload(name,text){   /* 폰에서 고친 것 → saysay 에 바
   const b='sgb'+Date.now(),meta={name,parents:[store.get('chordcalc-gdfid')],mimeType:'text/plain'};
   const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
   const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',headers:{Authorization:'Bearer '+GD.tok,'Content-Type':'multipart/related; boundary='+b},body});
-  if(r.status===401){GD.tok=null;try{sessionStorage.removeItem('sg-gdtok')}catch(e){}throw new Error('다시 연결해 주세요')}
+  if(r.status===401){GD.tok=null;try{localStorage.removeItem('sg-gdtok')}catch(e){}throw new Error('다시 연결해 주세요')}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('올리기 오류 '+r.status+(m?' '+m:''))}return r.json()}
 async function gdCheck(s){   /* 곡을 열면: 드라이브에 더 새 판이 있으면 위에 '새 판 있음 [받기]' (구글 연결된 동안) */
   let el=sgEl('gdNew');
@@ -6329,13 +6329,15 @@ async function gdCheck(s){   /* 곡을 열면: 드라이브에 더 새 판이 �
   el.innerHTML=`☁ 새 판 있음 (${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}) <button class="play">받기</button>`;el.hidden=false;
   el.querySelector('button').onclick=async e=>{const b=e.target;b.disabled=true;try{const file=await gdGet(f,v=>{b.textContent=v+'%'});el.hidden=true;await gdTake(f,file)}catch(er){b.disabled=false;b.textContent='받기';alert('받지 못했습니다: '+(er.message||er))}}}
 
+setTimeout(()=>{try{if(SG_GD_ID&&store.get('chordcalc-gdok2'))gdScript().catch(()=>{})}catch(e){}},2500);   /* 미리 받아 둠 (단추 누를 때 바로 연결되게) */
 async function gdOpen(){
   let box=sgEl('gdPick');if(!box){box=document.createElement('div');box.id='gdPick';box.className='ed-pick';document.body.appendChild(box)}
   box.hidden=false;gdScript().catch(()=>{});
+  if(!gdTokOk()&&store.get('chordcalc-gdok2')&&window.google&&google.accounts&&google.accounts.oauth2&&!GD.autoP){GD.autoP=gdLogin().catch(()=>{}).finally(()=>{GD.autoP=null;show()})}   /* 전에 허용했으면 묶음 단추 누를 때 바로 다시 연결 (구글 창이 잠깐 떴다 닫힘) */
   const p=n=>String(n).padStart(2,'0'),dd=t=>{const x=new Date(t);return `${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`};
   const frame=(body)=>{box.innerHTML=`<div><div class="pk-bar"><b>☁ ${SG_GD_DIR} 곡 묶음</b><span style="flex:1"></span><button class="ghost sm" data-gd="re">새로고침</button><button class="ghost sm" data-gd="x">닫기</button></div><div class="gd-ls">${body}</div><div class="pk-bar"><button class="ghost sm" data-gd="dev">기기에서 고르기</button></div></div>`};
   const show=async()=>{
-    if(!gdTokOk()){frame(`<button class="play" data-gd="in">구글 드라이브 연결</button>`);return}
+    if(!gdTokOk()){frame(GD.autoP?'<p class="pk-sum">구글 드라이브 연결하는 중…</p>':`<button class="play" data-gd="in">구글 드라이브 연결</button>`);return}
     frame('<p class="pk-sum">목록 받는 중…</p>');
     try{const fs=await gdFiles(),got=JSON.parse(store.get('chordcalc-gdgot')||'{}'),idx=((await sgDB.get('songIndex'))||[]).filter(x=>!x.quick);
       const st=f=>{const n=f.name.replace(/(\s*\(\d+\))?\.zip$/i,'').trim(),d=idx.find(x=>x.f===n||x.title===n);if(!d)return 'no';return got[f.name]===f.modifiedTime||d.at>=Date.parse(f.modifiedTime)?'ok':'new'};
