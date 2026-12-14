@@ -1317,7 +1317,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 13:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5900,6 +5900,7 @@ function sgRhyFlow(mode){
   const RE=RB&&s.backing.rhythm.man?Math.max(0,...RB.filter(b=>!b.gen).map(b=>b.e)):0,end=RE>0&&RE<tot?RE:tot;   /* 입력 리듬악보 곡: 마지막 줄에서 끝 (뒤는 음원 코드로 채우지 않음) */
   let seg=C.filter(c=>c.s<end).map((c,i,A)=>({s:c.s,e:i+1<A.length?A[i+1].s:end,n:c.name}));if(seg[0].s>0)seg.unshift({s:0,e:seg[0].s,n:''});seg=seg.reduce((o,g)=>{const q=o[o.length-1];if(q&&q.n===g.n)q.e=g.e;else o.push({...g});return o},[]);   /* 같은 코드가 이어지면 하나로 */
   {const o=[],mn=br?1:8;seg.forEach(g=>{let a=g.s;LS.filter(x=>x>g.s&&x<g.e).forEach(x=>{const xx=br?Math.floor(x/4)*4:Math.round(x);if(xx-a>=mn&&g.e-xx>=mn){o.push({...g,s:a,e:xx});a=xx}});o.push({...g,s:a})});seg=o}   /* 가사 줄이 코드 가운데서 시작하면 그 박에서 나눔 (같은 코드가 줄을 넘어 이어져도 줄 끝 · 다음 줄 첫 칸을 따로) */
+  {const inB=x=>Array.isArray(RB)&&RB.some(b=>!b.gen&&x>=b.s&&x<b.e),o=[];seg.forEach(g=>{const q=o[o.length-1];if(g.e-g.s<4&&q&&(!inB(g.s)||g.n===q.n)){q.e=g.e;return}if(q&&q.e-q.s<4&&o.length===1&&!q.n){g={...g,s:q.s};o.pop()}o.push({...g})});if(o.length>1&&o[0].e-o[0].s<4){o[1].s=o[0].s;o.shift()}seg=o}   /* 리듬악보 줄 사이 1박보다 짧은 틈(음원 코드로 채워진 것)은 앞 코드에 합침 — 숫자 1 · 0.5 가 안 나오게 (리듬악보 코드는 그대로) */
   const ws=seg.map(()=>[]),at=p=>seg.findIndex(g=>p>=g.s-0.5&&p<g.e-0.5);W.forEach((w,k)=>{const ls=LS.find(x=>w.s>=x-4&&w.s<x),p=ls!=null?ls:w.s;const i=at(p);   /* 줄 첫 낱말이 1박 안쪽 앞(못갖춘마디)이면 그 줄 칸에 */if(i<0)return;
     const ch=[...String(w.w)];if(!Array.isArray(w.y)||w.y.length!==ch.length){ws[i].push({k,t:w.w});return}   /* 낱말 가운데서 코드가 바뀌면 그 글자부터 다음 칸 (원곡 비교와 같게) */
     let cur=i,t='';ch.forEach((c,j)=>{const n=j?Math.max(cur,at(w.y[j])):i;if(n!==cur&&n>=0){if(t)ws[cur].push({k,t});t='';cur=n}t+=c});if(t)ws[cur].push({k,t})});
@@ -5911,7 +5912,7 @@ function sgRhyFlow(mode){
   const rows=[[]];let li=0;
   seg.forEach((g,i)=>{if(br&&li<LS.length&&LS[li]<=g.s+2&&rows[rows.length-1].length){rows.push([])}while(li<LS.length&&LS[li]<=g.s+2)li++;
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
-    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.round((g.e-g.s)/2);
+    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
     const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
