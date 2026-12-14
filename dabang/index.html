@@ -1316,7 +1316,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 10:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 10:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5619,6 +5619,7 @@ function sgRender(){
       const In=P.firstElementChild,K=sgEl('sgKey'),X=document.querySelector('#p-song .sg-mixset');
       if(K&&K.parentElement!==In)In.appendChild(K);if(X&&X.parentElement!==In)In.appendChild(X);
       const zz=V.querySelector('[data-sgzzc]');if(zz){In.querySelectorAll('[data-sgzzc]').forEach(x=>x.remove());zz.classList.add('sg-trkzz');In.appendChild(zz)}
+      const nb=V.querySelector('[data-sgnum]');if(nb){In.querySelectorAll('[data-sgnum]').forEach(x=>x.remove());nb.classList.add('sg-trkzz');In.appendChild(nb)}   /* 박자 숫자 켜기/끄기 = 색상 옆 */
       if(!V.querySelector('[data-sgtrk="1"]')){const b=document.createElement('button');b.className='ghost sm sg-zzbtn';b.dataset.sgtrk='1';b.textContent='🎚 트랙';V.appendChild(b)}
       V.querySelector('[data-sgtrk="1"]').setAttribute('aria-pressed',String(!P.hidden));
       {const O=sgEl('sgOpen');if(O&&O.parentElement!==V){O.classList.add('sm');V.appendChild(O)}}   /* 묶음 = 둘째 줄 (곡 고르기는 한 줄 전체) */
