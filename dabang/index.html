@@ -1314,7 +1314,7 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-11 18:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 09:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3578,6 +3578,8 @@ function sgPlay(){
    ② 보통 빠르기(1배)에서는 음높이 유지(시간 늘이기 엔진)를 끄고 단순 재생 속도만 바꿈 — 엔진이 켜졌다 꺼졌다 하면 '틱틱' 소리 */
 function sgSync(){
   const m=sgMaster();if(!m||m.paused||m.seeking)return;const mt=m.currentTime;
+  if(SG.ac&&SG.ac.state!=='running'&&SG.ids.some(i=>SG.routed.has(SG.els[i]))&&Date.now()-(SG.acRs||0)>800){SG.acRs=Date.now();SG.ac.resume().catch(()=>{});sgDg('eng')}   /* 소리 엔진(키 바꾸기 · 음량 키움)이 중간에 잠들면 화면은 가는데 소리만 끊김 → 깨움 */
+  if(!SG.solo1&&Date.now()-(SG.revT||0)>1000){const ids=SG.ids.slice(1).filter(i=>{const e=SG.els[i];return e&&e.paused&&!e.ended&&mt<(e.duration||1e9)-0.5});if(ids.length){SG.revT=Date.now();ids.forEach(i=>{const e=SG.els[i];try{e.currentTime=mt;e.playbackRate=SG.rate;e.play().catch(()=>{})}catch(er){}});sgDg('wait','멈춘 트랙 다시')}}   /* 트랙 하나가 혼자 멈추면(버퍼 · 기기 사정) 다시 틀기 — 원곡(기본 끔)만 돌면 시간만 가고 무음 */
   SG.ids.slice(1).forEach(i=>{const e=SG.els[i];if(e.paused||e.seeking)return;const d=e.currentTime-mt,ad=Math.abs(d);
     const on=e.playbackRate!==SG.rate;let r=SG.rate;
     if(ad>0.4){e.currentTime=mt;sgDg('seek')}else if(ad>(on?0.01:0.05))r=SG.rate*(d>0?0.99:1.01);
