@@ -1317,7 +1317,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 12:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 13:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4228,7 +4228,9 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
     box.onchange=e=>{if(e.target.matches('[data-cmppick]')){const f=e.target.value;done(false);setTimeout(()=>edRhyCompare(song,f),0);return}if(e.target.matches('[data-cmpf]')){onlyDiff=e.target.checked;draw()}if(e.target.matches('[data-cmplp]'))loop=e.target.checked;if(e.target.matches('[data-cmphp]'))sgHpSet(e.target.checked)};
     box.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.closest('.cmp-blk[data-sd]');if(!b||box.hidden||!b.getClientRects().length)return;   /* 숨긴 칸의 글은 줄바꿈이 사라져 읽힘 → 무시 */const ix=+b.dataset.ix,arr=b.dataset.sd==='L'?L:Rb;
       {const nx=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.cmp-blk[data-sd]');refocus=nx?{sd:nx.dataset.sd,ix:nx.dataset.ix}:null}
-      const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}snap();if(ls.length){if(b.dataset.sd==='L')reLen(ix,arr[ix],ls);arr[ix]=ls}else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
+      const ls=b.innerText.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());if(!arr[ix]){refocus=null;return}if(ls.join('\n')===arr[ix].join('\n')){refocus=null;return}snap();const G=[];if(b.dataset.sd==='L')ls.forEach(l=>{const c=G[G.length-1];if(!c||(kind(l)==='c'&&c.some(x=>kind(x)==='c')&&kind(c[c.length-1])!=='c'))G.push([l]);else c.push(l)});   /* 왼쪽 칸에 코드 줄을 더 써넣으면 새 묶음으로 (앞 묶음 바로 뒤 자리) */
+      if(G.length>1){reLen(ix,arr[ix],G[0]);arr[ix]=G[0];let pe=LR[ix]?LR[ix].e:null;G.slice(1).forEach((g,j)=>{const n=pe!=null&&g.some(isCh)?{s:pe,e:pe+bLen(g)}:null;L.splice(ix+1+j,0,g);LR.splice(ix+1+j,0,n);if(n)pe=n.e});buildRight();vnToast(`새 묶음 ${G.length-1}개를 아래에 넣음 — ▶ 로 들어 보고 ⇆ 로 자리 맞추기`,2500)}
+      else if(ls.length){if(b.dataset.sd==='L')reLen(ix,arr[ix],ls);arr[ix]=ls}else{arr.splice(ix,1);(b.dataset.sd==='L'?LR:RR).splice(ix,1)}setTimeout(draw,0)});
     box.onclick=async e=>{const t=e.target.closest('[data-pk],[data-cmpu],[data-cmpx],[data-cmpr],[data-cmped],[data-cmpok],[data-cmpp],[data-cmpv],[data-cmprot],[data-cmpn],[data-cmpd],[data-cmpg],[data-cmpundo],[data-cmpch],[data-cmpj],[data-cmpk]');if(!t)return;
       if(t.dataset.cmpk){const k=+t.dataset.cmpk;if(k===(CE.rhy.k||2))return;if(UH.length&&!confirm('고친 것이 없어집니다. 박자를 바꿀까요?'))return;KF=k;CE.rhy.kForce=k;CE.rhy.lines.forEach(L=>{delete L.lw});ceRhyPlace();UH=[];await ready();return}
       if(t.dataset.cmpj!=null){if(!PL)return;const a=(pairs[PL.k]||[])[0];if(a==null||!LR[a])return;au.currentTime=scTime(CE.song,LR[a].s+(LR[a].pk||0)+(+t.dataset.cmpj));if(au.paused){if(Q)sgCmpLoud(au);au.play().catch(()=>{})}return}
