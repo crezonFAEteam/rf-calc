@@ -781,6 +781,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .rz.jz.zzc .rz-t.rzp{background:rgba(190,190,205,.38)}
 #p-song .rz.jz.zzc .rz-t.now{background:linear-gradient(90deg,rgba(190,190,205,.38) var(--p,0%),rgba(70,90,230,.5) var(--p,0%))!important}
 .rz.jz.zzc .rz-n{color:#c3c3c9}
+.rz-nonum .rz .rz-n,.rz-nonum .rz.jz .rz-n{display:none!important}   /* 박자 숫자 숨김: 가사 전체를 촘촘하게 */
 /* 리듬악보 전체 화면 (오른쪽 위 화살표) */
 .rz-fsbar{position:sticky;top:4px;z-index:6;display:flex;justify-content:flex-end;gap:6px;height:0;overflow:visible;pointer-events:none}
 .rz-fsbar button{pointer-events:auto;min-height:0;margin:0;width:34px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,60,.75);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer}
@@ -1314,7 +1315,8 @@ let actx=null;
 /* iOS(아이패드 · 아이폰): 무음 모드에서는 웹 오디오 소리가 꺼짐 (조율기에서 마이크를 켜면 '녹음+재생' 모드라 소리가 났던 것)
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
-const APP_VER='2026-12-14 09:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
+const APP_VER='2026-12-14 10:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5603,7 +5605,7 @@ function sgRender(){
   const views=((s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks)||(s.chords&&s.chords.length)?[['rhythm','📜 리듬악보']]:[]).concat([['sheet','코드 · 가사']]).concat(s.backing&&!s.quick?[['final','🎸 최종 반주 TAB']]:[]).concat(Object.entries(s.parts||{}).filter(([k,p])=>p.kind!=='harmonica').map(([k,p])=>[k,p.name.split(' — ')[0]+' TAB']));   /* 하모니카는 노래와 같이 불지 않으므로 코드 · 가사 보기의 노래 없는 마디에 */
   if(!views.some(v=>v[0]===SG.view))SG.view=views[0][0];
   {const O=sgEl('sgOpen'),T=document.querySelector('#p-song .sg-top');if(O&&T&&sgEl('sgViews').contains(O))T.appendChild(O)}   /* 묶음 단추는 다시 그리기 전에 빼 둠 */
-  sgEl('sgViews').innerHTML=`<select class="sg-vpick" data-sgvsel="1" aria-label="악보 고르기">${views.map(([k,l])=>`<option value="${k}"${SG.view===k?' selected':''}>${esc(l)}</option>`).join('')}</select>`+`<button class="ghost sm sg-zzbtn sg-csbtn" data-cs="${SG.cstrip?'0':'1'}" aria-pressed="${SG.cstrip}" title="코드 모양 띠 보이기/숨기기">🎸 플레이</button><button class="ghost sm sg-zzbtn" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')!=='0'}" title="잔잔 색 켜기/끄기">🎨 잔잔 색</button>`+(s.quick&&!sgPhone()?`<button class="ghost sm" data-sgrequick="1" title="지금 열린 음원을 간이 분석으로 새로 (넣은 리듬악보는 다시 맞춤)">↻ 다시 분석</button><button class="ghost sm" data-sgrhyin="1" title="리듬악보(코드 줄 · 가사 줄 · 길이 숫자 줄)를 넣으면 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로">📜 리듬악보 ${s.rhyTxt?'다시 넣기':'넣기'}</button>${s.rhyTxt?`<button class="ghost sm" data-sgrhycmp="1" title="넣은 리듬악보 ↔ 간이 분석 원곡 코드를 나란히 비교 · 고치기 (PC 없이)">⚖ 원곡과 비교</button>`:''}${s.rhyTxt?'<button class="ghost sm" data-sgrhyout="1" title="리듬악보를 빼고 간이 분석 코드로">빼기</button>':''}${s.rhyInfo?`<span class="mt" style="margin-left:6px">${esc(s.rhyInfo)}</span>`:''}`:'');
+  sgEl('sgViews').innerHTML=`<select class="sg-vpick" data-sgvsel="1" aria-label="악보 고르기">${views.map(([k,l])=>`<option value="${k}"${SG.view===k?' selected':''}>${esc(l)}</option>`).join('')}</select>`+`<button class="ghost sm sg-zzbtn sg-csbtn" data-cs="${SG.cstrip?'0':'1'}" aria-pressed="${SG.cstrip}" title="코드 모양 띠 보이기/숨기기">🎸 플레이</button><button class="ghost sm sg-zzbtn" data-sgzzc="1" aria-pressed="${store.get('chordcalc-zzc')!=='0'}" title="잔잔 색 켜기/끄기">🎨 잔잔 색</button><button class="ghost sm sg-zzbtn" data-sgnum="1" aria-pressed="${store.get('chordcalc-rznum')!=='0'}" title="박자 숫자 보이기/숨기기">🔢 박자</button>`+(s.quick&&!sgPhone()?`<button class="ghost sm" data-sgrequick="1" title="지금 열린 음원을 간이 분석으로 새로 (넣은 리듬악보는 다시 맞춤)">↻ 다시 분석</button><button class="ghost sm" data-sgrhyin="1" title="리듬악보(코드 줄 · 가사 줄 · 길이 숫자 줄)를 넣으면 간이 분석한 박자에 맞춰 코드 · 가사 · 타이밍을 리듬악보대로">📜 리듬악보 ${s.rhyTxt?'다시 넣기':'넣기'}</button>${s.rhyTxt?`<button class="ghost sm" data-sgrhycmp="1" title="넣은 리듬악보 ↔ 간이 분석 원곡 코드를 나란히 비교 · 고치기 (PC 없이)">⚖ 원곡과 비교</button>`:''}${s.rhyTxt?'<button class="ghost sm" data-sgrhyout="1" title="리듬악보를 빼고 간이 분석 코드로">빼기</button>':''}${s.rhyInfo?`<span class="mt" style="margin-left:6px">${esc(s.rhyInfo)}</span>`:''}`:'');
   {const v=sgEl('sgViews');if(v)v.classList.add('sg-vsel')}   /* 악보 고르기 = 악보 칸 머리 */
   {const M=sgEl('sgMeta'),S=sgEl('sgSet');if(M&&S&&M.parentElement.tagName==='SUMMARY')S.querySelector('summary').after(M)}   /* 템포 · 마디 · 코드 = 펼친 칸 안 (제목 줄은 제목만) */
   {const L=sgEl('sgList'),O=sgEl('sgOpen'),Q=sgEl('sgQList'),F=sgEl('sgFileBtn');if(L&&O&&!L.parentElement.querySelector('.sg-brk')){L.after(O);const br=document.createElement('span');br.className='sg-brk';O.after(br);if(Q)br.after(Q);if(Q&&F)Q.after(F)}if(F)F.classList.toggle('ph-hide',sgPhone());sgListDate()}
@@ -6056,6 +6058,7 @@ document.getElementById('p-song').addEventListener('click',e=>{
   if(b.id==='sgOpen')return sgOpen();
   if(b.dataset.sgrz){SG.rz[b.dataset.m==='sheet'?'sheet':'flow']=b.dataset.sgrz==='flow';sgRzSave();return sgRender()}
   if(b.dataset.sgrzbr){SG.rz.br=!(SG.rz.br===true);sgRzSave();return sgRender()}
+  if(b.dataset.sgnum){store.set('chordcalc-rznum',store.get('chordcalc-rznum')!=='0'?'0':'1');document.documentElement.classList.toggle('rz-nonum',store.get('chordcalc-rznum')==='0');return sgRender()}
   if(b.dataset.sgzzc){store.set('chordcalc-zzc',store.get('chordcalc-zzc')!=='0'?'0':'1');document.documentElement.classList.toggle('zz-on',store.get('chordcalc-zzc')!=='0');return sgRender()}
   if(b.dataset.sgrhyin)return sgRhyIn();
   if(b.dataset.sgrhycmp){const q=SG.song;if(q&&q.rhyTxt)edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt});return}
