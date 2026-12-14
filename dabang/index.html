@@ -782,7 +782,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song .rz.jz.zzc .rz-t.now{background:linear-gradient(90deg,rgba(190,190,205,.38) var(--p,0%),rgba(70,90,230,.5) var(--p,0%))!important}
 .rz.jz.zzc .rz-n{color:#c3c3c9}
 .rz-nonum .rz .rz-n,.rz-nonum .rz.jz .rz-n{display:none!important}   /* 박자 숫자 숨김: 가사 전체를 촘촘하게 */
-.rz.jz .rz-row{gap:1px 0!important;margin:0 0 2px!important}.rz.jz .rz-t{padding-top:0!important;padding-bottom:1px!important}.rz.jz .rz-n{line-height:1!important}.rz.jz .rz-c{line-height:1.02!important}.rz.jz .rz-l{line-height:1.04!important;min-height:0!important}   /* 리듬악보 줄 간격 촘촘하게 */
+.rz.jz .rz-row{gap:1px 0!important;margin:0 0 1px!important}.rz.jz .rz-t{padding-top:0!important;padding-bottom:1px!important}.rz.jz .rz-n{line-height:1!important}.rz.jz .rz-c{line-height:1.02!important}.rz.jz .rz-l{line-height:1.04!important;min-height:0!important}   /* 리듬악보 줄 간격 촘촘하게 */
 /* 리듬악보 전체 화면 (오른쪽 위 화살표) */
 .rz-fsbar{position:sticky;top:4px;z-index:6;display:flex;justify-content:flex-end;gap:6px;height:0;overflow:visible;pointer-events:none}
 .rz-fsbar button{pointer-events:auto;min-height:0;margin:0;width:34px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,60,.75);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer}
@@ -1317,7 +1317,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 11:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 11:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
