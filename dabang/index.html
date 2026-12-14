@@ -1317,7 +1317,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 14:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1574,7 +1574,7 @@ function boxSVG(v,root,under){
 /* ---------- 코드 → 운지 ---------- */
 function renderFindControls(){
   document.getElementById('roots').innerHTML=`<select id="rootSel" class="fsel" aria-label="루트음">${SHARP.map((_,i)=>`<option value="${i}"${i===st.root?' selected':''}>${nn(i)}</option>`).join('')}</select>`;   /* 루트 · 종류 · 텐션 · 베이스 = 콤보박스 */
-  document.getElementById('quals').innerHTML=`<select id="qBase" class="fsel" aria-label="코드 · 텐션"><optgroup label="코드">${Q.map((q,i)=>q.x?'':`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s||'M')}</option>`).join('')}</optgroup><optgroup label="텐션">${Q.map((q,i)=>q.x?`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s)}</option>`:'').join('')}</optgroup></select>`;   /* 코드 · 텐션 = 한 콤보 (두 묶음) */
+  document.getElementById('quals').innerHTML=`<select id="qBase" class="fsel" aria-label="코드 · 텐션"><option disabled>━━━ 코드 ━━━</option>${Q.map((q,i)=>q.x?'':`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s||'M')}</option>`).join('')}<option disabled>━━━ 텐션 ━━━</option>${Q.map((q,i)=>q.x?`<option value="${i}"${i===st.qi?' selected':''}>${esc(q.s)}</option>`:'').join('')}</select>`;   /* 코드 · 텐션 = 한 콤보 (두 묶음) */
   setTimeout(()=>['rootSel','qBase','qTen','bassSel'].forEach(id=>cselEnh(document.getElementById(id))),0);document.getElementById('bassSel').innerHTML=`<option value="">베이스</option>`+SHARP.map((_,i)=>`<option value="${i}"${st.bass===i?' selected':''}>/${nn(i)}</option>`).join('');
 }
 const MYV={get(){try{return JSON.parse(store.get('chordcalc-myv')||'{}')}catch(e){return {}}},set(o){store.set('chordcalc-myv',JSON.stringify(o))}};   /* 코드별 내 운지: add(추가) · hide(뺀 것) */
