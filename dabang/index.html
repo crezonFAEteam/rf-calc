@@ -730,7 +730,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-find .grid>div:first-child{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}#p-find .grid>div:first-child .field{margin:0;min-width:0;flex:1 1 auto;display:flex;gap:6px}#p-find .grid>div:first-child .field{flex-direction:column;align-items:stretch;gap:1px}#p-find .grid>div:first-child .flabel{display:block;font-size:.68rem;line-height:1.2;margin:0 0 0 3px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#p-find .grid>div:first-child{align-items:flex-end}#p-find #roots,#p-find #quals{flex-wrap:nowrap}#p-find .cs-hid{display:none!important}.cs-btn{flex:1 1 auto;min-width:3.2em;font:inherit;font-weight:700;font-size:1rem;padding:7px 22px 7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 8px center;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}.cs-list{position:absolute;z-index:50;display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6em,1fr));gap:3px;max-height:none;overflow:visible;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px}.cs-it{padding:8px 4px;border-radius:7px;cursor:pointer;white-space:nowrap;font-weight:700;text-align:center;border:1px solid var(--line)}.cs-it:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.cs-it.on{background:var(--accent-fill);color:var(--on-accent)}#cKo,#p-find #tones,#p-find #tones+*,#p-find .flabel:has(+#tones){display:none}
 .add-ring{fill:none;stroke:#2e9d5b;stroke-width:2.6;stroke-dasharray:4 3;pointer-events:none}
 #p-find #cName{display:none}#p-find .head{min-height:0;margin-bottom:4px}
-#p-find #cNotes{align-items:baseline}#p-find #cNotes .cn-in span{color:var(--muted);margin-left:2px}
+#p-find #cNotes{align-items:center;gap:6px 6px}#p-find #cNotes .cn-in{margin-right:6px}#p-find #cNotes .cn-in b{font-size:1.25em;color:var(--ink)}#p-find #cNotes .cn-t{font-size:1.05em}#p-find #cNotes .cn-t{background:var(--rc);border-radius:8px;padding:3px 8px;line-height:1.2}#p-find #cNotes .cn-t b{color:#1b1610}#p-find #cNotes .cn-t span{color:#3b3226;margin-left:3px;font-weight:600}#p-find #cNotes .cn-bs{background:transparent;border:1.5px dashed #9aa}#p-find #cNotes .cn-bs b{color:var(--ink)}#p-find #cNotes .cn-bs span{color:var(--muted)}#p-find #cNotes .cn-in span{color:var(--muted);margin-left:2px}
 #p-find .head{display:none}.cn-row{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.cn-row #cNotes{flex:1 1 auto;margin:0}.cn-row #playFind{flex:0 0 auto;padding:6px 14px}
 .tabs button[aria-selected="true"]{background:#5ee07a!important;color:#0d2b15!important;font-weight:800!important;box-shadow:0 2px 8px rgba(46,200,90,.55)!important;transform:scale(1.04)}.tabs button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 65%,transparent)!important}
 .ps-set{display:flex;gap:8px;align-items:center;margin:0 0 10px}.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
@@ -1317,7 +1317,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 14:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-14 14:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1598,9 +1598,9 @@ function renderFind(){
   const q=Q[st.qi];
   document.getElementById('cName').textContent=cname(st.root,st.qi,st.bass);
   document.getElementById('cKo').textContent=`${nn(st.root)} ${q.k}`+(st.bass!=null&&st.bass!==st.root?`, 베이스 ${nn(st.bass)}`:'');
-  let notes=q.iv.slice().sort((a,b)=>(a===2?14:a)-(b===2?14:b)).map(x=>`<li><b>${nn(st.root+x)}</b><span>${degree(x,q)}</span></li>`).join('');
-  if(st.bass!=null&&!q.iv.map(x=>mod(st.root+x)).includes(st.bass))notes+=`<li><b>${nn(st.bass)}</b><span>베이스</span></li>`;
-  document.getElementById('cNotes').innerHTML=`<li class="cn-in"><b>${esc(cname(st.root,st.qi,st.bass))}</b><span>(</span></li>`+notes+'<li class="cn-in"><span>)</span></li>';   /* 코드 ( 구성음 ) 한 줄 · 같은 글씨 크기 */
+  let notes=q.iv.slice().sort((a,b)=>(a===2?14:a)-(b===2?14:b)).map(x=>`<li class="cn-t" style="--rc:${RC[role(x,q)]}"><b>${nn(st.root+x)}</b><span>${degree(x,q)}</span></li>`).join('');   /* 구성음 = 지판 색 칩 */
+  if(st.bass!=null&&!q.iv.map(x=>mod(st.root+x)).includes(st.bass))notes+=`<li class="cn-t cn-bs"><b>${nn(st.bass)}</b><span>베이스</span></li>`;
+  document.getElementById('cNotes').innerHTML=`<li class="cn-in"><b>${esc(cname(st.root,st.qi,st.bass))}</b></li>`+notes;   /* 코드 ( 구성음 ) 한 줄 · 같은 글씨 크기 */
   {const ul=document.getElementById('cNotes'),pb=document.getElementById('playFind');if(ul&&pb&&!ul.parentElement.classList.contains('cn-row')){const w=document.createElement('div');w.className='cn-row';ul.before(w);w.append(ul,pb)}}   /* 들어보기도 같은 줄 */
   const box=document.getElementById('voicings');
   if(!st.voicings.length){box.innerHTML=`<div class="empty">이 조합으로 잡을 만한 운지를 찾지 못했습니다. 베이스음을 루트음으로 바꾸거나 다른 종류를 골라 보세요.</div>`;}
