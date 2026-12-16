@@ -1318,7 +1318,7 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-14 15:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-16 09:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4029,13 +4029,14 @@ function edPasteRhy(song,pre,pnm,ref){
       <div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">취소</button><button class="play" data-pk="ok">저장</button></div></div>`;
     const ta=box.querySelector('textarea'),info=box.querySelector('.ed-pinfo'),pb=box.querySelector('.ed-pbar');let songB=0;
     const bars=()=>{if(!songB||!ta.value.trim()){pb.hidden=true;return}let u=0;try{u=rhyNorm(ta.value,{alias:chAlias,isChord:x=>CH.test(x)}).units||0}catch(er){}if(!u){pb.hidden=true;return}   /* 박자 확인: 숫자 합 ÷ 8 = 마디 (1배) */
-      const rhyB=u/8;pb.hidden=false;pb.innerHTML='박자 '+[[1,'½배'],[2,'1배'],[4,'2배']].map(([k,l])=>{const n=Math.round(rhyB*k/2),r=rhyB*k/2/songB,ok=r>=0.85&&r<=1.15;return `<span class="ghost sm" style="display:inline-block;padding:2px 10px;border:1px solid #ccc;border-radius:14px${ok?';background:#d99a2b;color:#fff;border-color:#d99a2b':''}">${l} ${n}마디${ok?' ✓':''}</span>`}).join(' ')+` <span class="mt">/ 곡 ${songB}마디 · ✓ = 곡 길이와 맞음</span>`};
+      const rhyB=u/8;pb.hidden=false;pb.innerHTML='박자 '+[[1,'½배'],[2,'1배'],[4,'2배']].map(([k,l])=>{const n=Math.round(rhyB*k/2),r=rhyB*k/2/songB,ok=r>=0.85&&r<=1.15;return `<span class="ghost sm" style="display:inline-block;padding:2px 10px;border:1px solid #ccc;border-radius:14px${ok?';background:#d99a2b;color:#fff;border-color:#d99a2b':''}">${l} ${n}마디${ok?' ✓':''}</span>`}).join(' ')+(()=>{const is=/^#.*12\/8/m.test(ta.value),n=is?Math.round(rhyB):Math.round(u/12),r=n/songB,ok=!is&&r>=0.85&&r<=1.15;return is?' <span class="ghost sm" style="display:inline-block;padding:2px 10px;border:1px solid #d99a2b;border-radius:14px;color:#d99a2b">12/8 · 6/8로 바꿈 ✓</span>':` <button class="ghost sm" data-p128 title="12/8 · 6/8 박자 곡 (한 박 = 8분음표 3개): 숫자를 4/4 칸으로 바꿈 (12→8 · 6→4 · 3→2) — 곡연습에서는 12/8 숫자로 보임"${ok?' style="background:#d99a2b;color:#fff;border-color:#d99a2b"':''}>12/8 · 6/8 ${n}마디${ok?' ✓':''}</button>`})()+` <span class="mt">/ 곡 ${songB}마디 · ✓ = 곡 길이와 맞음</span>`};
+    const to128=t=>'# 12/8 · 6/8 박자 — 숫자를 4/4 칸으로 바꿈 (12→8 · 6→4 · 3→2)\n'+t.replace(/\r/g,'').split('\n').map(l=>{if(!/^[\d\s|]+$/.test(l)||!/\d/.test(l))return l;const ns=l.trim().split(/[\s|]+/).filter(Boolean).map(Number),tg=Math.round(ns.reduce((a,b)=>a+b,0)*2/3),f=ns.map(x=>x*2/3),o=f.map(Math.floor);let d=tg-o.reduce((a,b)=>a+b,0);f.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(d>0){o[i]++;d--}});return o.map(x=>Math.max(1,x)).join(' ')}).join('\n');   /* 12/8 → 4/4 칸 (줄 합은 그대로 ⅔) */
     fetch(SG_HELPER+'/song/'+encodeURIComponent(song)+'/'+encodeURIComponent('출력')+'/'+encodeURIComponent('음원분석')+'/song.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{songB=+(j&&j.bars)||0;bars()}).catch(()=>{});
     const chk=()=>{const L=ceRhyParse(ta.value).filter(x=>x.chords.length);info.textContent=ta.value.trim()?(L.length?`읽힌 묶음 ${L.length}개 · 가사 줄 ${L.filter(x=>x.ly).length}개`:'코드 줄을 찾지 못했습니다'):'';bars();return L.length};
     if(pre){ta.value=pre;chk()}
     ta.addEventListener('input',chk);setTimeout(()=>ta.focus(),50);
     const done=v=>{box.hidden=true;box.innerHTML='';res(v)};
-    box.onchange=null;box.onclick=async e=>{const t=e.target.closest('[data-pk]');if(!t){if(e.target===box&&!ta.value.trim())done(false);return}
+    box.onchange=null;box.onclick=async e=>{if(e.target.closest('[data-p128]')){if(!/^#.*12\/8/m.test(ta.value)){ta.value=to128(ta.value);chk();vnToast('12/8 → 4/4 칸으로 바꿨습니다 (12→8 · 6→4 · 3→2)',2500)}return}const t=e.target.closest('[data-pk]');if(!t){if(e.target===box&&!ta.value.trim())done(false);return}
       if(t.dataset.pk==='cancel')return done(false);
       if(!chk()){alert('코드 줄을 찾지 못했습니다. 코드 줄 · 가사 줄 · 길이 숫자 줄 형식인지 확인하세요.');return}
       const nm=(box.querySelector('.ed-pname').value||'붙여넣기').trim().replace(/\.txt$/i,'').replace(/[\\/:*?"<>|]/g,' ');
@@ -5901,6 +5902,7 @@ function sgRhyFlow(mode){
   const RE=RB&&s.backing.rhythm.man?Math.max(0,...RB.filter(b=>!b.gen).map(b=>b.e)):0,end=RE>0&&RE<tot?RE:tot;   /* 입력 리듬악보 곡: 마지막 줄에서 끝 (뒤는 음원 코드로 채우지 않음) */
   let seg=C.filter(c=>c.s<end).map((c,i,A)=>({s:c.s,e:i+1<A.length?A[i+1].s:end,n:c.name}));if(seg[0].s>0)seg.unshift({s:0,e:seg[0].s,n:''});seg=seg.reduce((o,g)=>{const q=o[o.length-1];if(q&&q.n===g.n)q.e=g.e;else o.push({...g});return o},[]);   /* 같은 코드가 이어지면 하나로 */
   {const o=[],mn=br?1:8;seg.forEach(g=>{let a=g.s;LS.filter(x=>x>g.s&&x<g.e).forEach(x=>{const xx=br?Math.floor(x/4)*4:Math.round(x);if(xx-a>=mn&&g.e-xx>=mn){o.push({...g,s:a,e:xx});a=xx}});o.push({...g,s:a})});seg=o}   /* 가사 줄이 코드 가운데서 시작하면 그 박에서 나눔 (같은 코드가 줄을 넘어 이어져도 줄 끝 · 다음 줄 첫 칸을 따로) */
+  const t128=/^#.*12\/8/m.test(String(s.rhyTxt||''));   /* 12/8 곡: 숫자를 12/8 로 (8 → 12) */
   {const inB=x=>Array.isArray(RB)&&RB.some(b=>!b.gen&&x>=b.s&&x<b.e),o=[];seg.forEach(g=>{const q=o[o.length-1];if(g.e-g.s<4&&q&&(!inB(g.s)||g.n===q.n)){q.e=g.e;return}if(q&&q.e-q.s<4&&o.length===1&&!q.n){g={...g,s:q.s};o.pop()}o.push({...g})});if(o.length>1&&o[0].e-o[0].s<4){o[1].s=o[0].s;o.shift()}seg=o}   /* 리듬악보 줄 사이 1박보다 짧은 틈(음원 코드로 채워진 것)은 앞 코드에 합침 — 숫자 1 · 0.5 가 안 나오게 (리듬악보 코드는 그대로) */
   const ws=seg.map(()=>[]),at=p=>seg.findIndex(g=>p>=g.s-0.5&&p<g.e-0.5);W.forEach((w,k)=>{const ls=LS.find(x=>w.s>=x-4&&w.s<x),p=ls!=null?ls:w.s;const i=at(p);   /* 줄 첫 낱말이 1박 안쪽 앞(못갖춘마디)이면 그 줄 칸에 */if(i<0)return;
     const ch=[...String(w.w)];if(!Array.isArray(w.y)||w.y.length!==ch.length){ws[i].push({k,t:w.w});return}   /* 낱말 가운데서 코드가 바뀌면 그 글자부터 다음 칸 (원곡 비교와 같게) */
@@ -5913,7 +5915,7 @@ function sgRhyFlow(mode){
   const rows=[[]];let li=0;
   seg.forEach((g,i)=>{if(br&&li<LS.length&&LS[li]<=g.s+2&&rows[rows.length-1].length){rows.push([])}while(li<LS.length&&LS[li]<=g.s+2)li++;
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
-    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
+    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2)*(t128?1.5:1);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
     const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
