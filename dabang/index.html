@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 22:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 22:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3965,8 +3965,9 @@ async function edLoad(song){
 function edRender(){
   const m=ED.list||ED_EMPTY;
   sgEl('edIn').innerHTML=ED_KINDS.map((K,ki)=>{
-    const xs=(m.inputs||[]).filter(x=>K.m.includes(x.kind));
-    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.size?edFmtSize(x.size):''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.url||'')}" title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
+    let xs=(m.inputs||[]).filter(x=>K.m.includes(x.kind));
+    if(K.k==='link'){const L=xs.filter(x=>x.kind==='link'),A=xs.filter(x=>x.kind==='link_audio');if(L.length===1&&A.length===1)xs=[Object.assign({},A[0],{url:L[0].url,lnk:L[0].file})]}   /* 링크 주소 + 받은 원음 = 한 줄 */
+    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.lnk?'원음 ':''}${x.size?edFmtSize(x.size):''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.lnk?'':(x.url||''))}"${x.lnk?` data-edlnk="${esc(x.lnk)}" data-edlu="${esc(x.url)}"`:''} title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
     return `${!ki||ED_KINDS[ki-1].g!==K.g?`<div class="ed-grp">${K.g}</div>`:''}<div class="ed-row"><div class="ed-k" title="${esc(K.d)}">${K.n}</div><div class="ed-files">${files}</div><div class="ed-act">${K.add.map(([t,a],i)=>`<button class="ghost sm" data-edadd="${K.k}" data-edi="${i}">${t}</button>`).join('')}</div></div>`}).join('');
   const an=m.analysis||[],busy=ED.busy[m.title];
   const anFiles=an.map(x=>`<div class="ed-f" title="${esc(x['설명'])}">✓ <span class="nm">${esc(String(x.file).replace(/^음원분석[\/]/,''))}</span><span class="mt">${esc(x.made)} · ${edFmtSize(x.size)}</span>${x['상태']!=='완료'?`<span class="ed-warn">⚠ ${esc(x['상태'])}</span>`:''}</div>`).join('')||'<span class="ed-none">· 아직 없음</span>';
@@ -4539,8 +4540,8 @@ sgEl('p-edit').addEventListener('click',async e=>{
     try{const blob=await (await fetch(SG_HELPER+'/song/'+[song,'입력',b.dataset.edcut].map(encodeURIComponent).join('/'))).blob();
       if(await edAddPdf(song,b.dataset.edk,new Blob([blob],{type:'application/pdf'}),b.dataset.edcut))return edLoad(song)}catch(er){alert(er.message||er)}
     edRender();return}
-  if(b.dataset.eddel!==undefined){if(!confirm(`입력에서 뺄까요? (파일을 지웁니다)\n${b.dataset.edurl||b.dataset.eddel}`))return;
-    try{ED.list=(await edApi('/song-del',{song,file:b.dataset.eddel,url:b.dataset.edurl},'')).list;edRender()}catch(er){alert(er.message||er)}return}
+  if(b.dataset.eddel!==undefined){if(!confirm(`입력에서 뺄까요? (파일을 지웁니다)\n${b.dataset.edlu||b.dataset.edurl||b.dataset.eddel}`))return;
+    try{if(b.dataset.edlnk)await edApi('/song-del',{song,file:b.dataset.edlnk,url:b.dataset.edlu},'');ED.list=(await edApi('/song-del',{song,file:b.dataset.eddel,url:b.dataset.edurl},'')).list;edRender()}catch(er){alert(er.message||er)}return}
   if(b.dataset.edstop){b.disabled=true;b.textContent='멈추는 중…';try{await edApi('/analyze-stop',{song},'')}catch(er){alert(er.message||er)}return}
   if(b.dataset.edan){const again=(ED.list.analysis||[]).length>0;if(again&&!confirm('다시 분석할까요? (몇 분 걸립니다)\n\n분석은 도우미가 뒤에서 하므로 그동안 다른 곡 · 다른 탭을 써도 됩니다. 끝날 때까지 예전 분석 결과로 연습 · 편집할 수 있고, 중간에 멈추면 예전 결과가 그대로 남습니다.'))return;
     try{const j=await edApi('/analyze-song',{song,fresh:again?'1':''},'');ED.busy[song]='곡 분석 시작 — '+(j.media||'');edRender();edPoll(j.id,song,'곡 분석')}catch(er){alert(er.message||er)}return}
