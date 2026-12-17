@@ -1319,7 +1319,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 10:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2250,6 +2250,9 @@ Object.assign(ARP,{
   w_easy:{g:'waltz',m:6,n:'쉬운 쿵짝짝',p:['B','-',3,'-',2,'-'],acc:[0],d:'한 박에 한 음씩 베이스와 고음 두 줄을 칩니다. 처음 3박자를 익힐 때 씁니다.'},
   w_boom:{g:'waltz',m:6,n:'쿵짝짝 스트로크',p:['B','-','d','-','d','-'],acc:[0],d:'첫 박은 베이스, 둘째와 셋째 박은 고음 줄을 다운으로 긁습니다. 가장 전형적인 왈츠 반주입니다.'},
   w_stroke:{g:'waltz',m:6,n:'왈츠 스트로크',p:['D','-','D','U','D','U'],acc:[0],d:'다운, 다운업, 다운업. 3박자 곡을 꽉 채워서 칠 때 씁니다.'},
+  t_slow:{g:'t12',m:12,n:'12/8 발라드 아르페지오',p:['B',3,2,1,2,3,'B',3,2,1,2,3],acc:[0,6],d:'한 박에 셋잇단 3음 — 베이스에서 1번 줄까지 올라갔다 내려옵니다. 3/4(12/8) 발라드의 기본입니다.'},
+  t_easy:{g:'t12',m:12,n:'12/8 쉬운 셋잇단',p:['B',3,2,'B',3,2,'B',3,2,'B',3,2],acc:[0],d:'한 박마다 베이스 · 3번 줄 · 2번 줄을 셋잇단으로 칩니다.'},
+  t_stroke:{g:'t12',m:12,n:'12/8 스트로크',p:['D','-','U','D','-','U','D','-','U','D','-','U'],acc:[0,6],d:'한 박에 다운-(쉼)-업. 3/4(12/8) 곡을 스트로크로 칠 때 씁니다.'},
   w_country:{g:'waltz',m:6,n:'컨트리 왈츠',p:['B','-','d','U','d','U'],acc:[0],d:'베이스 뒤로 고음 줄을 다운업으로 긁습니다. 컨트리 왈츠와 포크 3박자 곡에 어울립니다.'}
 });
 const M6={updown:'w_arp',easy:'w_easy',slow:'w_slow',folk:'w_country',travis:'w_country',stroke:'w_stroke'};
@@ -5076,17 +5079,21 @@ async function ceOpen(title,fresh,opt){opt=opt||{};   /* opt.quiet: 화면은 �
 }
 function ceDone(st){return !!(CE.rec&&CE.rec.done&&CE.rec.done[st])}
 /* 최적 검토결과 (자동): 주법 = 템포 · 박자로, 전주 · 간주 · 후주 = 원곡 기타 TAB 이 충분하면 그것, 아니면 반주 패턴 */
-function ceMeter(){return (CE.song.beatsPerBar||4)===3?6:8}
+function ceMeter(){const s=CE.song||{};if((s.beatsPerBar||4)===3)return 6;   /* 12 = 한 마디 4박 · 박마다 셋잇단 (3/4 · 12/8 곡) */
+  const rl=CE.rhy&&CE.rhy.lines,bk=(CE.rec&&CE.rec.rhythm)||(s.backing&&s.backing.rhythm)||null;
+  if((rl&&rl.length)||bk)return (rl&&rl.some(L=>L.m3))||(bk&&bk.m3)?12:8;
+  return s.meter&&s.meter.n===3?12:8}
+function cePatOk(k){return !!(k&&ARP[k]&&(ARP[k].m||8)===ceMeter())}
 function ceGuitar(){const ps=CE.song.parts||{};const k=Object.keys(ps).find(k=>ps[k].kind==='guitar');return k?ps[k]:null}
 function ceAuto(){
   const t=CE.song.tempo||90,six=ceMeter()===6,rec=CE.rec||{};
-  CE.patAuto=six?(t<100?'w_slow':'w_stroke'):(t<100?'slow':t<125?'stroke':'s8');CE.patWhy=`템포 ${t} BPM · ${six?'3/4':'4/4'}박자 규칙`;
+  CE.patAuto=ceMeter()===12?(t<100?'t_slow':'t_stroke'):six?(t<100?'w_slow':'w_stroke'):(t<100?'slow':t<125?'stroke':'s8');CE.patWhy=`템포 ${t} BPM · ${six?'3/4':'4/4'}박자 규칙`;
   ceStrumFromAudio();
-  CE.pat=(rec.strum&&ARP[rec.strum.pat])?rec.strum.pat:CE.patAuto;
+  CE.pat=(rec.strum&&cePatOk(rec.strum.pat))?rec.strum.pat:CE.patAuto;
   const g=ceGuitar(),{rows}=ceRows();CE.secAuto={};
   ['intro','inter','outro'].forEach(k=>{const bars=rows.filter(r=>r.kind===k).flatMap(r=>r.bars);
     const n=g?g.notes.filter(x=>bars.includes(Math.floor(x.s/16))).length:0;CE.secAuto[k]=bars.length?(n>=bars.length*3?'orig':'pat'):null});
-  CE.sec={...CE.secAuto,...((rec.sections)||{})};
+  CE.sec={...CE.secAuto,...((rec.sections)||{})};if(ceMeter()===12)Object.keys(CE.sec).forEach(k=>{if(CE.sec[k]==='orig')CE.sec[k]='pat'});   /* 12/8: 받아 적은 원곡 기타는 4칸 박이라 셋잇단과 어긋남 → 반주 패턴 */
   CE.ez=rec.ezTab!==false;
   CE.vmap={};if(rec.voicings&&typeof rec.voicings==='object')Object.entries(rec.voicings).forEach(([n,v])=>{if(Array.isArray(v)&&v.length===6)CE.vmap[n]=v});
   CE.view=CE.step==='rhythm'?'rhythm':['strum','intro','inter','outro'].includes(CE.step)?'tab':(CE.view||'lead');
@@ -5101,7 +5108,8 @@ function ceStrumFromAudio(){
   const chordy=slots.filter(s=>bySlot[s].size>=3).length/slots.length,dbl=(CE.song.tempo||0)>140;
   const d=slots.length/voc.size*(dbl?2:1),strum=chordy>=0.45;
   let k;
-  if(six)k=strum?(d>=5?'w_stroke':'w_boom'):(d>=5?'w_slow':'w_easy');
+  if(ceMeter()===12)k=strum?'t_stroke':'t_slow';
+  else if(six)k=strum?(d>=5?'w_stroke':'w_boom'):(d>=5?'w_slow':'w_easy');
   else if(strum)k=d>=9?'s8':d>=6?'stroke':d>=4?'sballad':'s4';
   else k=d>=4.5?'slow':'easy';   /* 8분 아르페지오들(발라드 · 트래비스 · 포크)은 원곡 기타 음 받아쓰기로는 구별이 어려워 가장 흔한 발라드로 */
   if(!ARP[k])return;
@@ -5134,8 +5142,8 @@ function ceStepHtml(){
   }
   if(CE.step==='rhythm')return ceRhyHtml();
   if(CE.step==='strum'){
-    const grp=ceMeter()===6?['waltz']:['arp','stroke','country'],GN={arp:'아르페지오',stroke:'스트로크',country:'컨트리',waltz:'3/4박자'};
-    const chips=grp.map(g=>`<div class="pgrp"><span class="pgl">${GN[g]}</span>${Object.entries(ARP).filter(([k,a])=>(a.g||'arp')===g&&(ceMeter()===6)===(a.m===6)).map(([k,a])=>`<button class="chip" data-cepat="${k}" aria-pressed="${CE.pat===k}">${a.n}${k===CE.patAuto?' ★':''}</button>`).join('')}</div>`).join('');
+    const grp=ceMeter()===12?['t12']:ceMeter()===6?['waltz']:['arp','stroke','country'],GN={arp:'아르페지오',stroke:'스트로크',country:'컨트리',waltz:'3/4박자',t12:'3/4 (12/8)'};
+    const chips=grp.map(g=>`<div class="pgrp"><span class="pgl">${GN[g]}</span>${Object.entries(ARP).filter(([k,a])=>(a.g||'arp')===g&&(a.m||8)===ceMeter()).map(([k,a])=>`<button class="chip" data-cepat="${k}" aria-pressed="${CE.pat===k}">${a.n}${k===CE.patAuto?' ★':''}</button>`).join('')}</div>`).join('');
     const names=[...new Set(CE.D.map(x=>x.name))];
     const vo=names.map(n=>{const L=ceVoicings(n),cur=CE.vmap[n],i=cur?Math.max(0,L.findIndex(v=>v.join()===cur.join())):0,v=cur||L[0];
       return `<span class="ce-vo"><b>${esc(n)}</b> <code>${v?ceVStr(v):'?'}</code> <button class="ghost sm" data-cevo="${esc(n)}" data-d="-1"${L.length>1?'':' disabled'}>◀</button><span class="mt">${i+1}/${L.length}${i===0?' 기본':''}</span><button class="ghost sm" data-cevo="${esc(n)}" data-d="1"${L.length>1?'':' disabled'}>▶</button></span>`}).join('');
@@ -5180,7 +5188,9 @@ function ceTabSheet(){
         const notes=ceGFix().filter(n=>n.t>=st&&n.t<en).map(n=>({t:n.t-st,dur:n.dur,i:n.i,f:n.f,fx:n.fx})).sort((a,b)=>a.t-b.t);fxn=notes.filter(n=>n.fx).length;
         const lk={segs,notes,total:en-st,bar:16};CE.tabRows.push({ri,st,en,lk});pre=tabRender(lk,'ce'+ri,true,per);
       }else{
-        const segs=pts.map((x,j)=>{const e=j+1<pts.length?pts[j+1].s:en;return {c:blChord(x.name)||blChord('C'),len:Math.max(1,Math.round((e-x.s)/2)),ly:lyOf(x.s,e)}});
+        if(meter===12)for(let j=pts.length-1;j>0;j--)if(pts[j].name===pts[j-1].name)pts.splice(j,1);   /* 같은 코드가 이어지면 패턴을 마디 중간에서 다시 시작하지 않게 */
+        const q12=x=>Math.round((x-st)*0.75);   /* 12/8: 한 마디 16칸 → 셋잇단 12칸 (누적 반올림으로 마디 길이 그대로) */
+        const segs=pts.map((x,j)=>{const e=j+1<pts.length?pts[j+1].s:en;return {c:blChord(x.name)||blChord('C'),len:meter===12?Math.max(1,q12(e)-q12(x.s)):Math.max(1,Math.round((e-x.s)/2)),ly:lyOf(x.s,e)}});
         const lk=genArp({name:'',segs,vmap:CE.vmap},CE.pat);CE.tabRows.push({ri,st,en,lk});pre=tabRender(lk,'ce'+ri,true,per);
       }
     }catch(e){pre='(이 줄은 TAB으로 만들지 못했습니다)'}
@@ -5779,8 +5789,8 @@ const NOTE_K=i=>(useFlat?FLAT:SHARP)[i];
 function sgFinalView(){   /* 곡편집 › 기타반주보정 결과(주법 · 운지 · 전간후주)로 만든 반주 TAB */
   const s=SG.song,rec=s.backing||{},keep={...CE};
   try{
-    CE.song=s;CE.D=s.chords.map(c=>({s:c.s,name:c.name}));CE.pat=(rec.strum&&ARP[rec.strum.pat])?rec.strum.pat:'slow';
-    CE.sec=rec.sections||{};CE.vmap=rec.voicings||{};CE.step='';CE.tabEl='sgTab';CE.ez=rec.ezTab!==false;CE._gf=null;
+    CE.song=s;CE.D=s.chords.map(c=>({s:c.s,name:c.name}));CE.rec=rec;CE.rhy=null;CE.pat=(rec.strum&&cePatOk(rec.strum.pat))?rec.strum.pat:(ceMeter()===12?((s.tempo||90)<100?'t_slow':'t_stroke'):ceMeter()===6?'w_slow':'slow');
+    CE.sec={...(rec.sections||{})};if(ceMeter()===12)Object.keys(CE.sec).forEach(k=>{if(CE.sec[k]==='orig')CE.sec[k]='pat'});CE.vmap=rec.voicings||{};CE.step='';CE.tabEl='sgTab';CE.ez=rec.ezTab!==false;CE._gf=null;
     const sec=['intro','inter','outro'].map(k=>({intro:'전주',inter:'간주',outro:'후주'}[k])+' '+(CE.sec[k]==='orig'?'원곡 기타':CE.sec[k]==='pat'?'반주 패턴':'—')).join(' · ');
     sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">최종 반주 — ${esc(ARP[CE.pat].n)} · ${sec}${(SG.kc.t||SG.kc.c)?' (조옮김 · 카포는 이 보기에 적용되지 않음)':''}</div>`+ceTabSheet();
   }catch(e){sgEl('sgTab').innerHTML='<p class="sdesc">최종 반주를 만들지 못했습니다: '+esc(e.message||e)+'</p>'}
