@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 23:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 23:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2524,7 +2524,7 @@ function sgTabV(lk){   /* 곡연습 TAB 운지표: 그 마디 그 코드 구간�
     const a=b*BAR,inb=lk.segs.filter(x=>x.start>=a&&x.start<a+BAR),s0=S0!=null?S0:inb.length?inb[0].start:a,z=Z!=null?Z:inb.length>1?inb[1].start:a+BAR,cnt=[{},{},{},{},{},{}];
     for(const x of lk.notes){if(x.t<s0||x.t>=z||x.mute||x.i==null||x.f==null)continue;cnt[x.i][x.f]=(cnt[x.i][x.f]||0)+1}
     const v=cnt.map(o=>{const ks=Object.keys(o);return ks.length?+ks.sort((p,q)=>o[q]-o[p]||p-q)[0]:-1});
-    let V=sgFitV(v,c);if(!V&&v.filter(f=>f>=0).length>=3)V=v;if(!V)try{V=sgOwnV(name)}catch(e){}if(!V)return null;
+    let V=null;try{V=sgOwnV(name)}catch(e){}if(!V)V=sgFitV(v,c);if(!V&&v.filter(f=>f>=0).length>=3)V=v;   /* 영상 운지표 > TAB 에 맞춘 운지 > TAB 프렛 */if(!V)return null;
     const x=[];cnt.forEach((o,i)=>Object.keys(o).forEach(f=>{f=+f;if(V[i]!==f)x.push([i,f])}));   /* 이 구간 TAB 에서 운지 밖으로 치는 음 (멜로디) → 빈 동그라미 */
     return {v:V,x}}}
 /* TAB 에서 친 프렛을 모두 그대로 담는 그 코드의 운지 찾기 (치지 않고 잡고만 있는 줄 채움) · 코드 이름은 안 바꿈 · 못 찾으면 null */
@@ -2550,7 +2550,7 @@ function tabGridHTML(lk,k,cur,box){const LN=true,FG=LN&&store.get('chordcalc-tab
     if(LN){let r=0;tb=tb.split('\n').map(l=>/^[eBGDAE]\|/.test(l)?((++r===3||r===4)?`<span class="tfs-m">${l.slice(2)}</span>`:l.slice(2)):l.startsWith('<span class="ly" style="width:calc(2*(1ch + var(--tls,0px)))"></span>')?l.slice(69):l.startsWith('  ')?l.slice(2):l).join('\n');}   /* 3 · 4번 줄(G · D)에 옅은 띠 — 위 둘 = 1 · 2번, 아래 둘 = 5 · 6번 줄 */
     if(LN){const L=tabBarSegs(lk,j,V0);if(L.length>1)tb=tb.replace(/<span data-n="([^"-]*-(\d+))">/g,(m0,id,ni)=>{const t=lk.notes[+ni]&&lk.notes[+ni].t;let q=0;for(let n=1;n<L.length;n++)if(t>=L[n].s)q=n;return q?`<span data-n="${id}" style="color:${TFJ_COL[(q-1)%TFJ_COL.length]}">`:m0})}   /* 다음 코드 구간 TAB 숫자 = 운지 그림 색 */
     if(LN){cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:calc(100% / ${N})"><div class="tfb-tab"><div class="tfc-nm tfj-nm" data-tbar="${j}">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small><i class="tfj-ar">→</i>'+ch.more.map((n,q)=>`<span style="color:${TFJ_COL[q%TFJ_COL.length]}">${esc(n)}</span>`).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${FG?(()=>{const L=tabBarSegs(lk,j,V0).filter(o=>o.v);if(!L.length)return `<div class="tfj-bxs" style="visibility:hidden"><div class="tfc-bx tfj-bx">${chordBox([-1,-1,-1,-1,-1,-1],null,[],[],1)}</div></div>`;   /* 운지 없는 마디도 같은 자리 비워 TAB 줄 맞춤 */const b=L[0].v,ys=[],xs=L[0].x.slice(),key=q=>q[0]+'-'+q[1];   /* 한 그림: 첫 코드는 검정 · 다음 코드에서 새로 짚는 자리는 주황/초록 · 멜로디는 파란 빈 동그라미 */
-      L.slice(1).forEach((o,n)=>{const c=TFJ_COL[n%TFJ_COL.length];o.v.forEach((f,i)=>{if(f>=0&&f!==b[i]&&!ys.some(q=>q[0]===i&&q[1]===f))ys.push([i,f,c])});o.x.forEach(q=>{if(q[1]!==b[q[0]]&&!xs.some(y=>key(y)===key(q))&&!ys.some(y=>y[0]===q[0]&&y[1]===q[1]))xs.push(q)})});
+      L.slice(1,2).forEach((o,n)=>{const c=TFJ_COL[n%TFJ_COL.length];   /* 그림에는 두 번째 코드까지만 (복잡하지 않게) */o.v.forEach((f,i)=>{if(f>=0&&f!==b[i]&&!ys.some(q=>q[0]===i&&q[1]===f))ys.push([i,f,c])});o.x.forEach(q=>{if(q[1]!==b[q[0]]&&!xs.some(y=>key(y)===key(q))&&!ys.some(y=>y[0]===q[0]&&y[1]===q[1]))xs.push(q)})});
       return `<div class="tfj-bxs" data-tbar="${j}"><div class="tfc-bx tfj-bx">${chordBox(b,null,xs.filter(q=>!ys.some(y=>y[0]===q[0]&&y[1]===q[1])),ys,1)}</div></div>`})():''}${store.get('chordcalc-rznum')==='0'?'':`<pre class="tf-tick" data-tbar="${j}" data-nch="${tick.length+1}" style="font-size:min(30px,calc((100cqw - 2px) / (${tick.length+1} * var(--tcw,.6))))">${tick}</pre>`}<pre class="tf-cur" data-nch="${tick.length+1}" style="font-size:min(30px,calc((100cqw - 2px) / (${tick.length+1} * var(--tcw,.6))))">${tb}</pre>${lyD}</div></div>`);continue}
     cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:${bw}px">
       <div class="tfb-ch" data-tbar="${j}"><div class="tfc-nm">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small><i class="tfj-ar">→</i>'+ch.more.map((n,q)=>`<span style="color:${TFJ_COL[q%TFJ_COL.length]}">${esc(n)}</span>`).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${ch&&ch.v?`<div class="tfc-bx">${chordBox(ch.v)}</div>`:''}</div>
