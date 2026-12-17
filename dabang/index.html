@@ -1319,7 +1319,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 14:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 15:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2507,7 +2507,7 @@ function tabRender(lk,k,html,perIn,rg){
         if(txt)hasLy=true;
         if(pos>lc){lyl+=html?`<span class="ly" style="width:calc(${pos-lc}*(1ch + var(--tls,0px)))"></span>`:' '.repeat(pos-lc);lc=pos}
         const w=Math.max(1,end-lc);
-        lyl+=html?`<span class="ly" style="width:calc(${w}*(1ch + var(--tls,0px)))"><i>${esc(txt)}</i></span>`:(txt+' ').padEnd(w).slice(0,Math.max(w,txt.length+1));
+        lyl+=html?`<span class="ly"${txt?` data-sg="${lk.segs.indexOf(s)}"`:''} style="width:calc(${w}*(1ch + var(--tls,0px)))"><i>${esc(txt)}</i></span>`:(txt+' ').padEnd(w).slice(0,Math.max(w,txt.length+1));
         lc+=w;
       });
       if(lc<W+1)lyl+=html?`<span class="ly" style="width:calc(${W+1-lc}*(1ch + var(--tls,0px)))"></span>`:' '.repeat(W+1-lc);
@@ -3643,7 +3643,7 @@ function sgTick(){
   SG.raf=0;const m=sgMaster();if(!m||!SG.song)return;
   const t=m.currentTime;
   if(SG.playing&&(SG.seg||SG.from>0||SG.to>=0)){const ra=SG.seg?SG.seg.a:SG.from*16,rz=SG.seg?SG.seg.z:(SG.to<0?SG.song.bars:SG.to+1)*16,tz=sgTime(rz);
-    if(t>=tz){if(SG.loop)sgSeek(Math.max(0,sgTime(ra)));else{sgPause();sgSeek(Math.max(0,sgTime(ra)));SG.seg=null}}}
+    if(t>=tz){if(SG.loop||(SG.seg&&SG.seg.lp))sgSeek(Math.max(0,sgTime(ra)));else{sgPause();sgSeek(Math.max(0,sgTime(ra)));SG.seg=null}}}
   sgShowTime(t,false);
   if(SG.playing||document.getElementById('p-song').offsetParent)SG.raf=requestAnimationFrame(sgTick);
 }
@@ -6061,16 +6061,22 @@ function sgRecUi(){const b=sgEl('sgRec'),t=sgEl('sgRecT');
   if(SG.rec){b.textContent='■ 녹음 끝내고 저장';b.classList.add('rec');t.hidden=false;t.textContent='녹음 중 '+sgFmt((Date.now()-SG.rec.t0)/1000)}
   else{b.textContent='🔴 탭 소리 녹음';b.classList.remove('rec');t.hidden=true}}
 /* ---------- 조작 ---------- */
+/* 악보 누르기 (리듬악보 · TAB 공통): 재생 중 = 어디를 눌러도 멈춤 · 가사 = 거기부터 재생 · 코드 = 거기부터 4마디 반복 */
+function sgTap(kind,sl){
+  if(SG.playing){sgPause();SG.seg=null;return}
+  if(sl==null||!isFinite(sl)){SG.seg=null;sgPlay();return}
+  sl=Math.max(0,Math.round(sl));
+  if(kind==='chord'){SG.seg={a:sl,z:Math.min(SG.song.bars*16,sl+64),lp:true};vnToast('4마디 반복 — 악보를 누르면 멈춤')}else SG.seg=null;
+  sgSeek(Math.max(0,sgTime(sl)));sgPlay();
+}
 document.getElementById('p-song').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b&&Date.now()-(SG._lp||0)<900)return;
   if(!b&&SG.song&&e.target.closest('#p-song .rz')){const c=e.target.closest('.rz-t[data-rs]');   /* 흐름 보기 (코드 · 가사 / 리듬악보) */
-    if(c){SG.seg=null;sgSeek(Math.max(0,sgTime(+c.dataset.rs)));sgPlay();return}
-    if(SG.playing){sgPause();SG.seg=null}else{SG.seg=null;sgPlay()}return}
+    sgTap(c&&e.target.closest('.rz-c')?'chord':'lyric',c?+c.dataset.rs:null);return}
   if(!b&&SG.song&&e.target.closest('#sgTab .sg-rhy')){   /* 📜 리듬악보: 코드 이름 → 그 자리부터 재생 · 다른 곳 → 멈춤/시작 (다른 악보 보기와 같게) */
     const c=e.target.closest('.ce-rt[data-rs]');
-    if(c&&c.dataset.rs!=='undefined'){SG.seg=null;sgSeek(Math.max(0,sgTime(+c.dataset.rs)));sgPlay();return}
-    if(SG.playing){sgPause();SG.seg=null}else{SG.seg=null;sgPlay()}return}
+    sgTap(c?'chord':'lyric',c&&c.dataset.rs!=='undefined'?+c.dataset.rs:null);return}
   if(!b){   /* 코드 · 가사 / 하모니카 칸: 코드 이름 → 그 코드 구간만, 다른 곳 → 그 박부터 재생, 재생 중이면 멈춤 */
     const c=e.target.closest('.sg-c');if(!c||!SG.song)return;
     if(SG.playing){sgPause();SG.seg=null;return}
@@ -6130,12 +6136,10 @@ document.getElementById('p-song').addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(st.tab!=='song'||!SG.song||e.code!=='Space'||/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement&&document.activeElement.tagName))return;e.preventDefault();SG.playing?sgPause():sgPlayStart()});
 sgEl('sgTab').addEventListener('click',e=>{
   if(!SG.song||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica')return;   /* 하모니카 보기는 칸 누르면 이동 */
-  if(SG.playing){sgPause();SG.seg=null;return}
-  const lk=sgLick(SG.view),el=e.target.closest('[data-sg],[data-n]');let sg=null;
-  if(el&&el.dataset.sg!=null)sg=lk.segs[+el.dataset.sg];
-  else if(el&&el.dataset.n){const n=lk.notes[+el.dataset.n.split('-')[1]];if(n)sg=lk.segs.find(x=>n.t>=x.start&&n.t<x.start+x.len)}
-  if(sg){SG.seg={a:sg.start,z:sg.start+sg.len};sgSeek(Math.max(0,sgTime(sg.start)))}else SG.seg=null;
-  sgPlay();
+  const lk=sgLick(SG.view),K=lk.K||1,el=e.target.closest('[data-sg],[data-n]');
+  if(el&&el.dataset.sg!=null){const sg=lk.segs[+el.dataset.sg];return sgTap(el.classList.contains('ly')?'lyric':'chord',sg?sg.start/K:null)}
+  if(el&&el.dataset.n){const n=lk.notes[+el.dataset.n.split('-')[1]];return sgTap('lyric',n?n.t/K:null)}
+  sgTap('lyric',null);
 });
 ['sgSheet','sgTab'].forEach(id=>{
   const el=sgEl(id);let pz=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
