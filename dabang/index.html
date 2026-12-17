@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 19:35';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 19:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2512,6 +2512,12 @@ function tflFit(box){   /* 줄 보기: 첫 줄의 실제 글자 폭을 재서 �
   const ps=[...(box?box.querySelectorAll('.tfj pre'):[])];if(!ps.length)return;const p=box.querySelector('.tfj pre.tf-cur'),rg=document.createRange();rg.selectNodeContents(p);
   const sw=rg.getBoundingClientRect().width,pe=p.parentElement,cs=getComputedStyle(pe),cw=(pe.clientWidth||0)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(sw>0&&cw>0))return;const fs=parseFloat(getComputedStyle(p).fontSize)||12;
   const n=Math.round(Math.max(6,Math.min(30,fs*cw/sw*0.985))*10)/10;if(Math.abs(n-fs)<0.2)return;ps.forEach(x=>x.style.fontSize=n+'px')}
+function sgTabV(lk){   /* 곡연습 TAB 운지표: 그 마디 그 코드 구간에 TAB 으로 실제 친 프렛(줄마다 가장 많이 친 것 · 안 친 줄은 ×) > 영상 코드표 운지 > 기본 운지 */
+  const BAR=lk.bar||16;return (b,c,name)=>{
+    const a=b*BAR,inb=lk.segs.filter(x=>x.start>=a&&x.start<a+BAR),s0=inb.length?inb[0].start:a,z=inb.length>1?inb[1].start:a+BAR,cnt=[{},{},{},{},{},{}];
+    for(const x of lk.notes){if(x.t<s0||x.t>=z||x.mute||x.i==null||x.f==null)continue;cnt[x.i][x.f]=(cnt[x.i][x.f]||0)+1}
+    const v=cnt.map(o=>{const ks=Object.keys(o);return ks.length?+ks.sort((p,q)=>o[q]-o[p]||p-q)[0]:-1});
+    if(v.filter(f=>f>=0).length>=3)return v;try{return sgOwnV(name)}catch(e){return null}}}
 function tabGridHTML(lk,k,cur,box){const LN=store.get('chordcalc-tabgrid')!=='card',FG=LN&&store.get('chordcalc-tabfing')==='1';   /* 줄 보기 = 카드의 TAB 상자만 틈 없이 이어 붙임 (줄 이름 없음) */   /* 전체 보기: 마디 카드([코드표] 위 · [TAB] 아래)를 위아래로 전부 — 한 줄에 VN.blk 칸 */
   const BAR=lk.bar||8,bars=Math.max(1,Math.ceil(lk.total/BAR)),bt=Math.max(1,Math.round(BAR/4));
   const N=Math.max(1,Math.min(LN?4:5,VN.blk||((box&&box.clientWidth||window.innerWidth||400)>=900?4:2))),W=Math.max(220,((box&&box.clientWidth)||((window.innerWidth||400)-40))-28),bw=Math.floor((W-(LN?0:(N-1)*8))/N)-(LN?1:0),fit=c=>(bw-14)/((BAR*c+(LN?1:3))*0.61);
@@ -2519,7 +2525,8 @@ function tabGridHTML(lk,k,cur,box){const LN=store.get('chordcalc-tabgrid')!=='ca
   let tick='  ';for(let j=0;j<BAR;j++)tick+=(j%bt===0?String(j/bt+1):'·').padEnd(C,' ');
   const cells=[];
   if(LN)tick=tick.slice(2);
-  for(let j=0;j<bars;j++){const ch=tabBarChord(lk,j);let tb=tabRender(lk,k,true,1,[j,j+1]).replace(/\n+$/,'').replace(/^[^\n]*\n/,'');
+  const V0=k==='g'?sgTabV(lk):undefined;
+  for(let j=0;j<bars;j++){const ch=tabBarChord(lk,j,V0);let tb=tabRender(lk,k,true,1,[j,j+1]).replace(/\n+$/,'').replace(/^[^\n]*\n/,'');
     const lyH=lk.segs.filter(x=>x.start>=j*BAR&&x.start<(j+1)*BAR&&x.ly).map(x=>`<span class="ly" data-sg="${lk.segs.indexOf(x)}"><i>${esc(x.ly)}</i></span>`).join(' ');
     tb=tb.split('\n').filter(l=>!l.includes('class="ly"')).join('\n');const lyD=lyH?`<div class="tfb-ly" style="font-size:${fs}px">${lyH}</div>`:'';   /* 가사: TAB 아래 따로 (마디 폭에서 줄 바꿈 — 잘리지 않게) */
     if(LN)tb=tb.split('\n').map(l=>/^[eBGDAE]\|/.test(l)?l.slice(2):l.startsWith('<span class="ly" style="width:calc(2*(1ch + var(--tls,0px)))"></span>')?l.slice(69):l.startsWith('  ')?l.slice(2):l).join('\n');
@@ -6014,7 +6021,7 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
     R.blocks.map((b,i)=>`<div class="ce-rtx${b.gen?' gen':''}" data-sgrb="${i}" data-s="${b.s}" data-e="${b.e}"><pre style="font-size:${(13*VN_RZ[(VN.rz||9)-1]).toFixed(1)}px">${b.pre}</pre></div>`).join('')+'</div>';
 }
 function sgTabView(){if(SG.view!=='rhythm'){sgEl('sgTab').classList.remove('sg-fs');document.body.classList.remove('sg-fsb')}if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
-  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=tabFocusHTML(lk,'g',SG.tfb);return}
+  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=tabFocusHTML(lk,'g',SG.tfb,sgTabV(lk));return}
   SG.tfb=null;SG.tfg=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=tabGridHTML(lk,'g',SG.tfg,sgEl('sgTab'));try{tflFit(sgEl('sgTab'))}catch(e){}SG._lmk=null;try{sgLoopMark()}catch(e){}}
 function sgHpGrp(hp){   /* 하모니카: 앞 음이 끝나자마자 같은 음이 이어지면 한 음으로 묶음 → '6 ~ ~' (끊어 부는 같은 음은 그대로) */
   if(hp._g)return hp._g;const N=hp.notes,g={};let prev=null;
