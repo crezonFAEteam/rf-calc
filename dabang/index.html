@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 22:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 22:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3751,14 +3751,15 @@ SG.bd=(()=>{try{return Object.assign({sc:false,ch:false,ez:false},JSON.parse(sto
 function sgBdSave(){try{store.set('chordcalc-sgboard',JSON.stringify(SG.bd))}catch(e){}}
 function sgKcSave(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');a[SG.song.title]=SG.kc;store.set('chordcalc-songkey',JSON.stringify(a))}catch(e){}}
 function sgTrName(name,n){const c=blChord(name);if(!c)return name;n=n||0;return na(c.r+n)+c.s+(c.b!=null?'/'+na(c.b+n):'')}   /* ♯ · ♭ 단추대로 (TAB 코드 이름과 같게) */
-function sgVtCh(){const P=SG.song&&SG.song.parts;if(!P)return null;for(const id in P){const q=P[id];if(q&&q.kind!=='harmonica'&&Array.isArray(q.chords)&&q.chords.length)return {id,chords:q.chords}}return null}   /* 자기 코드가 있는 TAB (영상 TAB) */
+function sgVtCh(){const P=SG.song&&SG.song.parts;if(!P)return null;for(const id in P){const q=P[id];if(q&&q.kind!=='harmonica'&&Array.isArray(q.chords)&&q.chords.length)return {id,chords:q.chords,off:+q.off||0}}return null}   /* 자기 코드가 있는 TAB (영상 TAB) */
 function sgVtOn(){return !!(SG.song&&store.get('chordcalc-rzvt:'+SG.song.title)==='1')}
 function sgCh(){   /* 화면에 보일 코드 (조옮김 + 카포 모양) */
   const P=SG.song.parts&&SG.song.parts[SG.view];let own=P&&Array.isArray(P.chords)&&P.chords.length?P.chords:null;   /* 영상 TAB 처럼 자기 코드가 있는 TAB 보기 = 그 코드 */
   const vt=!own&&SG.view==='rhythm'&&sgVtOn()?sgVtCh():null;if(vt)own=vt.chords;   /* 리듬악보: 🎬 TAB 코드 켜면 영상 TAB 코드 */
   const k=SG.kc.t-SG.kc.c,key=SG.song.title+'|'+k+'|'+useFlat+(own?'|'+SG.view+(vt?'|vt':''):'');
   if(SG._ch&&SG._ch.key===key)return SG._ch.list;
-  const list=(own||SG.song.chords).map(c=>({s:c.s,name:sgTrName(c.name,k),orig:c.name}));SG._ch={key,list};return list;
+  const k2=k+(vt?vt.off:0);   /* 영상 TAB 코드는 튜닝 · 카포 모양 → 원곡 키로 되돌림 (원음과 같은 키) */
+  const list=(own||SG.song.chords).map(c=>({s:c.s,name:sgTrName(c.name,k2),orig:vt?sgTrName(c.name,vt.off):c.name}));SG._ch={key,list};return list;
 }
 function sgKey0(){   /* 곡의 키(장조 기준 값) + 단조 여부. 그 키의 다이아토닉 코드가 차지하는 시간 — 중심 코드(I · vi)에 더 무게, V7 · 처음 · 끝 코드도 반영
      (예: Em · G · D 만 나오는 곡은 G 와 D 모두 다이아토닉 → Em 이 중심이면 G) */
