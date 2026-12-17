@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 23:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 00:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6504,7 +6504,7 @@ async function gdOpen(){
     frame('<p class="pk-sum">목록 받는 중…</p>');
     try{const fs=await gdFiles(),got=JSON.parse(store.get('chordcalc-gdgot')||'{}'),idx=((await sgDB.get('songIndex'))||[]).filter(x=>!x.quick);
       const st=f=>{const n=f.name.replace(/(\s*\(\d+\))?\.zip$/i,'').trim(),d=idx.find(x=>x.f===n||x.title===n);if(!d)return 'no';return got[f.name]===f.modifiedTime||d.at>=Date.parse(f.modifiedTime)?'ok':'new'};
-      const R=fs.map(f=>({...f,s:st(f)})),o={new:0,no:1,ok:2};R.sort((a,b)=>o[a.s]-o[b.s]||Date.parse(b.modifiedTime)-Date.parse(a.modifiedTime));
+      const R=fs.map(f=>({...f,s:st(f)})),o={new:0,no:1,ok:2};R.sort((a,b)=>Date.parse(b.modifiedTime)-Date.parse(a.modifiedTime)||o[a.s]-o[b.s]);   /* 최신이 맨 위 */
       GD.list=R;
       const ro=!/drive\.readonly/.test(GD.sc||'');   /* 보기 권한 없이 연결되면 이 앱이 연 파일만 보임 */
       frame(`<p class="pk-sum">묶음 ${R.length}개${ro?' — <b style="color:#d33">드라이브 보기 권한이 없어 이 앱으로 받은 적 있는 파일만 보입니다</b> <button class="ghost sm" data-gd="perm">권한 다시 주기</button>':''}</p>`+(R.length?R.map((f,i)=>`<button class="gd-row" data-gdi="${i}"><span class="gd-nm">${esc(f.name.replace(/\.zip$/i,''))}</span><span class="gd-tag ${f.s}">${{new:'새것',no:'안 받음',ok:'✓ 받음'}[f.s]}</span><span class="gd-d">${dd(f.modifiedTime)} · ${Math.round((+f.size||0)/1048576)}MB</span></button>`).join(''):'<p class="pk-sum">묶음(zip)이 없습니다</p>'))}
