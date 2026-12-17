@@ -329,6 +329,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 .tab .tfl pre [data-n]{background:none!important;color:#fff;font-weight:700;box-shadow:none}.tab .tfl pre [data-n].now{background:#ffd400!important;color:#111;border-radius:2px}
 .tfg-hd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 6px}.tfg-hd .mt{margin-left:auto;margin-right:2px}.tfg-hd [data-tfgn][aria-pressed="true"]{background:#ffd400;color:#111;border-color:#ffd400}
 .tfg .tfb-row{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}.tfg .tfb{opacity:1}.tfg .tfb.past{opacity:.72}.tfg .tfb-ch{cursor:pointer}.tfb.sg-lp .tfb-ch,.tfb.sg-lp .tfb-tab{box-shadow:0 0 0 3px #a874ff}.tfb.sg-lp.cur .tfb-ch,.tfb.sg-lp.cur .tfb-tab{box-shadow:0 0 0 3px #ffd400,0 0 0 6px #a874ff}
+.tab .tfb .ly i{color:#f2f2f2}
 .tfj .tfb-row{gap:0;padding:4px 0 8px}.tfj .tfb-tab{border-radius:0;padding:6px 3px 4px;border-right:1px solid #3a3d44;border-bottom:1px solid #3a3d44}.tfj .tfb-tab pre.tf-tick,.tfj .tfj-nm{cursor:pointer}.tfj .tfj-nm{padding:0 3px 2px}.tfj .tfb.cur .tfb-tab{box-shadow:inset 0 0 0 2px #ffd400}.tfj .tfb.sg-lp .tfb-tab{box-shadow:inset 0 0 0 2px #a874ff;background:#241c33}.tfj .tfb.past{opacity:.8}
 .tfb-row{display:flex;gap:8px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tfb{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;opacity:.78}.tfb.past{opacity:.4}.tfb.cur{opacity:1}
@@ -1332,7 +1333,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 18:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 18:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
