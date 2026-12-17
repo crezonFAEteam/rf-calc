@@ -1319,7 +1319,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 11:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 12:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5734,17 +5734,17 @@ function tabEasy(notes,shapeAt){
 }
 function sgLick(pid){
   if(SG.lk[pid])return SG.lk[pid];
-  const s=SG.song,total=s.bars*16,W=s.lyrics||[];
+  const s=SG.song,G=s.parts[pid].grid||16,K=G/16,total=s.bars*G,W=s.lyrics||[];   /* grid 12 = 셋잇단 TAB (영상 TAB 옮겨 적기, 12/8) — 음 위치는 마디×12+칸 */
   const CH0=sgCh(),T=SG.kc.t,C=s.parts[pid].kind==='bass'?0:SG.kc.c;
-  const segs=CH0.map((c,k)=>{const z=k+1<CH0.length?CH0[k+1].s:total;
-    return {c:blChord(c.name)||blChord('C'),start:c.s,len:z-c.s,ly:W.filter(w=>w.s+1>=c.s&&w.s+1<z).map(w=>w.w).join(' ')}}).filter(x=>x.len>0);
+  const segs=CH0.map((c,k)=>{const z=k+1<CH0.length?CH0[k+1].s:s.bars*16,a=Math.round(c.s*K),b=Math.round(z*K);
+    return {c:blChord(c.name)||blChord('C'),start:a,len:b-a,ly:W.filter(w=>w.s+1>=c.s&&w.s+1<z).map(w=>w.w).join(' ')}}).filter(x=>x.len>0);
   const notes=(s.parts[pid].notes||[]).filter(n=>n.s>=0&&n.s<total).map(n=>{const q=(T||C)?sgFitNote(n,T,C):{i:n.i,f:n.f};return q&&{t:n.s,dur:n.d||1,i:q.i,f:q.f,p:TUNE[q.i]+q.f+C}}).filter(Boolean).sort((a,b)=>a.t-b.t);
   let fx={notes,n:0};
-  if(s.parts[pid].kind==='guitar'){const at=t=>{let c=null;for(const x of CH0){if(x.s<=t)c=x;else break}return c};
+  if(s.parts[pid].kind==='guitar'&&G===16){const at=t=>{let c=null;for(const x of CH0){if(x.s<=t)c=x;else break}return c};
     const shp=t=>{const c=at(t),cc=c&&blChord(c.name);return cc?sgEzV(cc,c.name):null};
     fx=SG.bd.ez?tabEasy(notes,shp):tabFix(notes,shp);fx.ez=SG.bd.ez;fx.notes.forEach(n=>n.p=TUNE[n.i]+n.f+C)}
   const nts=fx.notes,map={};nts.forEach((n,ni)=>{(map[n.t]=map[n.t]||[]).push(ni)});
-  return SG.lk[pid]={name:s.parts[pid].name+(C?` — 카포 ${C}프렛 기준`:'')+(fx.ez?` · 🤚 쉬운 운지(오픈 코드) — ${fx.n}음 옮김`:fx.n?` · 잡기 어려운 운지 ${fx.n}곳 조정`:''),segs,notes:nts,total,bar:16,map,capo:C};
+  return SG.lk[pid]={K,name:s.parts[pid].name+(C?` — 카포 ${C}프렛 기준`:'')+(fx.ez?` · 🤚 쉬운 운지(오픈 코드) — ${fx.n}음 옮김`:fx.n?` · 잡기 어려운 운지 ${fx.n}곳 조정`:''),segs,notes:nts,total,bar:G,map,capo:C};
 }
 /* ---------- 하모니카(10홀 · 12홀 다이아토닉, 리히터 조율) 구멍 번호: 숫자 = 불기, 숫자 위 점 = 마시기, ' = 벤딩(반음씩 내림) ---------- */
 SG.harpKey='auto';SG.harpHoles='12';   /* 다이아토닉은 키가 정해져 있음 → 곡에 맞는 키를 알려 줌 (고르는 칸 없음) · 12홀(1~10번은 10홀과 같음) */
@@ -5947,7 +5947,7 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
     R.blocks.map((b,i)=>`<div class="ce-rtx${b.gen?' gen':''}" data-sgrb="${i}" data-s="${b.s}" data-e="${b.e}"><pre style="font-size:${(13*VN_RZ[(VN.rz||9)-1]).toFixed(1)}px">${b.pre}</pre></div>`).join('')+'</div>';
 }
 function sgTabView(){if(SG.view!=='rhythm'){sgEl('sgTab').classList.remove('sg-fs');document.body.classList.remove('sg-fsb')}if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
-  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)/(lk.bar||16));sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusHTML(lk,'g',SG.tfb)}`;return}
+  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusHTML(lk,'g',SG.tfb)}`;return}
   SG.tfb=null;sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusBtn()}${tabFullPre(lk,'g','sgTab')}`;{const p=sgEl('sgTab').querySelector('pre');if(p)p._per=VN.tab||tabPer(16,'sgTab')}}
 function sgHpGrp(hp){   /* 하모니카: 앞 음이 끝나자마자 같은 음이 이어지면 한 음으로 묶음 → '6 ~ ~' (끊어 부는 같은 음은 그대로) */
   if(hp._g)return hp._g;const N=hp.notes,g={};let prev=null;
@@ -5987,7 +5987,7 @@ function sgMark(t){
     if(b){b.classList.add('ce-now','now');const c=[...b.querySelectorAll('.ce-rt[data-rs]')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re);if(c)c.classList.add('now')}
   }else if(!s.parts[SG.view]){   /* 최종 반주 보기: 하이라이트 없음 */
   }else{
-    const lk=sgLick(SG.view);if(SG.tfb!=null&&Math.floor(Math.max(0,sl)/(lk.bar||16))!==SG.tfb)sgTabView();let k=sl;while(k>sl-3&&!lk.map[k])k--;
+    const lk=sgLick(SG.view),sk=Math.floor(sl*(lk.K||1));if(SG.tfb!=null&&Math.floor(Math.max(0,sk)/(lk.bar||16))!==SG.tfb)sgTabView();let k=sk;while(k>sk-3&&!lk.map[k])k--;
     (lk.map[k]||[]).forEach(ni=>{const e=document.querySelector(`#sgTab [data-n="g-${ni}"]`);if(e)e.classList.add('now')});
   }
   if(SG.playing&&st.tab==='song')followNow(SG.view==='sheet'?'sgSheet':'sgTab');   /* 곡연습 탭에서만 — 애드립 탭에서는 그 탭의 TAB 만 따라감 */
@@ -6017,7 +6017,7 @@ function sgDotsNow(){
   if(SG.view==='sheet'||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica'){const v0=cc&&(SG.bd.ez?sgEzV(cc,c.name):(BLV[c.name]||getV(cc)));if(!v0)return'';const v=v0.map(f=>f<0?f:f+CP);   /* 카포 모양 + 카포 프렛 = 실제 자리 */
     v.forEach((f,i)=>{if(f<0){s+=`<text x="12" y="${sy(i)+8}" class="mute">×</text>`;return}const pc=mod(TUNE[i]+f-CP),x=mod(pc-cc.r),q=Q[cc.qi];
       s+=dot(i,f,(q.iv.some(y=>mod(y)===x)?role(x,q):'tone')+' on',st.lbl==='deg'?degree(x,q):nn(mod(TUNE[i]+f)))});return s}
-  const lk=sgLick(SG.view);let k=sl;while(k>sl-3&&!lk.map[k])k--;
+  const lk=sgLick(SG.view),sk=Math.floor(sl*(lk.K||1));let k=sk;while(k>sk-3&&!lk.map[k])k--;
   const lc=lk.capo||0;(lk.map[k]||[]).forEach(ni=>{const n=lk.notes[ni],pc=mod(TUNE[n.i]+n.f);let cls='tone';if(cc){const x=mod(pc-cc.r),q=Q[cc.qi];if(q.iv.some(y=>mod(y)===x))cls=role(x,q)}s+=dot(n.i,n.f+lc,cls+' on',nn(pc+lc))});
   return s;
 }
