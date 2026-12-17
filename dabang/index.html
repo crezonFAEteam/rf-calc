@@ -1319,7 +1319,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 13:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 13:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3662,7 +3662,7 @@ function sgKcLoad(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}')
 SG.bd=(()=>{try{return Object.assign({sc:false,ch:false,ez:false},JSON.parse(store.get('chordcalc-sgboard')||'{}'))}catch(e){return {sc:false,ch:false,ez:false}}})();
 function sgBdSave(){try{store.set('chordcalc-sgboard',JSON.stringify(SG.bd))}catch(e){}}
 function sgKcSave(){try{const a=JSON.parse(store.get('chordcalc-songkey')||'{}');a[SG.song.title]=SG.kc;store.set('chordcalc-songkey',JSON.stringify(a))}catch(e){}}
-function sgTrName(name,n){const c=blChord(name);if(!c||!n)return name;return nn(c.r+n)+c.s+(c.b!=null?'/'+nn(c.b+n):'')}
+function sgTrName(name,n){const c=blChord(name);if(!c)return name;n=n||0;return na(c.r+n)+c.s+(c.b!=null?'/'+na(c.b+n):'')}   /* ♯ · ♭ 단추대로 (TAB 코드 이름과 같게) */
 function sgCh(){   /* 화면에 보일 코드 (조옮김 + 카포 모양) */
   const P=SG.song.parts&&SG.song.parts[SG.view],own=P&&Array.isArray(P.chords)&&P.chords.length?P.chords:null;   /* 영상 TAB 처럼 자기 코드가 있는 TAB 보기 = 그 코드 */
   const k=SG.kc.t-SG.kc.c,key=SG.song.title+'|'+k+'|'+useFlat+(own?'|'+SG.view:'');
@@ -5994,7 +5994,7 @@ function sgMark(t){
   if(SG.playing&&st.tab==='song')followNow(SG.view==='sheet'?'sgSheet':'sgTab');   /* 곡연습 탭에서만 — 애드립 탭에서는 그 탭의 TAB 만 따라감 */
 }
 /* 지판: 코드 · 가사 보기 = 지금 코드 운지, TAB 보기 = 지금 치는 음 */
-function sgOwnV(name){const P=SG.song&&SG.song.parts&&SG.song.parts[SG.view],v=P&&P.vo&&!SG.kc.t&&!SG.kc.c&&P.vo[name];return Array.isArray(v)&&v.length===6?v:null}   /* 영상 TAB 코드표 운지 그대로 */
+function sgOwnV(name){const P=SG.song&&SG.song.parts&&SG.song.parts[SG.view],v=P&&P.vo&&!SG.kc.t&&!SG.kc.c&&(P.vo[name]||P.vo[Object.keys(P.vo).find(k=>sgTrName(k,0)===name)]);return Array.isArray(v)&&v.length===6?v:null}   /* 영상 TAB 코드표 운지 그대로 */
 function sgEzV(cc,name){const ov=sgOwnV(name);if(ov)return ov;const bk=SG.song&&SG.song.backing&&SG.song.backing.voicings;const v=(!SG.kc.t&&!SG.kc.c&&bk&&Array.isArray(bk[name])&&bk[name].length===6)?bk[name]:getV(cc);return v}
 function sgDots(){let top=sgDotsNow();
   if(SG.song&&SG.bd.ez&&!(SG.view==='sheet'||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica')){   /* TAB 보기: 지금 치는 음 아래에 쉬운 코드 모양 */
@@ -7569,6 +7569,7 @@ document.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',()
   useFlat=b.dataset.acc==='flat';store.set('chordcalc-acc',useFlat?'flat':'sharp');
   document.querySelectorAll('[data-acc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.acc===(useFlat?'flat':'sharp')));
   renderFindControls();renderFind();drawBoard();renderName();renderScale();renderShift();adRefresh();
+  if(SG.song){SG.lk={};SG._ch=null;try{sgRender()}catch(e){}}   /* 곡연습: 코드 · TAB 이름도 바로 */
 }));
 
 function setLbl(l){st.lbl=l;store.set('chordcalc-lbl',l);document.querySelectorAll('[data-lbl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lbl===l));drawBoard()}
