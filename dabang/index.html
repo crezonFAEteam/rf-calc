@@ -803,7 +803,7 @@ body.sg-fsb{overflow:hidden}
 <div class="wrap">
   <div class="pin" id="pin"><!-- 제목 줄 + 지판: 스크롤해도 위에 고정 -->
   <header class="top">
-    <h1 title="눌러서 새로고침 (새 판 받기)" style="cursor:pointer" onclick="this.style.opacity=.4;fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())">쎄이기타</h1>
+    <h1 title="눌러서 새로고침 (새 판 받기)" style="cursor:pointer" onclick="this.style.opacity=.4;try{sessionStorage.setItem('sg-vshow','1')}catch(e){}fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())">쎄이기타</h1>
     <div class="tops">
     <button id="appInst" class="ghost sm" hidden title="쎄이기타를 앱으로 설치 (홈 화면 · 바탕화면 아이콘, 주소창 없이 전체 화면)">📲 앱 설치</button>
     <button id="phPrev" class="ghost sm pc-only" title="PC 에서 휴대폰 · 태블릿 화면으로 미리 보기 (PC 곡 목록 그대로)">📱 폰 보기</button>
@@ -1318,7 +1318,8 @@ let actx=null;
    → 처음 누를 때 소리 방식을 '재생'(무음 스위치와 상관없이)으로: iPadOS 16.4+ 는 audioSession, 그 전은 무음 소리 파일을 한 번 재생 */
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
-const APP_VER='2026-12-17 09:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
+const APP_VER='2026-12-17 10:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
