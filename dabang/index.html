@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 21:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 21:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3813,8 +3813,8 @@ function chordBoxV(v,root){   /* (예전) 세로 운지 그림 (왼쪽 6번 줄 
   return s+'</svg>'}
 function chordBoxH(v,root,xs,ys,cmp){   /* 가로 운지 그림: 왼쪽이 헤드(0프렛) · 위 1번 줄 e → 아래 6번 줄 E · xs=[[줄,프렛]] 멜로디로 치는 다른 자리 (빈 동그라미) */
   xs=(xs||[]).filter(([i,f])=>f>=0);ys=(ys||[]).filter(([i,f])=>f>=0);const fr=v.filter(f=>f>0).concat(xs.map(q=>q[1]).filter(f=>f>0),ys.map(q=>q[1]).filter(f=>f>0)),mx=fr.length?Math.max(...fr):0,mn=fr.length?Math.min(...fr):0,st0=mx<=4?1:mn,R=Math.max(4,mx-st0+1),{F,bar}=vFingers(v);
-  const X=k=>26+k*34,SY=cmp?13:19,Y=i=>(cmp?10:14)+(5-i)*SY,W=X(R)+6,H=Y(0)+(st0>1?(cmp?17:22):(cmp?7:10));let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  if(st0>1)s+=`<text x="${X(0)+17}" y="${H-3}" text-anchor="middle" font-size="13" font-weight="700" fill="#222">${st0}</text>`;
+  const X=k=>26+k*34,SY=cmp?13:19,Y=i=>(cmp?10:14)+(5-i)*SY,W=X(R)+6,H=Y(0)+(st0>1?(cmp?22:25):(cmp?7:10));let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if(st0>1)s+=`<text x="${X(0)+17}" y="${H-2}" text-anchor="middle" font-size="18" font-weight="900" fill="#d0342c">${st0}</text>`;
   s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(5)}" y2="${Y(0)}" stroke="#222" stroke-width="${st0===1?5:1.6}"/>`;
   for(let k=1;k<=R;k++)s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(5)}" y2="${Y(0)}" stroke="#222" stroke-width="1.6"/>`;
   for(let i=0;i<6;i++)s+=`<line x1="${X(0)}" x2="${X(R)}" y1="${Y(i)}" y2="${Y(i)}" stroke="#222" stroke-width="${1.2+(5-i)*0.12}"/>`;
