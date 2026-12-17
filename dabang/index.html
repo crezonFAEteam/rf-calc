@@ -517,7 +517,7 @@ body[data-page="edit"] #boardScroll,body[data-page="edit"] .board-bar,body[data-
 .ed-list{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .ed-row{display:grid;grid-template-columns:6em 1fr auto;gap:4px 10px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:start}
 .ed-row:last-child{border-bottom:0}
-.ed-k{font-weight:700;font-size:.9rem}.ed-k small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;line-height:1.35}
+.ed-grp{padding:8px 10px 3px;font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.08em;border-bottom:1px solid var(--line);background:rgba(0,0,0,.025)}.ed-k{font-weight:700;font-size:.9rem}.ed-k small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;line-height:1.35}
 .ed-files{font-size:.85rem;min-width:0}
 .ed-f{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.ed-f .nm{word-break:break-all}
 .ed-f .mt{color:var(--muted);font-size:.78rem}
@@ -1028,7 +1028,7 @@ body.sg-fsb{overflow:hidden}
           <div class="ed-top ed-imp"><b class="ed-hs2">새 곡</b>
             <button id="edImpFile" class="ghost sm" title="음원 · 영상 파일 이름으로 새 곡 폴더">🎵 음원 · 영상</button>
             <button id="edImpLink" class="ghost sm" title="링크 영상 제목으로 새 곡 폴더 (원음 받음)">🔗 링크</button>
-            <button id="edImpRec" class="ghost sm" title="녹음 → 이름을 정해 새 곡 폴더">🔴 녹음</button>
+            <button id="edImpRec" hidden class="ghost sm" title="녹음 → 이름을 정해 새 곡 폴더">🔴 녹음</button>
             <button id="edImpZz" class="ghost sm" title="잔잔 내 악보 · 최근 본 노래에서 골라 → 그 곡 제목으로 새 곡 폴더 + 리듬악보">🎼 잔잔</button>
             <button id="edImpZip" class="ghost sm" title="압축(zip) 안의 음원 · 영상 · 리듬악보 TXT · 악보 PDF 를 곡 입력에 한꺼번에 (지금 곡 또는 zip 이름으로 새 곡)">📦 압축(zip)</button>
             <button class="ghost sm ed-od" data-edopen="입력" title="입력 폴더 열기">📂 입력 폴더</button></div>
@@ -1325,7 +1325,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 16:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 17:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3818,13 +3818,12 @@ function sgChordAt(sl){const cs=sgCh();let c=null;for(const x of cs){if(x.s<=sl)
    모든 동작은 PC 분석 도우미(127.0.0.1:52525)로. 목록은 도우미가 폴더를 훑어 만든 목록.json */
 const ED={song:store.get('chordcalc-edsong')||'',list:null,busy:{}};
 const ED_KINDS=[
-  {k:'audio',n:'매체음원',d:'원곡 음원 (mp3 · wav · m4a …)',add:[['파일 추가','audio/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.wma,.webm']]},
-  {k:'video',n:'매체영상',d:'영상 (mp4 …) — 소리를 뽑아 분석',add:[['파일 추가','video/*,.mp4,.mkv,.mov,.avi,.m4v,.wmv']]},
-  {k:'link',n:'매체링크',d:'유튜브 등 주소 + 받은 원음',add:[['링크 추가','@link']]},
-  {k:'rec',n:'매체녹음',d:'탭 소리 녹음 — 재생되는 소리를 원음 그대로',add:[['🔴 녹음','@rec']]},
-  {k:'jj',n:'리듬악보',d:'리듬악보 TXT — 코드 · 가사 · 박자',add:[['TXT 추가','.txt,text/plain'],['붙여넣기','@paste'],['잔잔','@zz'],['⚖ 원곡과 비교','@cmp'],['⇄ 파일 비교','@fdiff']]},
-  {k:'gt',n:'기타악보',d:'기타 악보 PDF — 코드 · 가사 (스캔도 읽음)',add:[['PDF 추가','application/pdf,.pdf']]},
-  {k:'tab',n:'기타타브',d:'기타 TAB 악보 PDF — 주법 · 전주 · 간주 · 후주',add:[['PDF 추가','application/pdf,.pdf']]}];
+  {g:'매체',k:'audio',n:'음원파일',d:'원곡 음원 · 영상 파일 (mp3 · m4a · wav · mp4 …) — 소리를 분석',m:['audio','video','rec'],add:[['파일 추가','audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.wma,.webm,.mp4,.mkv,.mov,.avi,.m4v,.wmv']]},
+  {g:'매체',k:'link',n:'링크음원',d:'유튜브 등 주소 + 받은 원음',m:['link','link_audio'],add:[['링크 추가','@link']]},
+  {g:'매체',k:'tablink',n:'링크타브',d:'TAB 이 나오는 영상 주소 — 화면의 TAB 을 읽어 TAB 보기에 넣음 (곡 분석 뒤에)',m:['tablink'],add:[['링크 추가','@tablink']]},
+  {g:'악보',k:'jj',n:'리듬악보',d:'리듬악보 TXT — 코드 · 가사 · 박자',m:['jj','chords'],add:[['TXT 추가','.txt,text/plain'],['붙여넣기','@paste'],['잔잔','@zz'],['⚖ 원곡과 비교','@cmp'],['⇄ 파일 비교','@fdiff']]},
+  {g:'악보',k:'tab',n:'타브악보',d:'기타 TAB 악보 PDF · 링크타브에서 읽은 TAB',m:['tab','vtab'],add:[['PDF 추가','application/pdf,.pdf']]},
+  {g:'악보',k:'gt',n:'기타악보',d:'기타 악보 PDF — 코드 · 가사 (스캔도 읽음)',m:['gt','score_jj'],add:[['PDF 추가','application/pdf,.pdf']]}];
 const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · 영상 · 링크 &gt; 기타타브 &gt; 기타악보)<br>
   편집 (다음 단계): 코드 결정 — (기타타브 &gt; 기타악보 &gt; 음원 · 영상 · 링크) · 가사 결정 — (기타악보 &gt; 기타타브), 타이밍(노래 시작 · 박자 위치) · 주법 결정 — 지금 있는 반주 패턴 기능`;
 const edFmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
@@ -3885,10 +3884,10 @@ async function edLoad(song){
 }
 function edRender(){
   const m=ED.list||ED_EMPTY;
-  sgEl('edIn').innerHTML=ED_KINDS.map(K=>{
-    const xs=(m.inputs||[]).filter(x=>x.kind===K.k||(K.k==='link'&&x.kind==='link_audio')||(K.k==='jj'&&x.kind==='chords')||(K.k==='gt'&&x.kind==='score_jj'));
+  sgEl('edIn').innerHTML=ED_KINDS.map((K,ki)=>{
+    const xs=(m.inputs||[]).filter(x=>K.m.includes(x.kind));
     const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.size?edFmtSize(x.size):''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.url||'')}" title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
-    return `<div class="ed-row"><div class="ed-k" title="${esc(K.d)}">${K.n}</div><div class="ed-files">${files}</div><div class="ed-act">${K.add.map(([t,a],i)=>`<button class="ghost sm" data-edadd="${K.k}" data-edi="${i}">${t}</button>`).join('')}</div></div>`}).join('');
+    return `${!ki||ED_KINDS[ki-1].g!==K.g?`<div class="ed-grp">${K.g}</div>`:''}<div class="ed-row"><div class="ed-k" title="${esc(K.d)}">${K.n}</div><div class="ed-files">${files}</div><div class="ed-act">${K.add.map(([t,a],i)=>`<button class="ghost sm" data-edadd="${K.k}" data-edi="${i}">${t}</button>`).join('')}</div></div>`}).join('');
   const an=m.analysis||[],busy=ED.busy[m.title];
   const anFiles=an.map(x=>`<div class="ed-f" title="${esc(x['설명'])}">✓ <span class="nm">${esc(String(x.file).replace(/^음원분석[\/]/,''))}</span><span class="mt">${esc(x.made)} · ${edFmtSize(x.size)}</span>${x['상태']!=='완료'?`<span class="ed-warn">⚠ ${esc(x['상태'])}</span>`:''}</div>`).join('')||'<span class="ed-none">· 아직 없음</span>';
   const fl=(g)=>g.files.map(f=>`<div class="ed-f">✓ <span class="nm">${esc(f.name)}</span><span class="mt">${esc(f.made)} · ${edFmtSize(f.size)}</span></div>`).join('');
@@ -3914,7 +3913,7 @@ function edRender(){
       <div class="ed-act"><button class="play sm" data-edshare="1" title="곡 폴더를 묶어 공유폴더로 복사">📤 공유폴더로 복사</button></div></div>`;
 }
 function edSum(m){   /* 한눈에: 입력 7종 · 출력 폴더 상태 */
-  const has=k=>(m.inputs||[]).some(x=>x.kind===k||(k==='link'&&x.kind==='link_audio')||(k==='jj'&&x.kind==='chords')||(k==='gt'&&x.kind==='score_jj'));
+  const has=k=>{const K=ED_KINDS.find(x=>x.k===k);return (m.inputs||[]).some(x=>K.m.includes(x.kind))};
   const an=m.analysis||[],stale=an.some(x=>x['상태']&&x['상태']!=='완료'),fin=n=>((m.final||[]).find(g=>g.folder===n)||{files:[]}).files.length,ph=m.phone||{};
   const c=(on,t,w)=>`<span class="ed-c${w?' warn':on?' on':''}">${on||w?'✓':'·'} ${t}</span>`;
   sgEl('edSum').innerHTML=`<span class="lb">${m.title?esc(m.title):'곡 없음'}</span><span></span>
@@ -3925,7 +3924,7 @@ async function edPoll(id,song,label){
   ED.polls=ED.polls||{};if(ED.polls[id])return;ED.polls[id]=1;try{
   for(;;){
     let j;try{j=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(id),{cache:'no-store'})).json()}catch(e){ED.busy[song]=null;edRender();return}
-    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(j.an)edAutoAn(j.an);if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
+    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(j.an)edAutoAn(j.an);if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&label==='링크타브')alert('✔ 링크타브 — '+(j.msg||'TAB 넣음')+'\n\n곡연습에서 악보 고르기를 「영상 TAB」 으로 하면 보입니다.');else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
     ED.busy[song]=`${label}: ${Math.round(j.pct||0)}% — ${j.msg||''}`;ED.pct=ED.pct||{};ED.pct[song]=j.pct||0;const e=sgEl('edProg'),pb=sgEl('edPbar'),hd=document.querySelector('#edOut .ed-st.run b');if(e&&ED.song===song){e.textContent=ED.busy[song];document.querySelectorAll('.ed-anpt').forEach(x=>x.textContent=ED.busy[song]);if(pb)pb.style.width=Math.max(2,Math.round(j.pct||0))+'%';if(hd)hd.textContent='⏳ 분석 중 '+Math.round(j.pct||0)+'%';const sp=document.querySelector('#edOut .ed-st.run span');if(sp)sp.textContent=j.msg||''}else if(ED.song===song)edRender();
     await new Promise(r=>setTimeout(r,1000));
   }}finally{delete ED.polls[id]}
@@ -4364,7 +4363,9 @@ async function edAdd(k,i){
   try{
     if(a==='@link'){const url=(prompt('「'+song+'」 곡에 넣을 유튜브 등 링크 주소 (원음을 받아 입력에 넣고 곡 분석을 시작합니다)\n※ 다른 새 곡이면 [취소] → 위쪽 「새 곡 — 🔗 링크 가져오기」','')||'').trim();if(!url)return;
       const j=await edApi('/song-link',{song,url},'');ED.busy[song]='링크에서 원음 받는 중…';edRender();edPoll(j.id,song,'링크 받기');return}
-    if(a==='@rec'){SG.recTarget=song;sgRecord();return}
+    if(a==='@tablink'){const url=(prompt('「'+song+'」 곡에 넣을 TAB 영상 링크 주소\n(영상 화면의 TAB 을 읽어 원음 박자에 맞춰 넣습니다 · 몇 분 걸림)','')||'').trim();if(!url)return;
+      let j;try{j=await edApi('/song-tablink',{song,url},'')}catch(e){if(/404|없|not found/i.test(e.message||e))throw new Error('PC 분석 도우미를 다시 켜야 링크타브를 쓸 수 있습니다');throw e}
+      ED.busy[song]='링크타브: 영상 받는 중…';edRender();edPoll(j.id,song,'링크타브');return}
     if(a==='@paste'){let pre='',pnm='';   /* 지금 쓰는 리듬악보를 넣은 채로 열기 (고쳐서 같은 이름으로 저장) */
       try{const x=((ED.list&&ED.list.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)&&x.use!==false).pop();
         if(x){const buf=await (await fetch(SG_HELPER+'/song/'+encodeURIComponent(song)+'/'+encodeURIComponent('입력')+'/'+encodeURIComponent(x.file),{cache:'no-store'})).arrayBuffer();pre=rhyDecode(buf).text.replace(/\r/g,'').replace(/\s+$/,'')+'\n';pnm=x.file.replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'')}}catch(er){}
@@ -4379,7 +4380,7 @@ async function edAdd(k,i){
     const nz=s=>String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,'');
     if((k==='audio'||k==='video')&&nz(song)&&!nz(f.name).includes(nz(song))&&!confirm('「'+f.name+'」 을(를) 지금 곡 「'+song+'」 에 넣을까요?\n\n다른 새 곡이면 [취소] → 위쪽 「새 곡 — 🎵 음원 · 영상 가져오기」 를 쓰세요 (파일 이름으로 새 곡 폴더를 만듭니다).'))return;
     if(k==='gt'||k==='tab'){if(await edAddPdf(song,k,f,f.name))return edLoad(song);return}
-    await edApi('/song-file',{song,kind:k,name:f.name},f);return edLoad(song);
+    await edApi('/song-file',{song,kind:k==='audio'&&/\.(mp4|mkv|mov|avi|m4v|wmv)$/i.test(f.name)?'video':k,name:f.name},f);return edLoad(song);
   }catch(e){alert('넣지 못했습니다: '+(e.message||e))}
 }
 sgEl('edSong').addEventListener('change',e=>{const v=e.target.value;if(v==='@new')return edNewSong();if(v)edLoad(v)});
@@ -4387,8 +4388,8 @@ sgEl('edSong').addEventListener('change',e=>{const v=e.target.value;if(v==='@new
 function edNewSong(){
   ED.song='';ED.list=null;const o=sgEl('edScoreOut');o.hidden=true;o.innerHTML='';sgEl('ceBox').hidden=true;try{sgEl('ceAudio').pause()}catch(e){}
   sgEl('edSong').value='@new';
-  sgEl('edIn').innerHTML=`<div class="ed-row"><div class="ed-k">＋ 새 곡</div><div class="ed-files"><div class="ed-rule">매체를 하나 넣으면 그 <b>제목으로 곡 폴더</b>를 만들고, 그 곡으로 바뀝니다. 그다음 리듬악보 · 기타악보 · 기타타브 등은 그 곡에 넣으세요.</div>
-    <div class="ed-act" style="justify-content:flex-start;margin-top:8px"><button class="play" data-ednew="edImpFile">🎵 음원 · 영상 파일 (파일 이름 → 곡 제목)</button><button class="play" data-ednew="edImpLink">🔗 링크 (영상 제목 → 곡 제목)</button><button class="ghost sm" data-ednew="edImpRec">🔴 녹음 (이름 정하기)</button><button class="play" data-ednew="edImpZz">🎼 잔잔 악보 (곡 제목 → 곡 폴더)</button></div></div></div>`;
+  sgEl('edIn').innerHTML=`<div class="ed-row"><div class="ed-k">＋ 새 곡</div><div class="ed-files"><div class="ed-rule">매체를 하나 넣으면 그 <b>제목으로 곡 폴더</b>를 만들고, 그 곡으로 바뀝니다. 그다음 링크타브 · 리듬악보 · 타브악보 등은 그 곡에 넣으세요.</div>
+    <div class="ed-act" style="justify-content:flex-start;margin-top:8px"><button class="play" data-ednew="edImpFile">🎵 음원 · 영상 파일 (파일 이름 → 곡 제목)</button><button class="play" data-ednew="edImpLink">🔗 링크 (영상 제목 → 곡 제목)</button><button class="play" data-ednew="edImpZz">🎼 잔잔 악보 (곡 제목 → 곡 폴더)</button></div></div></div>`;
   sgEl('edOut').innerHTML='';
 }
 sgEl('edIn').addEventListener('click',e=>{const b=e.target.closest('[data-ednew]');if(b)sgEl(b.dataset.ednew).click()});
