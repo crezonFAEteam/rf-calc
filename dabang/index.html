@@ -1331,7 +1331,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 17:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 18:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6796,7 +6796,7 @@ window.addEventListener('wheel',()=>{FOL.ty=null},{passive:true});window.addEven
 /* 지금 음이 든 덩어리(TAB 한 단 = 빈 줄 사이 줄들 / 코드 · 가사 마디 칸)의 화면 자리 — 줄을 오르내리는 음 때문에 화면이 흔들리지 않게 */
 function folBlock(s){
   const pre=s.closest('pre');
-  if(!pre){const c=s.closest('.sg-barbox,.sg-c');return (c||s).getBoundingClientRect()}
+  if(!pre){const c=s.closest('.sg-barbox,.sg-c,.tfb');return (c||s).getBoundingClientRect()}
   try{const rg=document.createRange();rg.setStart(pre,0);rg.setEndBefore(s);const li=rg.toString().split('\n').length-1;
     const L=pre.textContent.split('\n'),pr=pre.getBoundingClientRect(),lh=pr.height/Math.max(1,L.length);
     let a=li,b=li;while(a>0&&L[a-1].trim())a--;while(b<L.length-1&&L[b+1].trim())b++;
@@ -6809,7 +6809,8 @@ function folSt(box,st){const sec=box&&box.closest('section'),e=(sec&&sec.querySe
 function followNow(id){
   {const pl=id==='blTab'?BL.playing:id==='adTab'?ad.playing:SG.playing;if(!pl)folSt(document.getElementById(id),'');else if(!follow)folSt(document.getElementById(id),'off')}
   if(!follow)return;
-  const box=document.getElementById(id),s=box&&(box.querySelector('span.now')||box.querySelector('.sg-c.now,i.now,.rz-t.now,.now'));if(!s)return;   /* 코드 · 가사(칸 보기)는 마디 칸 · 가사에 now */
+  const box=document.getElementById(id);let s=box&&(box.querySelector('span.now')||box.querySelector('.sg-c.now,i.now,.rz-t.now,.now'));if(!s)return;
+  {const cd=s.closest('.tfg:not(.tfl) .tfb')&&box.querySelector('.tfg:not(.tfl) .tfb.cur');if(cd)s=cd}   /* 카드 보기: 지금 마디 카드 전체(위 코드표부터)가 보이게 */   /* 코드 · 가사(칸 보기)는 마디 칸 · 가사에 now */
   const r=s.getBoundingClientRect(),lh=r.height||16;
   /* 가로: 악보 칸 안에서 옆으로 넘친 경우 */
   const br=box.getBoundingClientRect();
