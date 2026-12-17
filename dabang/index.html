@@ -183,7 +183,7 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 #adTab{touch-action:pan-x pan-y}   /* 두 손가락 확대는 스크립트가 악보 글자만 키운다 */
 /* 프렛 숫자: 줄(-)은 흐리게, 숫자는 굵고 크게. 칸 폭은 그대로 두고 그림만 키워 줄 맞춤이 안 깨지게 */
 .tab pre span[data-n]{display:inline-block;color:var(--tabnote);font-weight:800;transform:scale(1.25,1.4);background:var(--surface);border-radius:2px}
-.tab pre span[data-n].now{background:var(--accent-fill);color:var(--on-accent)}
+.tab pre span[data-n].now{background:var(--accent-fill);color:var(--on-accent)}.tfj pre span[data-n].now{color:var(--on-accent)!important}
 .tab .ly{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;line-height:1.5}
 .tab .ly i{font-style:normal;font-family:"IBM Plex Sans KR",system-ui,sans-serif;font-size:1.35em;font-weight:600;color:var(--ink)}   /* 칸에 넘치면 스크립트가 그 조각만 줄임 */
 .tab .ch{color:var(--accent);font-weight:700;display:inline-block;transform:scale(1.45);transform-origin:left bottom}   /* 코드 이름: 칸 위치는 그대로, 그림만 크게 (위·오른쪽으로 커짐) */
@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 21:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 21:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2454,7 +2454,7 @@ function tabBarSegs(lk,b,v0){   /* 그 마디 코드 구간마다 운지 [{name,
   const BAR=lk.bar||8,a=b*BAR,z=a+BAR,out=[];let p=null;for(const x of lk.segs){if(x.start<=a)p=x;else break}
   const sg=lk.segs.filter(x=>x.start>a&&x.start<z);if(p&&p.c)sg.unshift(Object.assign({},p,{start:a}));
   sg.forEach((x,n)=>{if(!x.c)return;const name=chName(x.c),e=n+1<sg.length?sg[n+1].start:z;if(out.length&&out[out.length-1].name===name){out[out.length-1].e=e;return}out.push({name,c:x.c,s:x.start,e})});
-  return out.map(o=>{let r=v0&&v0(b,o.c,o.name,o.s,o.e),v=r&&r.v,X=r&&r.x||[];if(!v){const cc=blChord(o.name);v=cc?(BLV[o.name]||getV(cc)):null}return {name:o.name,v,x:X}})}
+  return out.map(o=>{let r=v0&&v0(b,o.c,o.name,o.s,o.e),v=r&&r.v,X=r&&r.x||[];if(!v){const cc=blChord(o.name);v=cc?(BLV[o.name]||getV(cc)):null}return {name:o.name,v,x:X,s:o.s}})}
 function tabBarChord(lk,b,v0){   /* 그 마디 첫 코드 (+ 마디 안에서 바뀌는 코드 이름) · 운지 */
   const BAR=lk.bar||8,sg=lk.segs.filter(x=>x.start>=b*BAR&&x.start<(b+1)*BAR);let c=sg[0]&&sg[0].c;
   if(!c){let p=null;for(const x of lk.segs){if(x.start<b*BAR)p=x;else break}c=p&&p.c}if(!c)return null;
@@ -2544,6 +2544,7 @@ function tabGridHTML(lk,k,cur,box){const LN=true,FG=LN&&store.get('chordcalc-tab
     const lyH=lk.segs.filter(x=>x.start>=j*BAR&&x.start<(j+1)*BAR&&x.ly).map(x=>`<span class="ly" data-sg="${lk.segs.indexOf(x)}"><i>${esc(x.ly)}</i></span>`).join(' ');
     tb=tb.split('\n').filter(l=>!l.includes('class="ly"')).join('\n');const lyD=lyH?`<div class="tfb-ly" style="font-size:${fs}px">${lyH}</div>`:'';   /* 가사: TAB 아래 따로 (마디 폭에서 줄 바꿈 — 잘리지 않게) */
     if(LN)tb=tb.split('\n').map(l=>/^[eBGDAE]\|/.test(l)?l.slice(2):l.startsWith('<span class="ly" style="width:calc(2*(1ch + var(--tls,0px)))"></span>')?l.slice(69):l.startsWith('  ')?l.slice(2):l).join('\n');
+    if(LN&&FG){const L=tabBarSegs(lk,j,V0);if(L.length>1)tb=tb.replace(/<span data-n="([^"-]*-(\d+))">/g,(m0,id,ni)=>{const t=lk.notes[+ni]&&lk.notes[+ni].t;let q=0;for(let n=1;n<L.length;n++)if(t>=L[n].s)q=n;return q?`<span data-n="${id}" style="color:${TFJ_COL[(q-1)%TFJ_COL.length]}">`:m0})}   /* 다음 코드 구간 TAB 숫자 = 운지 그림 색 */
     if(LN){cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:calc(100% / ${N})"><div class="tfb-tab"><div class="tfc-nm tfj-nm" data-tbar="${j}">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small> → '+ch.more.map((n,q)=>`<span style="color:${TFJ_COL[q%TFJ_COL.length]}">${esc(n)}</span>`).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${FG?(()=>{const L=tabBarSegs(lk,j,V0).filter(o=>o.v);if(!L.length)return '';const b=L[0].v,ys=[],xs=L[0].x.slice(),key=q=>q[0]+'-'+q[1];   /* 한 그림: 첫 코드는 검정 · 다음 코드에서 새로 짚는 자리는 주황/초록 · 멜로디는 파란 빈 동그라미 */
       L.slice(1).forEach((o,n)=>{const c=TFJ_COL[n%TFJ_COL.length];o.v.forEach((f,i)=>{if(f>=0&&f!==b[i]&&!ys.some(q=>q[0]===i&&q[1]===f))ys.push([i,f,c])});o.x.forEach(q=>{if(q[1]!==b[q[0]]&&!xs.some(y=>key(y)===key(q))&&!ys.some(y=>y[0]===q[0]&&y[1]===q[1]))xs.push(q)})});
       return `<div class="tfj-bxs" data-tbar="${j}"><div class="tfc-bx tfj-bx">${chordBox(b,null,xs.filter(q=>!ys.some(y=>y[0]===q[0]&&y[1]===q[1])),ys,1)}</div></div>`})():''}<pre class="tf-tick" data-tbar="${j}" style="font-size:${fs}px">${tick}</pre><pre class="tf-cur" style="font-size:${fs}px">${tb}</pre>${lyD}</div></div>`);continue}
