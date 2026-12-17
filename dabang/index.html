@@ -325,6 +325,8 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 .ph-wrap{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;width:100%;overflow:auto}
 .ph-dev{border:10px solid #000;border-radius:28px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6);transform-origin:top center}.ph-dev iframe{display:block;border:0;border-radius:18px;background:#fff}
 .tab .tf{display:flex;flex-direction:column;gap:2px}
+.tfg-hd{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 6px}.tfg-hd .mt{margin-left:auto;margin-right:2px}.tfg-hd [data-tfgn][aria-pressed="true"]{background:#ffd400;color:#111;border-color:#ffd400}
+.tfg .tfb-row{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}.tfg .tfb{opacity:1}.tfg .tfb.past{opacity:.72}.tfg .tfb-ch{cursor:pointer}.tfb.sg-lp .tfb-ch,.tfb.sg-lp .tfb-tab{box-shadow:0 0 0 3px #a874ff}.tfb.sg-lp.cur .tfb-ch,.tfb.sg-lp.cur .tfb-tab{box-shadow:0 0 0 3px #ffd400,0 0 0 6px #a874ff}
 .tfb-row{display:flex;gap:8px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tfb{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;opacity:.78}.tfb.past{opacity:.4}.tfb.cur{opacity:1}
 .tfb-ch{background:#17191c;border-radius:14px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:4px}.tfb.cur .tfb-ch,.tfb.cur .tfb-tab{box-shadow:0 0 0 3px #ffd400}
@@ -1327,7 +1329,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 17:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 17:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2487,6 +2489,19 @@ function tabFocusHTML(lk,k,b,v0){   /* 블록: 마디마다 [코드 카드] 위 
   return `<div class="tf"><div class="tf-hd"><button class="ghost sm" data-tfgo="-1" aria-label="앞 마디">◀</button><b>${b+1}</b><span class="mt">/ ${bars}마디</span><button class="ghost sm" data-tfgo="1" aria-label="다음 마디">▶</button><button class="ghost sm" data-tfx="0" title="위아래로 전체 보기">전체 보기</button></div>
     <div class="tfb-row" id="${id}">${cells.join('')}</div></div>`}
 tabFocusHTML.n=0;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tfgn]');if(!b)return;e.stopPropagation();VN.blk=+b.dataset.tfgn;store.set('chordcalc-vn-blk',String(VN.blk));if(SG.song)sgTabView()},true);
+function tabGridHTML(lk,k,cur,box){   /* 전체 보기: 마디 카드([코드표] 위 · [TAB] 아래)를 위아래로 전부 — 한 줄에 VN.blk 칸 */
+  const BAR=lk.bar||8,bars=Math.max(1,Math.ceil(lk.total/BAR)),bt=Math.max(1,Math.round(BAR/4));
+  const N=Math.max(1,Math.min(5,VN.blk||((box&&box.clientWidth||window.innerWidth||400)>=900?4:2))),W=Math.max(220,((box&&box.clientWidth)||((window.innerWidth||400)-40))-28),bw=Math.floor((W-(N-1)*8)/N),fit=c=>(bw-14)/((BAR*c+3)*0.61);
+  let C=tabC();while(C>1&&fit(C)<7)C--;tabC.force=C;const fs=Math.round(Math.max(4.5,Math.min(22,fit(C)))*10)/10;
+  let tick='  ';for(let j=0;j<BAR;j++)tick+=(j%bt===0?String(j/bt+1):'·').padEnd(C,' ');
+  const cells=[];
+  for(let j=0;j<bars;j++){const ch=tabBarChord(lk,j),tb=tabRender(lk,k,true,1,[j,j+1]).replace(/\n+$/,'').replace(/^[^\n]*\n/,'');
+    cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:${bw}px">
+      <div class="tfb-ch" data-tbar="${j}"><div class="tfc-nm">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small> → '+ch.more.map(esc).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${ch&&ch.v?`<div class="tfc-bx">${chordBox(ch.v)}</div>`:''}</div>
+      <div class="tfb-tab"><pre class="tf-tick" style="font-size:${fs}px">${tick}</pre><pre class="tf-cur" style="font-size:${fs}px">${tb}</pre></div></div>`)}
+  tabC.force=0;
+  return `<div class="tf tfg"><div class="tfg-hd">${tabFocusBtn()}<span class="mt">한 줄</span>${[2,3,4].map(n=>`<button class="ghost sm" data-tfgn="${n}" aria-pressed="${n===N}">${n}칸</button>`).join('')}</div><div class="tfb-row">${cells.join('')}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfx],[data-tfgo]');if(!b)return;e.stopPropagation();
   if(b.dataset.tfx!=null){store.set('chordcalc-tabfocus',b.dataset.tfx==='1'?'1':'0')}
   const inBl=!!b.closest('#blTab'),d=b.dataset.tfgo?+b.dataset.tfgo:0;
@@ -3657,7 +3672,8 @@ function sgLoopMark(){   /* 코드를 눌러 4마디 반복 중: 그 4마디를 
   document.body.classList.toggle('sg-lpon',!!L);box.querySelectorAll('.sg-lp').forEach(x=>x.classList.remove('sg-lp'));if(!L)return;
   box.querySelectorAll('.rz-t[data-rs]').forEach(x=>{const a=+x.dataset.rs;if(a>=L.a&&a<L.z)x.classList.add('sg-lp')});
   const P=SG.song.parts&&SG.song.parts[SG.view];if(P&&P.kind!=='harmonica'){const lk=sgLick(SG.view),K=lk.K||1;
-    box.querySelectorAll('[data-sg]').forEach(x=>{const g=lk.segs[+x.dataset.sg];if(g&&g.start/K>=L.a-0.01&&g.start/K<L.z)x.classList.add('sg-lp')})}
+    box.querySelectorAll('[data-sg]').forEach(x=>{const g=lk.segs[+x.dataset.sg];if(g&&g.start/K>=L.a-0.01&&g.start/K<L.z)x.classList.add('sg-lp')});
+    box.querySelectorAll('[data-tbar]').forEach(x=>{const a=+x.dataset.tbar*(lk.bar||16)/K;if(a>=L.a-0.01&&a<L.z)x.closest('.tfb').classList.add('sg-lp')})}
 }
 function sgSeek(t){const m=sgMaster();if(!m)return;t=Math.max(0,Math.min((m.duration||1e9)-0.05,t));SG.ids.forEach(i=>{try{SG.els[i].currentTime=t}catch(e){}});sgShowTime(t,true);if(SG.msOn)sgMS()}
 function sgTick(){
@@ -5972,7 +5988,7 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
 }
 function sgTabView(){if(SG.view!=='rhythm'){sgEl('sgTab').classList.remove('sg-fs');document.body.classList.remove('sg-fsb')}if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
   if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusHTML(lk,'g',SG.tfb)}`;return}
-  SG.tfb=null;sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabFocusBtn()}${tabFullPre(lk,'g','sgTab')}`;{const p=sgEl('sgTab').querySelector('pre');if(p)p._per=VN.tab||tabPer(16,'sgTab')}}
+  SG.tfb=null;SG.tfg=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=`<div class="tabttl" style="cursor:default">${esc(lk.name)}</div>${tabGridHTML(lk,'g',SG.tfg,sgEl('sgTab'))}`;SG._lmk=null;try{sgLoopMark()}catch(e){}}
 function sgHpGrp(hp){   /* 하모니카: 앞 음이 끝나자마자 같은 음이 이어지면 한 음으로 묶음 → '6 ~ ~' (끊어 부는 같은 음은 그대로) */
   if(hp._g)return hp._g;const N=hp.notes,g={};let prev=null;
   N.map((n,ni)=>({n,ni})).sort((a,b)=>a.n.s-b.n.s||b.n.p-a.n.p).forEach(x=>{
@@ -6011,7 +6027,9 @@ function sgMark(t){
     if(b){b.classList.add('ce-now','now');const c=[...b.querySelectorAll('.ce-rt[data-rs]')].find(x=>sl>=+x.dataset.rs&&sl<+x.dataset.re);if(c)c.classList.add('now')}
   }else if(!s.parts[SG.view]){   /* 최종 반주 보기: 하이라이트 없음 */
   }else{
-    const lk=sgLick(SG.view),sk=Math.floor(sl*(lk.K||1));if(SG.tfb!=null&&Math.floor(Math.max(0,sk)/(lk.bar||16))!==SG.tfb)sgTabView();let k=sk;while(k>sk-3&&!lk.map[k])k--;
+    const lk=sgLick(SG.view),sk=Math.floor(sl*(lk.K||1));if(SG.tfb!=null&&Math.floor(Math.max(0,sk)/(lk.bar||16))!==SG.tfb)sgTabView();
+    {const cb=Math.floor(Math.max(0,sk)/(lk.bar||16));if(SG.tfb==null&&cb!==SG.tfg&&document.querySelector('#sgTab .tfg')){SG.tfg=cb;document.querySelectorAll('#sgTab .tfg .tfb').forEach(x=>{const j=+x.dataset.tfbar;x.classList.toggle('cur',j===cb);x.classList.toggle('past',j<cb)})}}
+    let k=sk;while(k>sk-3&&!lk.map[k])k--;
     (lk.map[k]||[]).forEach(ni=>{const e=document.querySelector(`#sgTab [data-n="g-${ni}"]`);if(e)e.classList.add('now')});
   }
   if(SG.playing&&st.tab==='song')followNow(SG.view==='sheet'?'sgSheet':'sgTab');   /* 곡연습 탭에서만 — 애드립 탭에서는 그 탭의 TAB 만 따라감 */
@@ -6160,6 +6178,7 @@ document.addEventListener('keydown',e=>{if(st.tab!=='song'||!SG.song||e.code!=='
 sgEl('sgTab').addEventListener('click',e=>{
   if(!SG.song||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica')return;   /* 하모니카 보기는 칸 누르면 이동 */
   const lk=sgLick(SG.view),K=lk.K||1,el=e.target.closest('[data-sg],[data-n]');
+  {const tb=e.target.closest('[data-tbar]');if(tb)return sgTap('chord',+tb.dataset.tbar*(lk.bar||16)/K)}   /* 전체 보기 코드 카드 = 그 마디부터 4마디 반복 */
   if(el&&el.dataset.sg!=null){const sg=lk.segs[+el.dataset.sg];return sgTap(el.classList.contains('ly')?'lyric':'chord',sg?sg.start/K:null)}
   if(el&&el.dataset.n){const n=lk.notes[+el.dataset.n.split('-')[1]];return sgTap('lyric',n?n.t/K:null)}
   sgTap('lyric',null);
