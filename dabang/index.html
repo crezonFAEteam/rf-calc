@@ -517,6 +517,7 @@ body[data-page="edit"] #boardScroll,body[data-page="edit"] .board-bar,body[data-
 .ed-list{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .ed-row{display:grid;grid-template-columns:6em 1fr auto;gap:4px 10px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:start}
 .ed-row:last-child{border-bottom:0}
+.sg-links{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:10px}.sg-links a{color:#2a6fdb;text-decoration:none;font-size:.92rem;word-break:break-all;padding:4px 0}.sg-links a span{text-decoration:underline}
 .ed-grp{padding:8px 10px 3px;font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.08em;border-bottom:1px solid var(--line);background:rgba(0,0,0,.025)}.ed-k{font-weight:700;font-size:.9rem}.ed-k small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;line-height:1.35}
 .ed-files{font-size:.85rem;min-width:0}
 .ed-f{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.ed-f .nm{word-break:break-all}
@@ -1094,6 +1095,7 @@ body.sg-fsb{overflow:hidden}
           <div id="sgSheet" class="sg-sheet"></div>
           <div id="sgTab" class="tab" hidden></div>
         </div>
+      <div id="sgLinks" class="sg-links" hidden></div>
       <div id="sgDiag" class="sg-diag" role="status" hidden></div>
       <details id="sgDbg" class="sg-diag" style="margin-top:4px"><summary>🔍 재생 상태 (안 될 때 이 부분을 열어 캡처해 주세요)</summary><pre id="sgDbgOut" style="white-space:pre-wrap;font-size:.75rem;margin:4px 0 0"></pre></details>
       </div>
@@ -1325,7 +1327,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 17:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 17:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3424,6 +3426,11 @@ function sgLoad(song,urls){lySnap(song);setTimeout(()=>{try{gdCheck(song)}catch(
   if((!song.quick||sgPhone())&&!SG.keepOff)sgKeep(song,urls);   /* 다음엔 '분석된 곡' 목록에서 바로 */
 }
 function sgMaster(){const m=SG.els[SG.ids[0]];if(SG.playing&&m){let b=m.paused?null:m;SG.ids.forEach(i=>{const e=SG.els[i];if(e&&!e.paused&&(!b||e.currentTime>b.currentTime+0.3))b=e});if(b)return b}return m}   /* 재생 중엔 실제로 앞서 가는 트랙 기준 (아이패드는 어떤 트랙의 시각이 멈춰 있는 일이 있음) */   /* 재생 중엔 실제로 움직이는 트랙을 기준으로 */
+/* 악보 끝 링크: 곡 폴더 입력의 링크음원 · 링크타브 주소 — 누르면 새 창(설치 앱이면 기본 브라우저)으로 */
+function sgLinksFrom(M){const o=[];for(const x of (M&&M.inputs)||[])if((x.kind==='link'||x.kind==='tablink')&&/^https?:\/\//.test(x.url||'')&&!o.some(y=>y.u===x.url))o.push({k:x.kind==='tablink'?'링크타브':'링크음원',u:x.url});return o}
+function sgLinksShow(){const e=sgEl('sgLinks'),s=SG.song;if(!e)return;const L=[...((s&&s.links)||[])];
+  for(const p of Object.values((s&&s.parts)||{}))if(p&&/^https?:\/\//.test(p.src||'')&&!L.some(y=>y.u===p.src))L.push({k:'링크타브',u:p.src});
+  e.hidden=!L.length;e.innerHTML=L.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">🔗 ${x.k} <span>${esc(x.u)}</span></a>`).join('')}
 /* 재생 점검: 끊김 원인을 이 기기에서 바로 셈 → 문제가 있을 때만 재생 막대 아래에 표시 */
 function sgDgReset(){SG.dg={wait:0,who:{},nudge:0,seek:0,eng:0,eng0:null};sgDgShow()}
 function sgDg(k,who){if(!SG.playing||!SG.dg)return;SG.dg[k]++;if(who)SG.dg.who[who]=(SG.dg.who[who]||0)+1;sgDgShow()}
@@ -5630,6 +5637,7 @@ function sgFix(song,fx){   /* 곡편집에서 악보 기준으로 고친 코드(
 function sgRender(){
   setTimeout(()=>{try{sgSetSum();sgTopFold()}catch(e){}},0);
   const s=SG.song;sgEl('sgMain').hidden=!s;sgEl('sgHelp').hidden=!!s;{const x=document.getElementById('sgCStrip');if(x)x.dataset.k=''}try{sgCStrip()}catch(e){}if(!s)return;
+  try{sgLinksShow()}catch(e){}
   sgEl('sgTitle').textContent=sgNm(s.title,s.folder).replace(SG_NK,'');sgEl('sgTitle').title=s.title;try{sgListDate()}catch(er){}   /* '음원 - 405. ' 같은 파일 이름 앞부분은 빼고 */
   const chs=[...new Set(sgCh().map(c=>c.name))];
   sgEl('sgMeta').textContent=`템포 약 ${s.tempo} BPM · ${s.bars}마디 · 코드 ${chs.slice(0,10).join(' ')}${chs.length>10?' …':''}`+(s.quick?' · 간이 분석(박자 · 코드). 가사 · 트랙 분리 · TAB은 PC 분석에서':'')+(s.fixed?` · 🎼 악보 기준 보정 코드(${s.fixed}곳)`:'');
@@ -6314,7 +6322,7 @@ async function sgFiles(fs){
     if(zip){sgStat('묶음 파일 여는 중…');const m=await sgUnzip(zip);sgStat(null);if(!m['song.json'])throw new Error('묶음 안에 song.json 이 없습니다');
       const song=JSON.parse(await m['song.json'].text()),urls={};{const f=zip.name.replace(/(\s*\(\d+\))?\.zip$/i,'').trim();if(f&&f!==zip.name)song.folder=f}   /* 곡 폴더 이름 = zip 이름 */if(!song.chords0)song.chords0=song.chords;
       try{const M=m['목록.json']?JSON.parse(await m['목록.json'].text()):null,ins=((M&&M.inputs)||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file)&&m[x.file]),pk=ins.find(x=>/\(원곡 비교\)/.test(x.file))||ins[0];   /* 폰에서도 ⚖ 원곡과 비교 (간이 분석 곡과 같은 방식) */
-        if(pk){song.rhyTxt=rhyDecode(new Uint8Array(await m[pk.file].arrayBuffer())).text;song.rhyFile=pk.file}}catch(e){}if(m['보정코드.json'])try{sgFix(song,JSON.parse(await m['보정코드.json'].text()))}catch(e){}
+        song.links=sgLinksFrom(M);if(pk){song.rhyTxt=rhyDecode(new Uint8Array(await m[pk.file].arrayBuffer())).text;song.rhyFile=pk.file}}catch(e){}if(m['보정코드.json'])try{sgFix(song,JSON.parse(await m['보정코드.json'].text()))}catch(e){}
       if(m['반주보정.json'])try{const bk=JSON.parse(await m['반주보정.json'].text());if(bk.kind==='saygita-backing'){song.backing=bk;lyTune(song,bk)}}catch(e){}
       try{const B=song.backing&&song.backing.rhythm&&song.backing.rhythm.blocks;if(song.rhyTxt&&Array.isArray(B)&&B.length){const L=ceRhyParse(rhyNorm(song.rhyTxt,{alias:chAlias,isChord:x=>CH.test(x)}).text).filter(x=>x.chords.length),P=B.filter(b=>!b.gen).map(b=>b.s);if(P.length===L.length)song.rhyPin={v:2,g:song.tempo+':'+song.bars,k:(song.backing.rhyPin&&song.backing.rhyPin.k)||2,p:P,txt:song.rhyTxt}}}catch(e){}   /* 묶음의 악보 자리(PC · 다른 폰에서 맞춘 것)를 폰 ⚖ 비교의 📌 자리로 — 없으면 비교 창이 자동 자리로 열리고, 저장하면 맞춘 자리를 덮어씀 */
       for(const st of song.stems||[])if(m[st.file])urls[st.id]=URL.createObjectURL(m[st.file]);sgLoad(song,urls);return}
@@ -6545,6 +6553,7 @@ async function sgOpenKey(v,quiet){
       const song=await (await fetch(base+'song.json',{cache:'no-store'})).json(),urls={};
       const fin=n=>SG_HELPER+'/song/'+encodeURIComponent(v.slice(2).split('/')[0])+'/'+['출력','최종악보','기타반주보정',n].map(encodeURIComponent).join('/');
       try{const fx=await (await fetch(fin('보정코드.json'),{cache:'no-store'})).json();sgFix(song,fx)}catch(e){}
+      try{song.links=sgLinksFrom(await (await fetch(SG_HELPER+'/song/'+encodeURIComponent(v.slice(2).split('/')[0])+'/'+encodeURIComponent('목록.json'),{cache:'no-store'})).json())}catch(e){}
       try{const bk=await (await fetch(fin('반주보정.json'),{cache:'no-store'})).json();if(bk&&bk.kind==='saygita-backing'){song.backing=bk;lyTune(song,bk)}}catch(e){}
       for(const st of song.stems||[])urls[st.id]=URL.createObjectURL(await (await fetch(base+encodeURIComponent(st.file))).blob());
       song.folder=v.slice(2).split('/')[0];sgStat(null);sgLoad(song,urls);SG.hqBase=v.slice(2);SG.hqTitle=v.slice(2).split('/')[0];if(sgPitchSemi())sgHqReq(sgPitchSemi())}
