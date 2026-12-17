@@ -797,6 +797,12 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song #sgTab.sg-fs .rz-fsp{display:block}
 #p-song #sgTab.sg-fs .rz{min-height:100%}
 body.sg-fsb{overflow:hidden}
+/* 코드로 4마디 반복: 보라색 */
+#sgTab .rz-t.sg-lp{background:rgba(150,90,255,.22)!important;box-shadow:inset 0 0 0 2px #a874ff!important;border-radius:7px}
+#sgTab .rz-t.sg-lp.now{background:rgba(150,90,255,.48)!important}
+#sgTab .rz-t.sg-lp .rz-c{color:#d6b8ff!important}
+#sgTab .ch.sg-lp{color:#d6b8ff!important;background:rgba(150,90,255,.35);border-radius:4px}
+#sgTab .ly.sg-lp i{color:#d6b8ff}
 </style>
 </head>
 <body>
@@ -1319,7 +1325,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 15:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 16:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3638,13 +3644,21 @@ function sgPause(){
   Object.values(SG.els).forEach(e=>{try{e.pause()}catch(x){}});SG.playing=false;clearInterval(SG.sync);clearTimeout(SG.pchk);
   const b=sgEl('sgPlay');if(b)b.textContent='재생';sgMS();
 }
+function sgLoopMark(){   /* 코드를 눌러 4마디 반복 중: 그 4마디를 보라색으로 (가사로 재생할 때와 구별) */
+  const L=SG.seg&&SG.seg.lp?SG.seg:null,k=L?L.a+'-'+L.z+'|'+SG.view:'',box=sgEl('sgTab');if(!box)return;
+  if(k===SG._lmk&&(!k||box.querySelector('.sg-lp')))return;SG._lmk=k;
+  document.body.classList.toggle('sg-lpon',!!L);box.querySelectorAll('.sg-lp').forEach(x=>x.classList.remove('sg-lp'));if(!L)return;
+  box.querySelectorAll('.rz-t[data-rs]').forEach(x=>{const a=+x.dataset.rs;if(a>=L.a&&a<L.z)x.classList.add('sg-lp')});
+  const P=SG.song.parts&&SG.song.parts[SG.view];if(P&&P.kind!=='harmonica'){const lk=sgLick(SG.view),K=lk.K||1;
+    box.querySelectorAll('[data-sg]').forEach(x=>{const g=lk.segs[+x.dataset.sg];if(g&&g.start/K>=L.a-0.01&&g.start/K<L.z)x.classList.add('sg-lp')})}
+}
 function sgSeek(t){const m=sgMaster();if(!m)return;t=Math.max(0,Math.min((m.duration||1e9)-0.05,t));SG.ids.forEach(i=>{try{SG.els[i].currentTime=t}catch(e){}});sgShowTime(t,true);if(SG.msOn)sgMS()}
 function sgTick(){
   SG.raf=0;const m=sgMaster();if(!m||!SG.song)return;
   const t=m.currentTime;
   if(SG.playing&&(SG.seg||SG.from>0||SG.to>=0)){const ra=SG.seg?SG.seg.a:SG.from*16,rz=SG.seg?SG.seg.z:(SG.to<0?SG.song.bars:SG.to+1)*16,tz=sgTime(rz);
     if(t>=tz){if(SG.loop||(SG.seg&&SG.seg.lp))sgSeek(Math.max(0,sgTime(ra)));else{sgPause();sgSeek(Math.max(0,sgTime(ra)));SG.seg=null}}}
-  sgShowTime(t,false);
+  sgShowTime(t,false);sgLoopMark();
   if(SG.playing||document.getElementById('p-song').offsetParent)SG.raf=requestAnimationFrame(sgTick);
 }
 function sgShowTime(t,force){
@@ -6063,17 +6077,17 @@ function sgRecUi(){const b=sgEl('sgRec'),t=sgEl('sgRecT');
 /* ---------- 조작 ---------- */
 /* 악보 누르기 (리듬악보 · TAB 공통): 재생 중 = 어디를 눌러도 멈춤 · 가사 = 거기부터 재생 · 코드 = 거기부터 4마디 반복 */
 function sgTap(kind,sl){
-  if(SG.playing){sgPause();SG.seg=null;return}
-  if(sl==null||!isFinite(sl)){SG.seg=null;sgPlay();return}
+  if(SG.playing){sgPause();SG.seg=null;sgLoopMark();return}
+  if(sl==null||!isFinite(sl)){SG.seg=null;sgLoopMark();sgPlay();return}
   sl=Math.max(0,Math.round(sl));
   if(kind==='chord'){SG.seg={a:sl,z:Math.min(SG.song.bars*16,sl+64),lp:true};vnToast('4마디 반복 — 악보를 누르면 멈춤')}else SG.seg=null;
-  sgSeek(Math.max(0,sgTime(sl)));sgPlay();
+  sgSeek(Math.max(0,sgTime(sl)));sgLoopMark();sgPlay();
 }
 document.getElementById('p-song').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b&&Date.now()-(SG._lp||0)<900)return;
   if(!b&&SG.song&&e.target.closest('#p-song .rz')){const c=e.target.closest('.rz-t[data-rs]');   /* 흐름 보기 (코드 · 가사 / 리듬악보) */
-    sgTap(c&&e.target.closest('.rz-c')?'chord':'lyric',c?+c.dataset.rs:null);return}
+    sgTap(c&&e.target.closest('.rz-c,.rz-n')?'chord':'lyric',c?+c.dataset.rs:null);return}
   if(!b&&SG.song&&e.target.closest('#sgTab .sg-rhy')){   /* 📜 리듬악보: 코드 이름 → 그 자리부터 재생 · 다른 곳 → 멈춤/시작 (다른 악보 보기와 같게) */
     const c=e.target.closest('.ce-rt[data-rs]');
     sgTap(c?'chord':'lyric',c&&c.dataset.rs!=='undefined'?+c.dataset.rs:null);return}
