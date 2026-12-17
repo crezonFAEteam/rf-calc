@@ -1319,7 +1319,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 13:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 14:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2523,8 +2523,8 @@ function tabRender(lk,k,html,perIn,rg){
       const cells=[0,1,2,3,4,5].map(()=>Array(W).fill('-')),marks=[0,1,2,3,4,5].map(()=>({})),dc=Array(W+1).fill(' '),ac=Array(W+1).fill(' ');
       lk.notes.forEach((n,ni)=>{
         if(n.t<b*BAR||n.t>=b*BAR+BAR)return;
-        const r=5-n.i,x=(n.t-b*BAR)*C+1,tx=n.mute?'x':n.bend!=null?`${n.bend}b${n.f}`:String(n.f)+(n.vib?'~':'');if(n.dir){dc[x]=n.dir;hasDir=true}if(n.acc){ac[x]='>';hasAcc=true}
-        if(n.tech)cells[r][x-1]=n.tech;
+        const pre=n.from!=null&&n.tech?String(n.from)+n.tech:'',r=5-n.i,x=Math.max(1,(n.t-b*BAR)*C+1-pre.length),tx=pre+(n.mute?'x':n.bend!=null?`${n.bend}b${n.f}`:String(n.f)+(n.vib?'~':''));   /* from = 꾸밈음(0h2 · 2/4 처럼 같은 박에서 치고 바로 해머링 · 슬라이드) */if(n.dir){dc[x]=n.dir;hasDir=true}if(n.acc){ac[x]='>';hasAcc=true}
+        if(n.tech&&!pre)cells[r][x-1]=n.tech;
         for(let q=0;q<tx.length;q++)cells[r][x+q]=tx[q];
         marks[r][x]={len:tx.length,id:k+'-'+ni};
       });
@@ -5739,7 +5739,7 @@ function sgLick(pid){
   const CH0=sgCh(),T=SG.kc.t,C=s.parts[pid].kind==='bass'?0:SG.kc.c;
   const segs=CH0.map((c,k)=>{const z=k+1<CH0.length?CH0[k+1].s:s.bars*16,a=Math.round(c.s*K),b=Math.round(z*K);
     return {c:blChord(c.name)||blChord('C'),start:a,len:b-a,ly:W.filter(w=>w.s+1>=c.s&&w.s+1<z).map(w=>w.w).join(' ')}}).filter(x=>x.len>0);
-  const notes=(s.parts[pid].notes||[]).filter(n=>n.s>=0&&n.s<total).map(n=>{const q=(T||C)?sgFitNote(n,T,C):{i:n.i,f:n.f};return q&&{t:n.s,dur:n.d||1,i:q.i,f:q.f,p:TUNE[q.i]+q.f+C}}).filter(Boolean).sort((a,b)=>a.t-b.t);
+  const notes=(s.parts[pid].notes||[]).filter(n=>n.s>=0&&n.s<total).map(n=>{const q=(T||C)?sgFitNote(n,T,C):{i:n.i,f:n.f};return q&&{t:n.s,dur:n.d||1,i:q.i,f:q.f,p:TUNE[q.i]+q.f+C,...(n.h&&!(T||C)?{tech:n.h,from:n.g}:{})}}).filter(Boolean).sort((a,b)=>a.t-b.t);
   let fx={notes,n:0};
   if(s.parts[pid].kind==='guitar'&&G===16){const at=t=>{let c=null;for(const x of CH0){if(x.s<=t)c=x;else break}return c};
     const shp=t=>{const c=at(t),cc=c&&blChord(c.name);return cc?sgEzV(cc,c.name):null};
