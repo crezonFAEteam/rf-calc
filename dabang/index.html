@@ -332,7 +332,7 @@ body.bd-off #boardScroll,body.bd-off .board-bar,body.bd-off .legend{display:none
 .tab .tfb .ly i{color:#f2f2f2}.tfb-ly{white-space:normal;line-height:1.2;margin-top:3px;padding:0 2px;word-break:keep-all;overflow-wrap:anywhere}.tab .tfb-ly .ly{display:inline;overflow:visible;white-space:normal}.tab .tfb-ly .ly i{font-size:1.3em}
 .tfj .tfb{box-sizing:border-box;min-width:0}.tfj .tfb-tab{overflow:hidden}.tfj .tfb-tab{height:100%;box-sizing:border-box}.tfg-hd [data-sgnum][aria-pressed="true"],.tf-hd [data-sgnum][aria-pressed="true"]{background:#e8893a;color:#fff;border-color:#e8893a}
 html body #sgViews .sg-zzbtn.sg-zzbtn[aria-pressed=true]{background:#e8893a!important;border-color:#ffc58a!important;color:#fff!important;font-weight:800;box-shadow:0 0 0 2px rgba(232,137,58,.5)}html body #sgViews .sg-zzbtn.sg-zzbtn[aria-pressed=false]{opacity:.75}
-.tfj .tfb-row{gap:0;padding:4px 0 8px}.tfj .tfb-tab{border-radius:0;padding:6px 3px 4px;border-right:1px solid #3a3d44;border-bottom:1px solid #3a3d44}.tfj .tfb-tab pre.tf-tick,.tfj .tfj-nm,.tfj .tfj-bx{cursor:pointer}.tfj .tfj-bx{margin:2px 0 4px}.tfg-hd [data-tfgf][aria-pressed="true"]{background:#e8893a;color:#fff;border-color:#e8893a;font-weight:800}.tfj .tfj-nm{padding:0 3px 2px}.tfj .tfb.cur .tfb-tab{box-shadow:inset 0 0 0 2px #ffd400}.tfj .tfb.sg-lp .tfb-tab{box-shadow:inset 0 0 0 2px #a874ff;background:#241c33}.tfj .tfb.past{opacity:.8}
+.tfj .tfb-row{gap:0;padding:4px 0 8px}.tfj .tfb-tab{border-radius:0;padding:6px 3px 4px;border-right:1px solid #3a3d44;border-bottom:1px solid #3a3d44}.tfj .tfb-tab pre.tf-tick,.tfj .tfj-nm,.tfj .tfj-bx{cursor:pointer}.tfj .tfj-bx{margin:2px 0 4px}.tfj .tfj-bxs{display:flex;flex-wrap:wrap;gap:3px;cursor:pointer}.tfj .tfj-bxs .tfj-bx{flex:1 1 40%;min-width:0}.tfj .tfj-bx>b{display:block;font-size:11px;line-height:1.2;color:#e8893a;margin:0 0 1px 2px}.tfj .tfj-bx svg{width:100%;height:auto;display:block}.tfg-hd [data-tfgf][aria-pressed="true"]{background:#e8893a;color:#fff;border-color:#e8893a;font-weight:800}.tfj .tfj-nm{padding:0 3px 2px}.tfj .tfb.cur .tfb-tab{box-shadow:inset 0 0 0 2px #ffd400}.tfj .tfb.sg-lp .tfb-tab{box-shadow:inset 0 0 0 2px #a874ff;background:#241c33}.tfj .tfb.past{opacity:.8}
 .tfb-row{display:flex;gap:8px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tfb{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;opacity:.78}.tfb.past{opacity:.4}.tfb.cur{opacity:1}
 .tfb-ch{background:#17191c;border-radius:14px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:4px}.tfb.cur .tfb-ch,.tfb.cur .tfb-tab{box-shadow:0 0 0 3px #ffd400}
@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 20:05';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 20:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2449,11 +2449,16 @@ function genBlock(b,pool,style){
 /* ---------- 폰: TAB '마디 보기' — 지금 마디를 크게(폭에 꽉) · 다음 마디는 작게 미리 · 재생하면 제자리에서 바뀜 · 멈추면 좌우로 밀어 앞뒤 마디 ---------- */
 function tabFocusOn(){return (window.innerWidth||1000)<700&&store.get('chordcalc-tabfocus')!=='0'}
 /* 마디 칸 흐름: 마디마다 한 칸 = 위 코드 운지 + 아래 그 마디 TAB (같은 폭) · 칸들이 옆으로 이어짐 · 지금 칸 노란 테 · 넘어가면 옆으로 미끄러짐 */
+function tabBarSegs(lk,b,v0){   /* 그 마디 코드 구간마다 운지 [{name,v,x}] — 구간 TAB 에서 친 프렛을 그대로 담음 */
+  const BAR=lk.bar||8,a=b*BAR,z=a+BAR,out=[];let p=null;for(const x of lk.segs){if(x.start<=a)p=x;else break}
+  const sg=lk.segs.filter(x=>x.start>a&&x.start<z);if(p&&p.c)sg.unshift(Object.assign({},p,{start:a}));
+  sg.forEach((x,n)=>{if(!x.c)return;const name=chName(x.c),e=n+1<sg.length?sg[n+1].start:z;if(out.length&&out[out.length-1].name===name){out[out.length-1].e=e;return}out.push({name,c:x.c,s:x.start,e})});
+  return out.map(o=>{let r=v0&&v0(b,o.c,o.name,o.s,o.e),v=r&&r.v,X=r&&r.x||[];if(!v){const cc=blChord(o.name);v=cc?(BLV[o.name]||getV(cc)):null}return {name:o.name,v,x:X}})}
 function tabBarChord(lk,b,v0){   /* 그 마디 첫 코드 (+ 마디 안에서 바뀌는 코드 이름) · 운지 */
   const BAR=lk.bar||8,sg=lk.segs.filter(x=>x.start>=b*BAR&&x.start<(b+1)*BAR);let c=sg[0]&&sg[0].c;
   if(!c){let p=null;for(const x of lk.segs){if(x.start<b*BAR)p=x;else break}c=p&&p.c}if(!c)return null;
-  const name=chName(c),more=[...new Set(sg.slice(1).map(x=>chName(x.c)))].filter(n=>n!==name);
-  let v=v0&&v0(b,c,name);if(!v){const cc=blChord(name);v=cc?(BLV[name]||getV(cc)):null}return {name,more,v}}
+  let name=chName(c);const more=[...new Set(sg.slice(1).map(x=>chName(x.c)))].filter(n=>n!==name);
+  let v=v0&&v0(b,c,name);if(v&&v.v)v=v.v;if(!v){const cc=blChord(name);v=cc?(BLV[name]||getV(cc)):null}return {name,more,v}}
 /* ---------- 악보 크기 = 한 화면(한 줄)에 보이는 마디 수: 블록 1~5칸 · 전체 TAB 한 줄 1~8마디 · 코드·가사 한 줄 1~12마디
    두 손가락 벌리면 칸 수 −1(크게) · 오므리면 +1(작게) · 가−/가+ · Ctrl+휠도 같음. 글자는 칸 폭에 맞춰 자동 ---------- */
 const VN={blk:+store.get('chordcalc-vn-blk')||3,tab:+store.get('chordcalc-vn-tab')||0,sheet:+store.get('chordcalc-vn-sheet')||0};
@@ -2513,11 +2518,19 @@ function tflFit(box){   /* 줄 보기: 첫 줄의 실제 글자 폭을 재서 �
   const sw=rg.getBoundingClientRect().width,pe=p.parentElement,cs=getComputedStyle(pe),cw=(pe.clientWidth||0)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(sw>0&&cw>0))return;const fs=parseFloat(getComputedStyle(p).fontSize)||12;
   const n=Math.round(Math.max(6,Math.min(30,fs*cw/sw*0.985))*10)/10;if(Math.abs(n-fs)<0.2)return;ps.forEach(x=>x.style.fontSize=n+'px')}
 function sgTabV(lk){   /* 곡연습 TAB 운지표: 그 마디 그 코드 구간에 TAB 으로 실제 친 프렛(줄마다 가장 많이 친 것 · 안 친 줄은 ×) > 영상 코드표 운지 > 기본 운지 */
-  const BAR=lk.bar||16;return (b,c,name)=>{
-    const a=b*BAR,inb=lk.segs.filter(x=>x.start>=a&&x.start<a+BAR),s0=inb.length?inb[0].start:a,z=inb.length>1?inb[1].start:a+BAR,cnt=[{},{},{},{},{},{}];
+  const BAR=lk.bar||16;return (b,c,name,S0,Z)=>{
+    const a=b*BAR,inb=lk.segs.filter(x=>x.start>=a&&x.start<a+BAR),s0=S0!=null?S0:inb.length?inb[0].start:a,z=Z!=null?Z:inb.length>1?inb[1].start:a+BAR,cnt=[{},{},{},{},{},{}];
     for(const x of lk.notes){if(x.t<s0||x.t>=z||x.mute||x.i==null||x.f==null)continue;cnt[x.i][x.f]=(cnt[x.i][x.f]||0)+1}
     const v=cnt.map(o=>{const ks=Object.keys(o);return ks.length?+ks.sort((p,q)=>o[q]-o[p]||p-q)[0]:-1});
-    if(v.filter(f=>f>=0).length>=3)return v;try{return sgOwnV(name)}catch(e){return null}}}
+    let V=sgFitV(v,c);if(!V&&v.filter(f=>f>=0).length>=3)V=v;if(!V)try{V=sgOwnV(name)}catch(e){}if(!V)return null;
+    const x=[];cnt.forEach((o,i)=>Object.keys(o).forEach(f=>{f=+f;if(V[i]!==f)x.push([i,f])}));   /* 이 구간 TAB 에서 운지 밖으로 치는 음 (멜로디) → 빈 동그라미 */
+    return {v:V,x}}}
+/* TAB 에서 친 프렛을 모두 그대로 담는 그 코드의 운지 찾기 (치지 않고 잡고만 있는 줄 채움) · 코드 이름은 안 바꿈 · 못 찾으면 null */
+const sgFitC={};
+function sgFitV(P,c){if(!c)return null;if(c.qi==null)c={r:c.r,qi:toQ(c.s),b:c.b};const key=P.join(',')+'|'+c.r+'-'+c.qi+'-'+c.b;if(key in sgFitC)return sgFitC[key];
+  const has=V=>P.every((f,i)=>f<0||V[i]===f),lo=P.findIndex(f=>f>=0),bass=lo<0?null:mod(TUNE[lo]+P[lo]);let r=null;
+  for(const bs of [...new Set([c.b!=null?c.b:null,bass!==c.r?bass:null,null])]){let L;try{L=findVoicings(c.r,c.qi,bs)}catch(e){L=[]}const V=L.find(x=>has(x.v||x));if(V){r=(V.v||V).slice();break}}
+  return sgFitC[key]=r}
 function tabGridHTML(lk,k,cur,box){const LN=true,FG=LN&&store.get('chordcalc-tabfing')==='1';   /* 줄 보기 = 카드의 TAB 상자만 틈 없이 이어 붙임 (줄 이름 없음) */   /* 전체 보기: 마디 카드([코드표] 위 · [TAB] 아래)를 위아래로 전부 — 한 줄에 VN.blk 칸 */
   const BAR=lk.bar||8,bars=Math.max(1,Math.ceil(lk.total/BAR)),bt=Math.max(1,Math.round(BAR/4));
   const N=Math.max(1,Math.min(LN?4:5,VN.blk||((box&&box.clientWidth||window.innerWidth||400)>=900?4:2))),W=Math.max(220,((box&&box.clientWidth)||((window.innerWidth||400)-40))-28),bw=Math.floor((W-(LN?0:(N-1)*8))/N)-(LN?1:0),fit=c=>(bw-14)/((BAR*c+(LN?1:3))*0.61);
@@ -2530,7 +2543,7 @@ function tabGridHTML(lk,k,cur,box){const LN=true,FG=LN&&store.get('chordcalc-tab
     const lyH=lk.segs.filter(x=>x.start>=j*BAR&&x.start<(j+1)*BAR&&x.ly).map(x=>`<span class="ly" data-sg="${lk.segs.indexOf(x)}"><i>${esc(x.ly)}</i></span>`).join(' ');
     tb=tb.split('\n').filter(l=>!l.includes('class="ly"')).join('\n');const lyD=lyH?`<div class="tfb-ly" style="font-size:${fs}px">${lyH}</div>`:'';   /* 가사: TAB 아래 따로 (마디 폭에서 줄 바꿈 — 잘리지 않게) */
     if(LN)tb=tb.split('\n').map(l=>/^[eBGDAE]\|/.test(l)?l.slice(2):l.startsWith('<span class="ly" style="width:calc(2*(1ch + var(--tls,0px)))"></span>')?l.slice(69):l.startsWith('  ')?l.slice(2):l).join('\n');
-    if(LN){cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:calc(100% / ${N})"><div class="tfb-tab"><div class="tfc-nm tfj-nm" data-tbar="${j}">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small> → '+ch.more.map(esc).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${FG&&ch&&ch.v?`<div class="tfc-bx tfj-bx" data-tbar="${j}">${chordBox(ch.v)}</div>`:''}<pre class="tf-tick" data-tbar="${j}" style="font-size:${fs}px">${tick}</pre><pre class="tf-cur" style="font-size:${fs}px">${tb}</pre>${lyD}</div></div>`);continue}
+    if(LN){cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:calc(100% / ${N})"><div class="tfb-tab"><div class="tfc-nm tfj-nm" data-tbar="${j}">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small> → '+ch.more.map(esc).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${FG?(()=>{const L=tabBarSegs(lk,j,V0).filter(o=>o.v);return L.length?`<div class="tfj-bxs" data-tbar="${j}">${L.map(o=>`<div class="tfc-bx tfj-bx"${L.length>1?` title="${esc(o.name)}"`:''}>${L.length>1?`<b>${esc(o.name)}</b>`:''}${chordBox(o.v,null,o.x)}</div>`).join('')}</div>`:''})():''}<pre class="tf-tick" data-tbar="${j}" style="font-size:${fs}px">${tick}</pre><pre class="tf-cur" style="font-size:${fs}px">${tb}</pre>${lyD}</div></div>`);continue}
     cells.push(`<div class="tfb${j===cur?' cur':j<cur?' past':''}" data-tfbar="${j}" style="width:${bw}px">
       <div class="tfb-ch" data-tbar="${j}"><div class="tfc-nm">${ch?esc(ch.name):'·'}${ch&&ch.more.length?'<small> → '+ch.more.map(esc).join(' · ')+'</small>':''}<span class="tfc-b">${j+1}</span></div>${ch&&ch.v?`<div class="tfc-bx">${chordBox(ch.v)}</div>`:''}</div>
       <div class="tfb-tab"><pre class="tf-tick" style="font-size:${fs}px">${tick}</pre><pre class="tf-cur" style="font-size:${fs}px">${tb}</pre>${lyD}</div></div>`)}
@@ -3783,7 +3796,7 @@ function vFingers(v){   /* 손가락 번호: 가장 낮은 프렛에 2줄 이상
   const mn=Math.min(...on.map(x=>x.f)),at=on.filter(x=>x.f===mn);let bar=null,rest=on;
   if(at.length>=3||(at.length>=2&&on.length>4)){const a=Math.min(...at.map(x=>x.i));if(v.slice(a).every(f=>f>=mn)){bar={f:mn,a,b:5};rest=on.filter(x=>!(x.f===mn&&x.i>=a));at.forEach(x=>{if(x.i>=a)F[x.i]=1})}}
   rest.sort((p,q)=>p.f-q.f||p.i-q.i);let n=bar?2:1;rest.forEach(x=>{const k=Math.min(4,Math.max(n,1+(x.f-mn)));F[x.i]=k;n=k+1});return {F,bar}}   /* 검지(1)가 가장 낮은 프렛 · 한 프렛 위면 중지(2) … 프렛 거리를 따름 */
-function chordBox(v,root){return chordBoxH(v,root)}   /* 운지 그림은 모두 가로 */
+function chordBox(v,root,xs){return chordBoxH(v,root,xs)}   /* 운지 그림은 모두 가로 */
 function chordBoxV(v,root){   /* (예전) 세로 운지 그림 (왼쪽 6번 줄 E → 오른쪽 1번 줄 e) · root 를 주면 근음 손가락은 금색 */
   const fr=v.filter(f=>f>0),mx=fr.length?Math.max(...fr):0,mn=fr.length?Math.min(...fr):0,st0=mx<=4?1:mn,R=Math.max(4,mx-st0+1),{F,bar}=vFingers(v);
   const X=i=>30+i*21,Y=k=>30+k*30,W=150,H=30+R*30+8;let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
@@ -3795,8 +3808,8 @@ function chordBoxV(v,root){   /* (예전) 세로 운지 그림 (왼쪽 6번 줄 
   if(bar){const k=bar.f-st0;s+=`<rect x="${X(bar.a)-11}" y="${Y(k)+4}" width="${X(bar.b)-X(bar.a)+22}" height="22" rx="11" fill="#2c2f33"/><text x="${(X(bar.a)+X(bar.b))/2}" y="${Y(k)+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>`}
   v.forEach((f,i)=>{if(f<=0||(bar&&F[i]===1))return;const k=f-st0;if(k<0||k>=R)return;s+=`<circle cx="${X(i)}" cy="${Y(k)+15}" r="11" fill="${root!=null&&mod(TUNE[i]+f-root)===0?'#c98a1a':'#2c2f33'}"/><text x="${X(i)}" y="${Y(k)+20}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">${F[i]||''}</text>`});
   return s+'</svg>'}
-function chordBoxH(v,root){   /* 가로 운지 그림: 왼쪽이 헤드(0프렛) · 위 1번 줄 e → 아래 6번 줄 E */
-  const fr=v.filter(f=>f>0),mx=fr.length?Math.max(...fr):0,mn=fr.length?Math.min(...fr):0,st0=mx<=4?1:mn,R=Math.max(4,mx-st0+1),{F,bar}=vFingers(v);
+function chordBoxH(v,root,xs){   /* 가로 운지 그림: 왼쪽이 헤드(0프렛) · 위 1번 줄 e → 아래 6번 줄 E · xs=[[줄,프렛]] 멜로디로 치는 다른 자리 (빈 동그라미) */
+  xs=(xs||[]).filter(([i,f])=>f>=0);const fr=v.filter(f=>f>0).concat(xs.map(q=>q[1]).filter(f=>f>0)),mx=fr.length?Math.max(...fr):0,mn=fr.length?Math.min(...fr):0,st0=mx<=4?1:mn,R=Math.max(4,mx-st0+1),{F,bar}=vFingers(v);
   const X=k=>26+k*34,Y=i=>14+(5-i)*19,W=X(R)+6,H=Y(0)+(st0>1?22:10);let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   if(st0>1)s+=`<text x="${X(0)+17}" y="${H-3}" text-anchor="middle" font-size="13" font-weight="700" fill="#222">${st0}</text>`;
   s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(5)}" y2="${Y(0)}" stroke="#222" stroke-width="${st0===1?5:1.6}"/>`;
@@ -3805,6 +3818,7 @@ function chordBoxH(v,root){   /* 가로 운지 그림: 왼쪽이 헤드(0프렛)
   v.forEach((f,i)=>{if(f<0)s+=`<text x="${X(0)-13}" y="${Y(i)+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#222">×</text>`;else if(f===0)s+=root!=null&&mod(TUNE[i]-root)===0?`<circle cx="${X(0)-13}" cy="${Y(i)}" r="6" fill="#c98a1a"/>`:`<circle cx="${X(0)-13}" cy="${Y(i)}" r="5" fill="none" stroke="#222" stroke-width="1.8"/>`});
   if(bar){const k=bar.f-st0;s+=`<rect x="${X(k)+6}" y="${Y(bar.b)-9}" width="22" height="${Y(bar.a)-Y(bar.b)+18}" rx="11" fill="#2c2f33"/><text x="${X(k)+17}" y="${(Y(bar.a)+Y(bar.b))/2+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>`}
   v.forEach((f,i)=>{if(f<=0||(bar&&F[i]===1))return;const k=f-st0;if(k<0||k>=R)return;s+=`<circle cx="${X(k)+17}" cy="${Y(i)}" r="9" fill="${root!=null&&mod(TUNE[i]+f-root)===0?'#c98a1a':'#2c2f33'}"/><text x="${X(k)+17}" y="${Y(i)+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${F[i]||''}</text>`});
+  xs.forEach(([i,f])=>{if(f===0){if(v[i]!==0)s+=`<circle cx="${X(0)-13}" cy="${Y(i)}" r="5" fill="none" stroke="#2a7de1" stroke-width="2"/>`;return}const k=f-st0;if(k<0||k>=R)return;s+=`<circle cx="${X(k)+17}" cy="${Y(i)}" r="7.5" fill="#fff" stroke="#2a7de1" stroke-width="2.4"/>`});
   return s+'</svg>'}
 const SG_RST=[0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1,1.02,1.05,1.1,1.15,1.2,1.25,1.3,1.4,1.5];   /* 코드 띠 속도 ◀ ▶ */
 function sgRateStep(d){const r=SG.rate||1,v=d>0?(SG_RST.find(x=>x>r+1e-6)||SG_RST[SG_RST.length-1]):([...SG_RST].reverse().find(x=>x<r-1e-6)||SG_RST[0]),e=document.getElementById('sgRate');if(!e)return;
