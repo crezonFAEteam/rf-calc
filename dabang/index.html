@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-17 22:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-17 23:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2541,7 +2541,10 @@ function tabGridHTML(lk,k,cur,box){const LN=true,FG=LN&&store.get('chordcalc-tab
   if(LN)tick=tick.slice(2);
   const V0=k==='g'?sgTabV(lk):undefined;
   for(let j=0;j<bars;j++){const ch=tabBarChord(lk,j,V0);let tb=tabRender(lk,k,true,1,[j,j+1]).replace(/\n+$/,'').replace(/^[^\n]*\n/,'');
-    const lyH=lk.segs.filter(x=>x.start>=j*BAR&&x.start<(j+1)*BAR&&x.ly).map(x=>`<span class="ly" data-sg="${lk.segs.indexOf(x)}"><i>${esc(x.ly)}</i></span>`).join(' ');
+    const lyH=k==='g'&&SG.song&&Array.isArray(SG.song.lyrics)?(()=>{const K=lk.K||1,o=[];   /* 가사는 낱말 시간대로 그 마디에 (코드가 몇 마디 이어져도 한 마디에 몰리지 않게) */
+        SG.song.lyrics.forEach(w=>{const p=w.s+1;if(p<j*16||p>=(j+1)*16)return;let gi=-1;for(let n=0;n<lk.segs.length;n++){if(lk.segs[n].start<=p*K)gi=n;else break}const q=o[o.length-1];if(q&&q.g===gi)q.t.push(w.w);else o.push({g:gi,t:[w.w]})});
+        return o.map(x=>`<span class="ly" data-sg="${x.g}"><i>${esc(x.t.join(' '))}</i></span>`).join(' ')})()
+      :lk.segs.filter(x=>x.start>=j*BAR&&x.start<(j+1)*BAR&&x.ly).map(x=>`<span class="ly" data-sg="${lk.segs.indexOf(x)}"><i>${esc(x.ly)}</i></span>`).join(' ');
     tb=tb.split('\n').filter(l=>!l.includes('class="ly"')).join('\n');const lyD=lyH?`<div class="tfb-ly" style="font-size:${fs}px">${lyH}</div>`:'';   /* 가사: TAB 아래 따로 (마디 폭에서 줄 바꿈 — 잘리지 않게) */
     if(LN){let r=0;tb=tb.split('\n').map(l=>/^[eBGDAE]\|/.test(l)?((++r===3||r===4)?`<span class="tfs-m">${l.slice(2)}</span>`:l.slice(2)):l.startsWith('<span class="ly" style="width:calc(2*(1ch + var(--tls,0px)))"></span>')?l.slice(69):l.startsWith('  ')?l.slice(2):l).join('\n');}   /* 3 · 4번 줄(G · D)에 옅은 띠 — 위 둘 = 1 · 2번, 아래 둘 = 5 · 6번 줄 */
     if(LN){const L=tabBarSegs(lk,j,V0);if(L.length>1)tb=tb.replace(/<span data-n="([^"-]*-(\d+))">/g,(m0,id,ni)=>{const t=lk.notes[+ni]&&lk.notes[+ni].t;let q=0;for(let n=1;n<L.length;n++)if(t>=L[n].s)q=n;return q?`<span data-n="${id}" style="color:${TFJ_COL[(q-1)%TFJ_COL.length]}">`:m0})}   /* 다음 코드 구간 TAB 숫자 = 운지 그림 색 */
