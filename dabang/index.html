@@ -1336,7 +1336,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 16:44';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 16:49';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4040,7 +4040,7 @@ async function edPoll(id,song,label){
   ED.polls=ED.polls||{};if(ED.polls[id])return;ED.polls[id]=1;try{
   for(;;){
     let j;try{j=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(id),{cache:'no-store'})).json()}catch(e){ED.busy[song]=null;edRender();return}
-    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(j.an)edAutoAn(j.an);if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&label==='링크타브')alert('✔ 링크타브 — '+(j.msg||'TAB 넣음')+'\n\n곡연습에서 악보 고르기를 「영상 TAB」 으로 하면 보입니다.');else if(j.state==='done'&&ED.song!==song)try{vnToast('✔ '+song+' 분석 끝')}catch(e){}return}
+    if(j.state==='done'||j.state==='error'||j.state==='stopped'){ED.busy[song]=null;ED.pct=ED.pct||{};delete ED.pct[song];if(j.state==='done'){ED.justDone=ED.justDone||{};ED.justDone[song]=1;setTimeout(()=>{delete ED.justDone[song];if(ED.song===song)edRender()},60000)}if(j.an)edAutoAn(j.an);if(ED.song===song)await edLoad(song);if(j.state==='error')alert(label+' 실패: '+(j.msg||''));else if(j.state==='done'&&label==='링크타브')alert('✔ 링크타브 — '+(j.msg||'TAB 넣음')+'\n\n곡연습에서 악보 고르기를 「영상 TAB」 으로 하면 보입니다.');else if(j.state==='done')try{vnToast('✔ '+(ED.song!==song?song+' — ':'')+(j.msg||'분석 끝'),6000)}catch(e){}return}   /* 분석 끝 = TAB 영상 읽기까지 끝난 뒤 (결과: TAB영상 포함 · 없음) */
     ED.busy[song]=`${label}: ${Math.round(j.pct||0)}% — ${j.msg||''}`;ED.pct=ED.pct||{};ED.pct[song]=j.pct||0;const e=sgEl('edProg'),pb=sgEl('edPbar'),hd=document.querySelector('#edOut .ed-st.run b');if(e&&ED.song===song){e.textContent=ED.busy[song];document.querySelectorAll('.ed-anpt').forEach(x=>x.textContent=ED.busy[song]);if(pb)pb.style.width=Math.max(2,Math.round(j.pct||0))+'%';if(hd)hd.textContent='⏳ 분석 중 '+Math.round(j.pct||0)+'%';const sp=document.querySelector('#edOut .ed-st.run span');if(sp)sp.textContent=j.msg||''}else if(ED.song===song)edRender();
     await new Promise(r=>setTimeout(r,1000));
   }}finally{delete ED.polls[id]}
