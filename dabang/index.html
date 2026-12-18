@@ -344,6 +344,7 @@ html #p-song .tfj .tfb.sg-lp.cur .tfb-tab{box-shadow:inset 0 0 0 3px #ffd400,ins
 .tfc-row{display:flex;gap:6px;align-items:stretch;overflow:hidden}.tfc{flex:1 1 0;min-width:0;background:#17191c;border-radius:12px;padding:6px 6px 4px;display:flex;flex-direction:column;gap:3px;opacity:.6}.tfc.cur{opacity:1;box-shadow:0 0 0 3px #ffd400}
 .tfc-nm{font:800 1.25rem/1.1 system-ui,sans-serif;color:#eee;display:flex;align-items:baseline;gap:4px;white-space:nowrap;overflow:hidden}.tfc-nm small{font-size:.7rem;font-weight:600;color:#bbb}.tfc-b{margin-left:auto;font-size:.7rem;color:#888;font-weight:600}
 .tfc-bx{background:#f1f1f0;border-radius:9px;padding:4px 2px 0;width:100%;max-width:140px;align-self:center}.tfc-bx svg{width:100%;height:auto;display:block}
+.tfj-bx svg{aspect-ratio:168/97;height:auto}   /* TAB 보기 운지표: 칸 수(4~7칸)가 달라도 높이는 같게 (그림은 상자 안에 맞춰 줄임) */
 .tab .tf .tfc pre.tf-cur,.tab .tf .tfc pre.tf-tick{color:#e8e8e8;margin:0;letter-spacing:0;line-height:1.35}.tab .tf .tfc pre.tf-tick{color:#ffb84d}.tfc pre .ch{display:none}.tab .tfc pre [data-n]{background:none!important;color:#fff;font-weight:700;box-shadow:none}.tab .tfc pre [data-n].now{background:#ffd400!important;color:#111;border-radius:2px}
 @keyframes csSlide{from{transform:translateX(34%);opacity:.55}to{transform:none;opacity:1}}.cs-slide>*{animation:csSlide .28s ease-out}.tf-slide{animation:csSlide .28s ease-out}
 @media (max-width:699px){.cs-cards,.blbox .cs-cards{gap:6px;justify-content:stretch}.cs-cards .cs-card,.blbox .vcard{width:calc((100% - 16px)/3)!important;flex:0 0 auto}.cs-card .cs-nm,.blbox .vcard .cs-nm{font-size:1.25rem}.cs-card.cur{transform:none}.sg-cstrip,.blbox{padding:8px 6px 6px}.cs-seg{width:24px}}.tf-hd{display:flex;align-items:center;gap:6px;margin-bottom:2px}.tf-hd b{font-size:1.2rem}
@@ -1338,7 +1339,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 17:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 17:33';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
