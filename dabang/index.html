@@ -1336,7 +1336,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 16:29';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 16:44';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3986,6 +3986,7 @@ async function edLoad(song){
   if(ED.song!==song){const o=sgEl('edScoreOut');o.hidden=true;o.innerHTML='';sgEl('ceBox').hidden=true;try{sgEl('ceAudio').pause()}catch(e){}}
   ED.song=song;store.set('chordcalc-edsong',song);
   try{ED.list=(await edApi('/song-new',{song},'')).list}catch(e){sgEl('edIn').innerHTML=`<p class="ed-rule">${esc(e.message||e)}</p>`;return}
+  edTabPoll(song);
   if(!ED.busy[song]){try{const j=await (await fetch(SG_HELPER+'/job/'+encodeURIComponent(song),{cache:'no-store'})).json();if(j&&j.state==='running'){ED.busy[song]=`곡 분석: ${Math.round(j.pct||0)}% — ${j.msg||''}`;edPoll(song,song,'곡 분석')}}catch(e){}}
   edRender();
 }
@@ -3994,7 +3995,7 @@ function edRender(){
   sgEl('edIn').innerHTML=ED_KINDS.map((K,ki)=>{
     let xs=(m.inputs||[]).filter(x=>K.m.includes(x.kind));
     if(K.k==='link'){const L=xs.filter(x=>x.url),A=xs.filter(x=>!x.url);if(L.length===1&&A.length===1)xs=[Object.assign({},A[0],{url:L[0].url,lnk:L[0].file})]}   /* 링크 주소 + 받은 원음 = 한 줄 */
-    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.lnk?'원음 ':''}${x.size?edFmtSize(x.size):''}${K.k==='link'&&x.url&&(m.inputs||[]).some(y=>y.kind==='vtab')?' · <b style="color:#2a9d6a">TAB영상 포함 ✓</b>':''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.lnk?'':(x.url||''))}"${x.lnk?` data-edlnk="${esc(x.lnk)}" data-edlu="${esc(x.url)}"`:''} title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
+    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.lnk?'원음 ':''}${x.size?edFmtSize(x.size):''}${K.k==='link'&&x.url?((m.inputs||[]).some(y=>y.kind==='vtab')?' · <b style="color:#2a9d6a">TAB영상 포함 ✓</b>':(t=>t&&t.state==='running'?` · <b style="color:#d99a2b">TAB영상 읽는 중 ${Math.round(t.pct||0)}%</b>`:t&&t.state==='error'?` · <span style="color:#999" title="${esc(t.msg||'')}">TAB영상 없음</span>`:'')((ED.tabSt||{})[m.title])):''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.lnk?'':(x.url||''))}"${x.lnk?` data-edlnk="${esc(x.lnk)}" data-edlu="${esc(x.url)}"`:''} title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
     return `${!ki||ED_KINDS[ki-1].g!==K.g?`<div class="ed-grp">${K.g}</div>`:''}<div class="ed-row"><div class="ed-k" title="${esc(K.d)}">${K.n}</div><div class="ed-files">${files}</div><div class="ed-act">${K.add.map(([t,a],i)=>`<button class="ghost sm" data-edadd="${K.k}" data-edi="${i}">${t}</button>`).join('')}</div></div>`}).join('');
   const an=m.analysis||[],busy=ED.busy[m.title];
   const anFiles=an.map(x=>`<div class="ed-f" title="${esc(x['설명'])}">✓ <span class="nm">${esc(String(x.file).replace(/^음원분석[\/]/,''))}</span><span class="mt">${esc(x.made)} · ${edFmtSize(x.size)}</span>${x['상태']!=='완료'?`<span class="ed-warn">⚠ ${esc(x['상태'])}</span>`:''}</div>`).join('')||'<span class="ed-none">· 아직 없음</span>';
@@ -4027,6 +4028,13 @@ function edSum(m){   /* 한눈에: 입력 7종 · 출력 폴더 상태 */
   sgEl('edSum').innerHTML=`<span class="lb">${m.title?esc(m.title):'곡 없음'}</span><span></span>
     <span class="lb">입력</span><div class="ed-chips">${ED_KINDS.map(K=>c(has(K.k),K.n)).join('')}</div>
     <span class="lb">출력</span><div class="ed-chips">${c(an.some(x=>/song\.json$/.test(x.file)),'음원분석'+(stale?' ⚠ 다시':''),stale)}${c(fin('기타반주보정')>0,'기타반주보정')}${c(fin('기타솔로')>0,'기타솔로')}${c(ph['상태']==='최신','휴대폰 묶음'+(ph['상태']&&ph['상태']!=='최신'&&ph['상태']!=='아직 없음'?' ⚠ 다시':''),ph['상태']&&ph['상태']!=='최신'&&ph['상태']!=='아직 없음')}${c(/^복사됨/.test(ph['공유']||''),'공유폴더')}</div>`;
+}
+async function edTabPoll(song){   /* 자동 링크타브 상태 → 링크음원 줄에 '읽는 중 % · 포함 ✓ · 없음' */
+  ED.tabSt=ED.tabSt||{};ED.tabPl=ED.tabPl||{};if(ED.tabPl[song])return;ED.tabPl[song]=1;
+  try{for(;;){let j=null;try{const r=await fetch(SG_HELPER+'/job/'+encodeURIComponent('타브_'+song),{cache:'no-store'});if(r.ok)j=await r.json()}catch(e){}
+    const was=ED.tabSt[song];ED.tabSt[song]=j&&j.state?j:null;
+    if(!j||j.state!=='running'){if(was&&was.state==='running'&&ED.song===song)await edLoad(song);else if(ED.song===song&&j)edRender();return}
+    if(ED.song===song)edRender();if(ED.song!==song)return;await new Promise(r=>setTimeout(r,3000))}}finally{delete ED.tabPl[song]}
 }
 async function edPoll(id,song,label){
   ED.polls=ED.polls||{};if(ED.polls[id])return;ED.polls[id]=1;try{
