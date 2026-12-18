@@ -161,6 +161,11 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .tones p{margin:0;font-size:.92rem;max-width:62ch}
 .tones p b{font-weight:600;margin-right:4px}
 .vdeg{margin:10px 0 22px;color:var(--muted);font-size:.9rem}
+.f-used{margin-top:10px}.f-used>summary{cursor:pointer;font-weight:700;padding:6px 0}
+.fu-in .fu-l{display:flex;flex-wrap:wrap;gap:6px;max-height:320px;overflow:auto;padding:4px 0}
+.fu-in button{border:1px solid var(--line,#ccc);background:var(--surface,#fff);border-radius:8px;padding:4px 9px;font-weight:700;cursor:pointer}
+.fu-in button.on{background:#ffd400;border-color:#c9a800;color:#222}.fu-in button small{font-weight:400;opacity:.6;margin-left:3px;font-size:.75em}
+.fu-in .fu-s{font-size:.85rem;color:var(--muted);margin-top:4px}
 .vdeg b{color:var(--ink);font-weight:600;letter-spacing:.06em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip .fr{color:var(--muted);font-size:.8em;margin-left:6px}
@@ -888,6 +893,7 @@ body.sg-fsb{overflow:hidden}
           <button id="playFind" class="play">들어보기</button>
         </div>
         <ul id="cNotes" class="notes"></ul>
+        <details id="fUsed" class="f-used"><summary>🎵 지금 곡에서 쓴 코드</summary><div class="fu-in"></div></details>
         <span class="flabel">운지 고르기</span>
         <div id="voicings" class="voicings"></div>
         <div id="vAct" class="btns left v-act"></div>
@@ -1339,7 +1345,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 17:33';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 17:37';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1753,6 +1759,20 @@ document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',(
   renderShift();
 }));
 document.getElementById('capoSug').addEventListener('click',e=>{const b=e.target.closest('[data-capo]');if(!b)return;st.capo=+b.dataset.capo;renderShift()});
+/* 운지법: 곡연습에서 연 곡에 나오는 코드 목록 (나오는 차례) → 누르면 그 코드 운지 · 영상 TAB 코드표 운지가 있으면 그 운지를 골라 줌 */
+const FU={on:''};
+function fuList(){const s=SG.song;if(!s)return null;const vo=((s.parts||{}).vtab||{}).vo||{},M=new Map();
+  for(const c of (s.chords||[]).slice().sort((a,b)=>a.s-b.s)){const n=String(c.name||'').trim();if(!n||n==='N'||!CH.test(n))continue;const o=M.get(n)||{n,k:0,v:Array.isArray(vo[n])&&vo[n].length===6?vo[n]:null};o.k++;M.set(n,o)}
+  return [...M.values()]}
+function fuShow(){const box=document.querySelector('#fUsed .fu-in');if(!box)return;const L=fuList();
+  if(!L){box.innerHTML='<p class="fu-s">곡연습에서 곡을 먼저 여세요</p>';return}
+  box.innerHTML=`<p class="fu-s" style="margin:0 0 4px"><b>${esc(sgNm(SG.song.title,SG.song.folder,SG.song.source).replace(SG_NK,''))}</b></p>`+(L.length?`<div class="fu-l">${L.map(o=>`<button data-fu="${esc(o.n)}" class="${FU.on===o.n?'on':''}" title="${o.k}번 나옴${o.v?' · 영상 TAB 운지 있음':''}">${esc(o.n)}${o.v?'<small>▣</small>':''}</button>`).join('')}</div><p class="fu-s">코드 ${L.length}개 · 나오는 차례${L.some(o=>o.v)?' · ▣ = 영상 TAB 에 나온 운지로 보여 줌':''}</p>`:'<p class="fu-s">코드가 없습니다</p>')}
+document.getElementById('fUsed').addEventListener('toggle',e=>{if(e.target.open)fuShow()});
+document.querySelector('[data-tab="find"]').addEventListener('click',()=>{if(document.getElementById('fUsed').open)setTimeout(fuShow,0)});
+document.getElementById('fUsed').addEventListener('click',e=>{const b=e.target.closest('[data-fu]');if(!b)return;const m=b.dataset.fu.match(CH);if(!m)return;FU.on=b.dataset.fu;
+  openChord(mod(BASEPC[m[1]]+accv(m[2])),m[3],m[4]?mod(BASEPC[m[4]]+accv(m[5])):null);
+  const o=(fuList()||[]).find(x=>x.n===FU.on);if(o&&o.v){const j=st.voicings.findIndex(v=>v.join()===o.v.join());if(j>=0){st.vi=j;st.ed=null}else st.ed=o.v.slice();renderFind();drawBoard()}
+  fuShow();document.getElementById('fUsed').scrollIntoView({block:'nearest'})});
 function openChord(pc,s,b){
   const ns=normS(s);let qi=Q.findIndex(q=>normS(q.s)===ns);
   if(qi<0)qi=/^m(?!aj)/.test(ns)?1:0;
