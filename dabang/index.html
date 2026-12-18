@@ -805,6 +805,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song #sgTab.sg-fs:has(.rz.zzc){background:#363545}
 #p-song #sgTab.sg-fs .rz-fsp{display:block}
 #p-song #sgTab.sg-fs .rz{min-height:100%}
+#p-song #sgTab::after{content:'';display:block;height:22vh}   /* 끝까지 내렸을 때 마지막 줄이 화면 아래(폰 버튼 · 주소창)에 가리지 않게 */
 body.sg-fsb{overflow:hidden}
 /* 코드로 4마디 반복: 보라색 */
 #sgTab .rz-t.sg-lp{background:rgba(150,90,255,.22)!important;box-shadow:inset 0 0 0 2px #a874ff!important;border-radius:7px}
@@ -1335,7 +1336,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 21:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 21:50';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3986,7 +3987,7 @@ function edRender(){
   sgEl('edIn').innerHTML=ED_KINDS.map((K,ki)=>{
     let xs=(m.inputs||[]).filter(x=>K.m.includes(x.kind));
     if(K.k==='link'){const L=xs.filter(x=>x.url),A=xs.filter(x=>!x.url);if(L.length===1&&A.length===1)xs=[Object.assign({},A[0],{url:L[0].url,lnk:L[0].file})]}   /* 링크 주소 + 받은 원음 = 한 줄 */
-    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.lnk?'원음 ':''}${x.size?edFmtSize(x.size):''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.lnk?'':(x.url||''))}"${x.lnk?` data-edlnk="${esc(x.lnk)}" data-edlu="${esc(x.url)}"`:''} title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
+    const files=xs.map(x=>`<div class="ed-f"><label class="ed-use" title="체크하면 출력(곡 분석 · 최종악보)에 사용"><input type="checkbox" data-eduse="${esc(x.file)}"${x.use===false?'':' checked'}> 사용</label><span class="nm">${esc(x.url||x.file)}</span><span class="mt">${x.lnk?'원음 ':''}${x.size?edFmtSize(x.size):''}${K.k==='link'&&x.url&&(m.inputs||[]).some(y=>y.kind==='vtab')?' · <b style="color:#2a9d6a">TAB영상 포함 ✓</b>':''}${x.pages?' · '+esc(x.pages)+'쪽':''}</span>${(K.k==='gt'||K.k==='tab')&&/\.pdf$/i.test(x.file)&&!x.pages?`<button class="ghost" data-edcut="${esc(x.file)}" data-edk="${K.k}" title="악보집이면 이 곡이 있는 쪽만 골라 잘라서 바꿈">쪽 고르기</button>`:''}<button class="ghost" data-eddel="${esc(x.file)}" data-edurl="${esc(x.lnk?'':(x.url||''))}"${x.lnk?` data-edlnk="${esc(x.lnk)}" data-edlu="${esc(x.url)}"`:''} title="입력에서 빼기 (파일 지움)">빼기</button></div>${x.file===m.media&&ED.busy[m.title]?`<div class="ed-anp">⏳ <span class="ed-anpt">${esc(ED.busy[m.title])}</span></div>`:''}`).join('')||'<span class="ed-none">—</span>';
     return `${!ki||ED_KINDS[ki-1].g!==K.g?`<div class="ed-grp">${K.g}</div>`:''}<div class="ed-row"><div class="ed-k" title="${esc(K.d)}">${K.n}</div><div class="ed-files">${files}</div><div class="ed-act">${K.add.map(([t,a],i)=>`<button class="ghost sm" data-edadd="${K.k}" data-edi="${i}">${t}</button>`).join('')}</div></div>`}).join('');
   const an=m.analysis||[],busy=ED.busy[m.title];
   const anFiles=an.map(x=>`<div class="ed-f" title="${esc(x['설명'])}">✓ <span class="nm">${esc(String(x.file).replace(/^음원분석[\/]/,''))}</span><span class="mt">${esc(x.made)} · ${edFmtSize(x.size)}</span>${x['상태']!=='완료'?`<span class="ed-warn">⚠ ${esc(x['상태'])}</span>`:''}</div>`).join('')||'<span class="ed-none">· 아직 없음</span>';
@@ -6551,7 +6552,7 @@ async function sgKeep(song,urls){   /* 연 곡을 기기에 저장 (곡 정보 +
     const key='song:'+song.title;await sgDB.set(key,{song,blobs,big});
     let idx=(await sgDB.get('songIndex'))||[];idx=idx.filter(x=>x.key!==key);idx.unshift({key,title:song.title,at:Date.now(),ed:Date.parse((song.backing&&song.backing.made)||'')||undefined,f:song.folder||undefined,src:song.source||undefined,quick:!!song.quick,big:!!big});   /* ed = PC에서 마지막으로 고친 때 (날짜 표시는 이것 — 받은 때 아님) */
     for(const old of idx.slice(SG_KEEP))await sgDBdel(old.key);
-    await sgDB.set('songIndex',idx.slice(0,SG_KEEP));sgListFill();
+    await sgDB.set('songIndex',idx.slice(0,SG_KEEP));if(sgPhone()&&SG.song&&SG.song.title===song.title)store.set('chordcalc-sglast','d:'+key);   /* 폰: 묶음 · 드라이브로 연 곡도 곡 고르기 칸에 보이게 */await sgListFill();
   }catch(e){}
 }
 async function sgDBdel(k){try{const d=await sgDB.open();d.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
@@ -7772,6 +7773,6 @@ if(uiSaved&&uiSaved.y)requestAnimationFrame(()=>requestAnimationFrame(()=>window
 </script>
 <script>document.querySelectorAll('details.fold').forEach(d=>{const k='chordcalc-fold-'+d.dataset.fold;try{const v=localStorage.getItem(k);if(v!=null)d.open=v==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});</script>
 <script>/* 곡연습 악보 칸 높이 = 고정 머리 아래 남은 화면 전부 (앱 확대 % 와 상관없이) */
-(function(){let last='';const zOf=e=>{const h=e.offsetHeight;return h?e.getBoundingClientRect().height/h:1};function fit(){try{const H=document.documentElement,tb=document.querySelector('.tabs'),zt=tb?zOf(tb):1,pin=(parseFloat(getComputedStyle(H).getPropertyValue('--pinH'))||0),th=tb?tb.getBoundingClientRect().height:40;['sgSheet','sgTab'].forEach(id=>{const b=document.getElementById(id);if(!b||b.hidden||!b.offsetHeight)return;if(b.classList.contains('sg-fs')){b.style.removeProperty('max-height');b.dataset.fitv='';return}const zb=zOf(b)||1,v=Math.max(220,Math.round((innerHeight-Math.max(pin,th)-10)/zb)),k=id+v;if(b.dataset.fitv==k)return;b.dataset.fitv=k;b.style.setProperty('max-height',v+'px','important')})}catch(e){}}addEventListener('resize',fit);setInterval(fit,800);fit()})();</script>
+(function(){let last='';const zOf=e=>{const h=e.offsetHeight;return h?e.getBoundingClientRect().height/h:1};function fit(){try{const H=document.documentElement,tb=document.querySelector('.tabs'),zt=tb?zOf(tb):1,pin=(parseFloat(getComputedStyle(H).getPropertyValue('--pinH'))||0),th=tb?tb.getBoundingClientRect().height:40;['sgSheet','sgTab'].forEach(id=>{const b=document.getElementById(id);if(!b||b.hidden||!b.offsetHeight)return;if(b.classList.contains('sg-fs')){b.style.removeProperty('max-height');b.dataset.fitv='';return}const zb=zOf(b)||1,v=Math.max(220,Math.round((Math.min(innerHeight,(window.visualViewport&&visualViewport.height)||innerHeight)-Math.max(pin,th)-10)/zb)),k=id+v;if(b.dataset.fitv==k)return;b.dataset.fitv=k;b.style.setProperty('max-height',v+'px','important')})}catch(e){}}addEventListener('resize',fit);setInterval(fit,800);fit()})();</script>
 </body>
 </html>
