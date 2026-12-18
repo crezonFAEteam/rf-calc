@@ -1336,7 +1336,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 22:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 22:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3488,7 +3488,7 @@ async function ceLyAuto(){
 function lyTune(song,rec){   /* rec = 반주보정.json: syncOff(초) · lyShift{줄번호: 칸} */
   if(!song||!rec||song._lyTune)return song;song._lyTune=1;
   const off=+rec.syncOff||0;if(off&&Array.isArray(song.beats))song.beats=song.beats.map(b=>b+off);
-  if(rec.lyFrom==='rhythm'&&Array.isArray(rec.lyrics)&&rec.lyrics.length){const W0=song.lyrics||[],L0=song.lines||[];song.lyrics=rec.lyrics.map(w=>({...w}));song.lines=(rec.lines||[]).map(l=>({...l}));
+  if(rec.lyFrom==='rhythm'&&Array.isArray(rec.lyrics)&&rec.lyrics.length){const FW=(song.lyricsFill&&song.lyricsFill.words)||[],FL=(song.lyricsFill&&song.lyricsFill.lines)||[],W0=(song.lyrics||[]).concat(FW).sort((a,b)=>a.s-b.s),L0=(song.lines||[]).concat(FL).sort((a,b)=>a.s-b.s);song._lyFill=1;song.lyrics=rec.lyrics.map(w=>({...w}));song.lines=(rec.lines||[]).map(l=>({...l}));
     {const RL=song.lines.map((l,i)=>{const nx=song.lines[i+1],ws=song.lyrics.filter(w=>w.s>=l.s-8&&(!nx||w.s<nx.s));return [l.s-8,Math.max(l.s,...ws.map(w=>w.s))+16]});   /* 잔잔에 가사가 없는 곳(1절만 적힌 악보 등) = 원음 받아 적기 가사로 채움 */
       const add=W0.filter(w=>!RL.some(([a,b])=>w.s>=a&&w.s<=b)).map(w=>({...w,o:1}));
       if(add.length){song.lyrics=song.lyrics.concat(add).sort((a,b)=>a.s-b.s);const al=L0.map((l,i)=>{const nx=L0[i+1],ws=add.filter(w=>w.s>=l.s&&(!nx||w.s<nx.s));return ws.length?{s:ws[0].s,t:ws[0].t,e:ws[ws.length-1].e,text:ws.map(w=>w.w).join(' '),o:1}:null}).filter(Boolean);song.lines=song.lines.concat(al).sort((a,b)=>a.s-b.s)}}
@@ -3497,10 +3497,13 @@ function lyTune(song,rec){   /* rec = 반주보정.json: syncOff(초) · lyShift
   Object.entries(sh).forEach(([i,d])=>{const l=L[+i];d=+d||0;if(!l||!d)return;const nx=L[+i+1];
     (song.lyrics||[]).forEach(w=>{if(w.t>=l.t-0.05&&(!nx||w.t<nx.t-0.05))w.s+=d});l.s+=d});
   return song}
+function lyFill(song){   /* 받아 적다 빠진 구간 가사(도우미가 따로 더한 lyricsFill) → 곡 가사에 끼워 넣음 (원래 줄 번호는 그대로 쓰도록 열 때만) */
+  const F=song&&song.lyricsFill;if(!F||song._lyFill)return;song._lyFill=1;
+  song.lyrics=(song.lyrics||[]).concat((F.words||[]).map(w=>({...w,o:1}))).sort((a,b)=>a.s-b.s);song.lines=(song.lines||[]).concat((F.lines||[]).map(l=>({...l,o:1}))).sort((a,b)=>a.s-b.s)}
 function lySnap(song){if(!song||song._lySnap)return song;song._lySnap=1;
   const f=x=>{if(x&&typeof x.s==='number'){const r=16-((x.s%16)+16)%16;if(r>0&&r<=1.5){x.s0=x.s;x.s=Math.round(x.s+r)}}};
   (song.lyrics||[]).forEach(f);(song.lines||[]).forEach(f);return song}
-function sgLoad(song,urls){lySnap(song);setTimeout(()=>{try{gdCheck(song)}catch(e){}},1500);
+function sgLoad(song,urls){try{lyFill(song)}catch(e){}lySnap(song);setTimeout(()=>{try{gdCheck(song)}catch(e){}},1500);
   if(!song||song.kind!=='saygita-song'){alert('곡 분석 파일(song.json)이 아닙니다.');return}
   sgPause();Object.values(SG.els).forEach(a=>{try{a.pause();URL.revokeObjectURL(a.src)}catch(e){}});
   SG.song=song;AL.gk='';SG.hq=0;SG.hqCache={};SG.orig=Object.assign({},urls);SG.hqBase=null;SG.hqWant=0;sgHqMsg('');SG.solo1=null;sgKcLoad();SG._ch=null;SG.els={};SG.ids=[];SG.mix={};SG.lk={};SG.slot=-1;SG.word=-1;SG.from=0;SG.to=-1;
