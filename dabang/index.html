@@ -931,11 +931,6 @@ body.sg-fsb{overflow:hidden}
       <div id="sType" class="chips"></div><div class="ps-box" id="sBoxField"><div id="sBox" class="chips"></div></div><div id="s7" class="chips"></div>
       <div class="ps-com"><button id="scLoop" class="ghost sm" aria-pressed="false" title="끝나면 처음부터 계속">⟳ 반복</button><button id="scClick" class="ghost sm" aria-pressed="true" title="한 박마다 똑딱">🥁 박자</button><div class="chips sc-pat" id="scRhy"></div>
         <label class="sc-bpm">빠르기 <input type="range" id="scBpm" min="10" max="200" step="5" value="80"> <output id="scBpmOut">80</output></label></div></div>
-    <details class="fold" data-fold="dia" open><summary><b>스케일 코드 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
-        <div class="va-bar" id="vaBar"></div>
-        <div id="sChords" class="dlist"></div>
-        <p class="sdesc">코드를 누르면 소리가 나고, 지판에 그 코드의 구성음이 스케일 위에 색으로 표시됩니다. 애드리브할 때 지금 울리는 코드의 3도나 7도에서 멈추면 멜로디가 코드에 착 붙습니다.</p>
-    </div></details>
     <details class="fold" data-fold="scale" open><summary><b>스케일 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="sc-play sc-one"><button id="playScale" class="play sm">▶ 듣기</button><b id="sName" class="sname1"></b><ul id="sNotes" class="notes sn1"></ul>
           <div class="chips sc-pat" id="scPath"></div><div class="chips sc-pat" id="scStr"></div><div class="chips sc-pat" id="scPat"></div></div>
@@ -943,6 +938,11 @@ body.sg-fsb{overflow:hidden}
     </div></details>
     <details class="fold" data-fold="ct" open><summary><b>코드톤 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="ct-box"><div id="ctCtl"></div><p class="ct-now" id="ctNow"></p></div>
+    </div></details>
+    <details class="fold" data-fold="dia" open><summary><b>스케일 코드 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
+        <div class="va-bar" id="vaBar"></div>
+        <div id="sChords" class="dlist"></div>
+        <p class="sdesc">코드를 누르면 소리가 나고, 지판에 그 코드의 구성음이 스케일 위에 색으로 표시됩니다. 애드리브할 때 지금 울리는 코드의 3도나 7도에서 멈추면 멜로디가 코드에 착 붙습니다.</p>
     </div></details>
   </section>
 
@@ -1349,7 +1349,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 17:53';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 17:56';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
