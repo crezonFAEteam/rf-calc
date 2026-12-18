@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 19:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 19:15';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2609,10 +2609,10 @@ function tabRender(lk,k,html,perIn,rg){
       });
       if(lk.stk){let any=false;for(let t=b*BAR;t<b*BAR+BAR;t++)if(lk.stk[t])any=true;   /* 스트럼 마디: 칸마다 ⊓ · V · 헛피킹 · · 뮤트 X (박 번호 줄과 같은 칸) */
         if(any)for(let t=b*BAR;t<b*BAR+BAR;t++){const x=(t-b*BAR)*C+1,mu=(lk.map&&lk.map[t]||[]).some(ni=>lk.notes[ni].mute);dc[x]=mu?'X':lk.stk[t]||'·';hasDir=true}}
-      if(lk.stk&&Object.keys(lk.stk).length){const sc=Array(W+1).fill(' '),bm=Array(W+1).fill(' '),b2=Array(W+1).fill(' '),bt4=Math.max(1,Math.round(BAR/4));   /* 리듬 꼬리(│): TAB 의 그 칸 아래 줄까지 · 같은 박 안은 빔 — ━ 한 줄 = 8분, ═ 두 줄 = 16분 */
+      if(lk.stk&&Object.keys(lk.stk).length){let SV=null;try{SV=tabBarSegs(lk,b,sgTabV(lk)).filter(o=>o.v)}catch(e){}const sc=Array(W+1).fill(' '),bm=Array(W+1).fill(' '),b2=Array(W+1).fill(' '),bt4=Math.max(1,Math.round(BAR/4));   /* 리듬 꼬리(│): TAB 의 그 칸 아래 줄까지 · 같은 박 안은 빔 — ━ 한 줄 = 8분, ═ 두 줄 = 16분 */
         for(let q=0;q<BAR;q+=bt4){const ts=[];for(let t=b*BAR+q;t<b*BAR+q+bt4;t++)if(lk.stk[t]||(lk.map&&lk.map[t]))ts.push(t);
           ts.forEach((t,j)=>{const x=(t-b*BAR)*C+1,d=(j+1<ts.length?ts[j+1]:b*BAR+q+bt4)-t;sc[x]='│';
-            let lo=lk.map&&lk.map[t]?-1:1;for(let r=0;r<6;r++)if(cells[r][x]!=null&&cells[r][x]!=='-')lo=r;for(let r=lo+1;r<6;r++)if(cells[r][x]==='-')cells[r][x]='│';
+            if(!(lk.map&&lk.map[t])){let v=null;if(SV){for(const o of SV)if(o.s<=t)v=o.v}for(let r=0;r<6;r++)if((!v||v[5-r]>=0)&&cells[r][x]==='-')cells[r][x]='│'}   /* 스트로크 칸: 그 코드 운지에서 치는 줄만 (D = 1~4번 줄) */
             if(ts.length>1){const x2=j+1<ts.length?(ts[j+1]-b*BAR)*C+1:x;if(j+1<ts.length)for(let y=x;y<=x2;y++)bm[y]='▀';   /* 첫째 빔 = 박 안 전부 (8분) */
               const X=i=>(ts[i]-b*BAR)*C+1,D=i=>(i+1<ts.length?ts[i+1]:b*BAR+q+bt4)-ts[i];
               if(d===1){if(j+1<ts.length&&D(j+1)===1)for(let y=x;y<=x2;y++)b2[y]='▀';else if(!(j>0&&D(j-1)===1)){b2[x]='▀';if(C>1)b2[j>0?x-1:x+1]='▀'}}}})}   /* 둘째 빔: 16분끼리 잇고, 혼자인 16분은 짧게 */
