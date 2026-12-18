@@ -758,6 +758,9 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 .ps-set #sBox{display:flex;gap:6px;align-items:center}#sBox [data-blue]{display:inline-flex!important;white-space:nowrap}
 #vaBar .va-row,#p-scale .fold-b>p.sdesc,#p-scale #sDesc{display:none}   /* 반복 · 박자 · 빠르기 · 리듬은 위 설정 하나로 · 설명 글은 뺌 */
 #p-scale .sc-pat{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#p-scale .sc-one{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#p-scale .sc-one>*{margin:0}
+#p-scale .sc-one .sc-pat,#ctCtl .sc-pat{display:inline-flex;flex:0 0 auto;width:auto;margin:0 10px 4px 0;vertical-align:middle}#ctCtl .sc-pat .cs-btn,#p-scale .sc-one .cs-btn{flex:0 0 auto;width:auto}
+#p-scale .sname1{font-size:1.05rem}#p-scale .sn1{display:flex;gap:8px;padding:0;list-style:none;font-size:.9rem}#p-scale .sn1 li{display:flex;gap:2px;align-items:baseline;padding:0;background:none;border:0;min-width:0}
 #p-scale .ps-set>#sRoots,#p-scale .ps-set>#sMode,#p-scale .ps-set>#sType,#p-scale .ps-set>#s7,#p-scale .ps-set>.ps-box{display:flex;flex:0 0 auto;width:auto;min-width:0;grid-template-columns:none}
 #p-scale .ps-com>*{flex:0 0 auto}#p-scale .ps-com .sc-bpm{flex:1 1 150px}#p-scale .ps-com .sc-bpm input{flex:1;min-width:80px}
 @media (max-width:599px){#p-scale .drow .sel span{display:none}}   /* 폰: 다이아토닉 코드 줄은 코드 이름만 (기능 이름은 넓은 화면에서) */.ps-set #sRoots,.ps-set #sMode{display:flex;flex:1 1 0;min-width:0}.ps-set .chip{display:none!important}.cs-hid{display:none!important}
@@ -928,23 +931,18 @@ body.sg-fsb{overflow:hidden}
       <div id="sType" class="chips"></div><div class="ps-box" id="sBoxField"><div id="sBox" class="chips"></div></div><div id="s7" class="chips"></div>
       <div class="ps-com"><button id="scLoop" class="ghost sm" aria-pressed="false" title="끝나면 처음부터 계속">⟳ 반복</button><button id="scClick" class="ghost sm" aria-pressed="true" title="한 박마다 똑딱">🥁 박자</button><div class="chips sc-pat" id="scRhy"></div>
         <label class="sc-bpm">빠르기 <input type="range" id="scBpm" min="10" max="200" step="5" value="80"> <output id="scBpmOut">80</output></label></div></div>
-    <details class="fold" data-fold="dia" open><summary><b>다이아토닉 코드</b><span class="fold-tg"></span></summary><div class="fold-b">
+    <details class="fold" data-fold="dia" open><summary><b>스케일 코드 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
         <div class="va-bar" id="vaBar"></div>
         <div id="sChords" class="dlist"></div>
         <p class="sdesc">코드를 누르면 소리가 나고, 지판에 그 코드의 구성음이 스케일 위에 색으로 표시됩니다. 애드리브할 때 지금 울리는 코드의 3도나 7도에서 멈추면 멜로디가 코드에 착 붙습니다.</p>
     </div></details>
-    <details class="fold" data-fold="scale" open><summary><b>스케일</b><span class="fold-tg"></span></summary><div class="fold-b">
-        <div id="sName" class="cname sname"></div>
-        <p id="sDesc" class="sdesc"></p>
-        <ul id="sNotes" class="notes"></ul>
-    </div></details>
-    <details class="fold" data-fold="penta" open><summary><b>펜타토닉</b><span class="fold-tg"></span></summary><div class="fold-b">
-<div class="sc-play"><button id="playScale" class="play">▶ 스케일 들어보기</button>
+    <details class="fold" data-fold="scale" open><summary><b>스케일 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
+        <div class="sc-play sc-one"><button id="playScale" class="play sm">▶ 듣기</button><b id="sName" class="sname1"></b><ul id="sNotes" class="notes sn1"></ul>
           <div class="chips sc-pat" id="scPath"></div><div class="chips sc-pat" id="scStr"></div><div class="chips sc-pat" id="scPat"></div></div>
-        <p class="sdesc" id="scPlayCap"></p><p class="sc-now" id="scNow"></p>
+        <p id="sDesc" class="sdesc"></p><p class="sdesc" id="scPlayCap"></p><p class="sc-now" id="scNow"></p>
     </div></details>
-    <details class="fold" data-fold="ct" open><summary><b>코드톤</b><span class="fold-tg"></span></summary><div class="fold-b">
-        <div class="ct-box"><span class="flabel">반주 위에서 코드가 바뀌는 첫 박에 목표음</span><div id="ctCtl"></div><p class="ct-now" id="ctNow"></p></div>
+    <details class="fold" data-fold="ct" open><summary><b>코드톤 연습</b><span class="fold-tg"></span></summary><div class="fold-b">
+        <div class="ct-box"><div id="ctCtl"></div><p class="ct-now" id="ctNow"></p></div>
     </div></details>
   </section>
 
@@ -1351,7 +1349,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 17:44';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 17:53';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
