@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 20:40';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2517,7 +2517,8 @@ function tabLinesHTML(lk,k,box){   /* 전체 보기 (줄): 마디마다 박자 �
 function tflFit(box){   /* 줄 보기: 첫 줄의 실제 글자 폭을 재서 모든 줄을 같은 크기로 칸 폭에 꽉 차게 */
   const ps=[...(box?box.querySelectorAll('.tfj pre'):[])];if(!ps.length)return;const p=box.querySelector('.tfj pre.tf-cur'),rg=document.createRange();rg.selectNodeContents(p);
   const sw=rg.getBoundingClientRect().width,pe=p.parentElement,cs=getComputedStyle(pe),cw=(pe.clientWidth||0)-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(!(sw>0&&cw>0))return;const fs=parseFloat(getComputedStyle(p).fontSize)||12;
-  const nch=+p.dataset.nch;if(nch){const L=(p.textContent.split('\n').reduce((m,l)=>Math.max(m,l.length),0))||nch;box.style.setProperty('--tcw',(sw/L/fs*1.01).toFixed(4));return}   /* 글자 폭 비율만 재고 크기는 CSS(칸 폭 cqw)가 — 창 크기가 바뀌어도 안 잘림 */
+  const nch=+p.dataset.nch;if(nch){const L=(p.textContent.split('\n').reduce((m,l)=>Math.max(m,l.length),0))||nch;const t0=sw/L/fs*1.01;box.style.setProperty('--tcw',t0.toFixed(4));
+    requestAnimationFrame(()=>{let k=1;ps.forEach(x=>{if(x.clientWidth>0&&x.scrollWidth>x.clientWidth+1)k=Math.max(k,x.scrollWidth/x.clientWidth)});if(k>1)box.style.setProperty('--tcw',(t0*k*1.01).toFixed(4))});return}   /* 폰 글꼴에서 글자 폭이 달라 넘치면 한 번 더 줄임 */   /* 글자 폭 비율만 재고 크기는 CSS(칸 폭 cqw)가 — 창 크기가 바뀌어도 안 잘림 */
   const n=Math.round(Math.max(6,Math.min(30,fs*cw/sw*0.985))*10)/10;if(Math.abs(n-fs)<0.2)return;ps.forEach(x=>x.style.fontSize=n+'px')}
 function sgTabV(lk){   /* 곡연습 TAB 운지표: 그 마디 그 코드 구간에 TAB 으로 실제 친 프렛(줄마다 가장 많이 친 것 · 안 친 줄은 ×) > 영상 코드표 운지 > 기본 운지 */
   const BAR=lk.bar||16;return (b,c,name,S0,Z)=>{
@@ -2624,7 +2625,7 @@ function tabRender(lk,k,html,perIn,rg){
       dirl+=dc.join('');accl+=ac.join('');
       for(let r=0;r<6;r++){let line='';for(let x=0;x<Wc;){const m=marks[r][x];if(html&&m&&m.id==null){line+=`<span class="tvd"${m.col?` style="color:${m.col}!important"`:''}>${esc(cells[r].slice(x,x+m.len).join(''))}</span>`;x+=m.len}else if(html&&m){line+=`<span data-n="${m.id}">${esc(cells[r].slice(x,x+m.len).join(''))}</span>`;x+=m.len}else{line+=html?(cells[r][x]==='│'?'<i class="stv">│</i>':esc(cells[r][x])):cells[r][x];x++}}rows[r]+=line+'|'}
     }
-    out.push(head,...(hasAcc?[html?accl.replace(/>/g,'<span class="acc">&gt;</span>'):accl]:[]),...(hasDir?[html?dirl.replace(/[DU]/g,c=>`<span class="stk">${c==='D'?'⊓':'V'}</span>`):dirl]:[]),...rows,...(hasStem&&!html?[html?`  <span class="stm">${stl.slice(2).replace(/[│━═╹]/g,c=>`<i class="stv">${c}</i>`)}</span>`:stl,...[bml,...(has16?[b2l]:[])].map(L=>html?`  <span class="stm stb">${L.slice(2).replace(/▀/g,'<i class="stv">▀</i>')}</span>`:L)]:[]),...(hasLy?[lyl]:[]),'');
+    out.push(head,...(hasAcc?[html?accl.replace(/>/g,'<span class="acc">&gt;</span>'):accl]:[]),...(hasDir?[html?dirl.replace(/[DU·X]/g,c=>`<span class="stk">${c==='D'?'⊓':c==='U'?'V':c}</span>`):dirl]:[]),...rows,...(hasStem&&!html?[html?`  <span class="stm">${stl.slice(2).replace(/[│━═╹]/g,c=>`<i class="stv">${c}</i>`)}</span>`:stl,...[bml,...(has16?[b2l]:[])].map(L=>html?`  <span class="stm stb">${L.slice(2).replace(/▀/g,'<i class="stv">▀</i>')}</span>`:L)]:[]),...(hasLy?[lyl]:[]),'');
   }
   return out.join('\n');
 }
