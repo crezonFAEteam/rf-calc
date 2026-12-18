@@ -1335,7 +1335,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-18 21:00';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-18 21:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5861,7 +5861,7 @@ function sgLick(pid){
     const shp=t=>{const c=at(t),cc=c&&blChord(c.name);return cc?sgEzV(cc,c.name):null};
     fx=SG.bd.ez?tabEasy(notes,shp):tabFix(notes,shp);fx.ez=SG.bd.ez;fx.notes.forEach(n=>n.p=TUNE[n.i]+n.f+C)}
   const nts=fx.notes,map={};nts.forEach((n,ni)=>{(map[n.t]=map[n.t]||[]).push(ni)});
-  const SK=s.parts[pid].strokes,stk={};if(Array.isArray(SK))SK.forEach(o=>{if(o.s>=0&&o.s<total)stk[o.s]=o.d});   /* 영상 TAB 의 ⊓ 다운 · V 업 (칸 위치) */
+  const SK=s.parts[pid].strokes,stk={};if(Array.isArray(SK))SK.forEach(o=>{if(o.s>=0&&o.s<total)stk[o.s]=o.m&&o.d=='D'?'X':o.d});   /* 팜 뮤트(P.M.) = X */   /* 영상 TAB 의 ⊓ 다운 · V 업 (칸 위치) */
   return SG.lk[pid]={K,name:s.parts[pid].name+(C?` — 카포 ${C}프렛 기준`:'')+(fx.ez?` · 🤚 쉬운 운지(오픈 코드) — ${fx.n}음 옮김`:fx.n?` · 잡기 어려운 운지 ${fx.n}곳 조정`:''),segs,notes:nts,total,bar:G,map,capo:C,stk};
 }
 /* ---------- 하모니카(10홀 · 12홀 다이아토닉, 리히터 조율) 구멍 번호: 숫자 = 불기, 숫자 위 점 = 마시기, ' = 벤딩(반음씩 내림) ---------- */
