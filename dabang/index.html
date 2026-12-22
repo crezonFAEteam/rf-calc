@@ -1351,7 +1351,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-22 10:13';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-22 10:24';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3931,7 +3931,7 @@ SG.cstrip=store.get('chordcalc-cstrip')!=='0';
 function sgQk(){const e=document.getElementById('sgQk');if(!e)return;if(!SG.song){e.hidden=true;return}   /* 재생 줄 위: 속도 · 조표 · 카포 · 박자 (늘 보는 것) */
   const T=SG.kc.t||0,rt=SG.rate||1,co=(c0=>c0>6?c0-12:c0)(mod(-(SG.kc.c||0))),num=store.get('chordcalc-rznum')!=='0',
     key=[SG.song.title,T,SG.kc.c,rt,num,useFlat,sgKey0()].join('|');e.hidden=false;{const tr=document.querySelector('#p-song .sg-tr');if(tr&&e.nextElementSibling!==tr)tr.before(e)}if(e.dataset.k===key)return;e.dataset.k=key;
-  e.innerHTML=`<span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 모양 반음 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co===6?'±6':co?(co>0?'+':'')+co:'0'}</b><button class="cs-kb" data-cskc="1" aria-label="카포 모양 반음 올림">♯</button></span><button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button>`}
+  e.innerHTML=`<button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 모양 반음 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co===6?'±6':co?(co>0?'+':'')+co:'0'}</b><button class="cs-kb" data-cskc="1" aria-label="카포 모양 반음 올림">♯</button></span><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span>`}
 function sgCStrip(){try{sgQk()}catch(er){}
   const e=document.getElementById('sgCStrip');if(!e)return;if(!SG.song||(tabFocusOn()&&SG.view!=='sheet'&&SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind!=='harmonica')){e.hidden=true;return}
   if(!SG.cstrip){e.hidden=true;e.dataset.mode='off';return}
