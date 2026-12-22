@@ -1351,7 +1351,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-22 20:44';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-22 21:02';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5037,22 +5037,27 @@ function ceRhyPlace(){
   {const L1=L0.filter(L=>!L.rep),P0=ceRhyPin({file:R.file,lines:L1}),P=P0&&!(R.kForce&&P0.k&&P0.k!==R.kForce)?P0:null;if(P){R.lines=L1;R.reps=[];   /* L0 에 '간주 되풀이' 줄이 끼어들 수 있음 → 빼고 비교 (안 빼면 줄 수가 달라 📌 자리를 버림) */   /* 📌 저장한 자리 그대로 (자동 자리 찾기 결과 대신) */
     R.lines.forEach(L=>{if(L.trim&&L.full){L.chords=L.full.map(c=>({...c}))}L.full=null;L.trim=false;L.gone=false;if(L.sc&&L.sc!==1)L.chords.forEach(c=>c.len/=L.sc);L.sc=0;if(L.half)L.chords.forEach(c=>c.len*=2);L.half=false;L.nl=L.chords.map(c=>c.len).join(' ')});
     R.k=P.k||R.k||2;let pe=0;R.pos=R.lines.map((L,i)=>{const a=P.p[i]!=null?P.p[i]:pe;pe=a+L.chords.reduce((x,c)=>x+c.len,0)*R.k;return a/16});R.pinned=true;R.pin=P;R.method='📌 비교 창에서 맞춘 자리';ceRhyTrim(R)}}
-  /* 🎬 영상 TAB 코드가 있으면: 그 코드(영상에서 읽은, 소리와 같은 자리)에 리듬악보 줄을 차례로 맞춤 — 지금 자리보다 분명히 더 맞을 때만 */
+  /* 🎬 영상 TAB 코드가 있으면: 그 코드(영상에서 읽은, 소리와 같은 자리)에 리듬악보 줄을 차례로 맞춤 — 키가 달라도(카포 모양 · 다른 키 악보) 맞는 키를 찾아서 · 지금 자리보다 분명히 더 맞을 때만 */
   try{const VT=(()=>{const P=CE.song.parts||{};for(const id in P){const q=P[id];if(q&&q.kind!=='harmonica'&&Array.isArray(q.chords)&&q.chords.length>=8)return {ch:q.chords.slice().sort((a,b)=>a.s-b.s),off:+q.off||0}}return null})();
     if(VT&&L0.length>1){const k=R.k||2,tot=CE.song.bars*16,VS=VT.ch.map(c=>c.s),RC=new Map(),G=8;
-      const rq=(n,o)=>{const key=n+'|'+o;if(RC.has(key))return RC.get(key);const c=blChord(n),v=c?{r:mod(c.r+o),mi:/^m(?!aj)/.test(c.s||'')}:null;RC.set(key,v);return v};
+      const rq=n=>{if(RC.has(n))return RC.get(n);const c=blChord(n),v=c?{r:mod(c.r),mi:/^m(?!aj)/.test(c.s||'')}:null;RC.set(n,v);return v};
       const vAt=sl=>{let lo=0,hi=VS.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(VS[m]<=sl){r=m;lo=m+1}else hi=m-1}return r<0?null:VT.ch[r].name};
-      const sim=(a,sl)=>{const b=vAt(sl),x=rq(a,0),y=b?rq(b,VT.off):null;return x&&y&&x.r===y.r?(x.mi===y.mi?1:0.6):0};
-      const lsc=(L,S)=>{let sc=0,n=0,u=0;for(const c of L.chords){const a0=S+u*k,md=a0+Math.floor(c.len*k/2);u+=c.len;if(md>=tot)break;n++;sc+=0.5*sim(c.n,a0+1)+0.5*sim(c.n,md)}return [sc,n]};
       const L1=L0.filter(L=>!L.rep);L1.forEach(L=>{if(L.trim&&L.full){L.chords=L.full.map(c=>({...c}))}L.full=null;L.trim=false;L.gone=false;if(L.sc&&L.sc!==1)L.chords.forEach(c=>c.len/=L.sc);L.sc=0;if(L.half)L.chords.forEach(c=>c.len*=2);L.half=false;L.nl=L.chords.map(c=>c.len).join(' ')});
-      const N=L1.length,NS=Math.ceil(tot/G),len=i=>L1[i].chords.reduce((a,c)=>a+c.len,0)*k,SC=L1.map(L=>{const a=new Float32Array(NS);for(let j=0;j<NS;j++)a[j]=lsc(L,j*G)[0];return a});
-      const dp=SC.map(()=>new Float64Array(NS).fill(-1e9)),bk=SC.map(()=>new Int32Array(NS).fill(-1));for(let j=0;j<NS;j++)dp[0][j]=SC[0][j]-0.002*j;
-      for(let i=1;i<N;i++){const lp=len(i-1);for(let j=0;j<NS;j++){let bv=-1e9,bq=-1;for(let q=0;q<NS;q++){if(dp[i-1][q]<-1e8||q*G+lp-8>j*G)continue;const v=dp[i-1][q]-0.05*Math.abs(j*G-(q*G+lp))/G;if(v>bv){bv=v;bq=q}}if(bq>=0){dp[i][j]=bv+SC[i][j];bk[i][j]=bq}}}
-      let ej=-1,ev=-1e9;for(let j=0;j<NS;j++)if(dp[N-1][j]>ev){ev=dp[N-1][j];ej=j}
-      if(ej>=0){const pos=new Array(N);for(let i=N-1,j=ej;i>=0;i--){pos[i]=j*G;j=bk[i][j]}
+      /* 키 후보: 코드 근음 분포(길이 가중)가 닮은 순 3개 → 실제로 맞춰 보고 가장 잘 맞는 키 */
+      const hs=new Array(12).fill(0),hv=new Array(12).fill(0);L1.forEach(L=>L.chords.forEach(c=>{const x=rq(c.n);if(x)hs[x.r]+=c.len}));VT.ch.forEach((c,i)=>{const x=rq(c.name);if(x)hv[mod(x.r+VT.off)]+=(i+1<VT.ch.length?VT.ch[i+1].s:tot)-c.s});
+      const cands=[...Array(12).keys()].sort((p,q)=>{const f=t=>hs.reduce((a,v,r)=>a+v*hv[mod(r-t)],0);return f(q)-f(p)}).slice(0,3);   /* t = 영상 키 − 리듬악보 키 */
+      const run=t=>{const sim=(a,sl)=>{const b=vAt(sl),x=rq(a),y=b?rq(b):null;return x&&y&&mod(x.r+t)===mod(y.r+VT.off)?(x.mi===y.mi?1:0.6):0};
+        const lsc=(L,S)=>{let sc=0,n=0,u=0;for(const c of L.chords){const a0=S+u*k,md=a0+Math.floor(c.len*k/2);u+=c.len;if(md>=tot)break;n++;sc+=0.5*sim(c.n,a0+1)+0.5*sim(c.n,md)}return [sc,n]};
+        const N=L1.length,NS=Math.ceil(tot/G),len=i=>L1[i].chords.reduce((a,c)=>a+c.len,0)*k,SC=L1.map(L=>{const a=new Float32Array(NS);for(let j=0;j<NS;j++)a[j]=lsc(L,j*G)[0];return a});
+        const dp=SC.map(()=>new Float64Array(NS).fill(-1e9)),bk=SC.map(()=>new Int32Array(NS).fill(-1));for(let j=0;j<NS;j++)dp[0][j]=SC[0][j]-0.002*j;
+        for(let i=1;i<N;i++){const lp=len(i-1);for(let j=0;j<NS;j++){let bv=-1e9,bq=-1;for(let q=0;q<NS;q++){if(dp[i-1][q]<-1e8||q*G+lp-8>j*G)continue;const v=dp[i-1][q]-0.05*Math.abs(j*G-(q*G+lp))/G;if(v>bv){bv=v;bq=q}}if(bq>=0){dp[i][j]=bv+SC[i][j];bk[i][j]=bq}}}
+        let ej=-1,ev=-1e9;for(let j=0;j<NS;j++)if(dp[N-1][j]>ev){ev=dp[N-1][j];ej=j}if(ej<0)return null;
+        const pos=new Array(N);for(let i=N-1,j=ej;i>=0;i--){pos[i]=j*G;j=bk[i][j]}
         let s1=0,n1=0;L1.forEach((L,i)=>{const [a,b]=lsc(L,pos[i]);s1+=a;n1+=b});let s0=0,n0=0;(R.lines||[]).forEach((L,i)=>{if(R.pos&&R.pos[i]!=null){const [a,b]=lsc(L,Math.round(R.pos[i]*16));s0+=a;n0+=b}});
-        const rv=n1?s1/n1:0,rc=n0?s0/n0:0;R.vtFit=[+rc.toFixed(2),+rv.toFixed(2)];
-        if(rv>=0.6&&rv>=rc+0.08){R.lines=L1;R.reps=[];R.pos=pos.map(x=>x/16);R.st=pos[0];R.pinned=false;R.pin=null;R.method=`🎬 영상 TAB 코드에 맞춤 (코드 ${Math.round(rv*100)}% 맞음 · 전 자리 ${Math.round(rc*100)}%)`;ceRhyTrim(R)}}}}catch(e){}
+        return {t,pos,rv:n1?s1/n1:0,rc:n0?s0/n0:0}};
+      let best=null;for(const t of cands){const r=run(t);if(r&&(!best||r.rv>best.rv))best=r}
+      if(best){R.vtFit=[+best.rc.toFixed(2),+best.rv.toFixed(2),best.t];
+        if(best.rv>=0.4&&best.rv>=best.rc+0.08){R.lines=L1;R.reps=[];R.pos=best.pos.map(x=>x/16);R.st=best.pos[0];R.pinned=false;R.pin=null;R.method=`🎬 영상 TAB 코드에 맞춤 (코드 ${Math.round(best.rv*100)}% 맞음 · 전 자리 ${Math.round(best.rc*100)}%${best.t?' · 영상은 리듬악보보다 '+(best.t>6?best.t-12:'+'+best.t)+'반음':''})`;ceRhyTrim(R)}}}}catch(e){}
   R.mv=null;{const m=(CE.mvMem&&CE.mvMem.file===R.file&&CE.mvMem.m)||(CE.rec&&CE.rec.rhyFile===R.file&&CE.rec.rhyMv)||null;   /* 경계 자세히에서 옮긴 노래 줄 */
     if(m&&R.pos){R.mv={};Object.keys(m).map(Number).sort((a,b)=>a-b).forEach(li=>{const d=+m[li];if(!d||!R.lines[li])return;R.mv[li]=d;const k=R.k||2,len=L=>L.chords.reduce((a,c)=>a+c.len,0)*k;
       let e=R.pos[li]*16+len(R.lines[li]);for(let j=li;j<R.lines.length;j++){if(j>li&&(!R.lines[j].ly||R.pos[j]*16-e>=4))break;e=R.pos[j]*16+len(R.lines[j]);R.pos[j]+=d/16}});ceRhyTrim(R)}}
