@@ -1350,7 +1350,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-22 09:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-22 09:44';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1767,19 +1767,19 @@ document.getElementById('capoSug').addEventListener('click',e=>{const b=e.target
 /* 운지법: 곡연습에서 연 곡에 나오는 코드 목록 (나오는 차례) → 누르면 그 코드 운지 · 영상 TAB 코드표 운지가 있으면 그 운지를 골라 줌 */
 const FU={on:''};
 function fuQi(sfx){const ns=normS(sfx);let qi=Q.findIndex(q=>normS(q.s)===ns);if(qi<0)qi=/^m(?!aj)/.test(ns)?1:0;return qi}
-function fuList(){const s=SG.song;if(!s)return null;const vo=((s.parts||{}).vtab||{}).vo||{},M=new Map();
-  for(const c of (s.chords||[]).slice().sort((a,b)=>a.s-b.s)){const n=String(c.name||'').trim();if(!n||n==='N'||M.has(n))continue;const m=n.match(CH);if(!m)continue;
-    const r=mod(BASEPC[m[1]]+accv(m[2])),b=m[4]?mod(BASEPC[m[4]]+accv(m[5])):null,qi=fuQi(m[3]);let v=Array.isArray(vo[n])&&vo[n].length===6?vo[n]:null,own=!!v;
-    if(!v){try{v=(findVoicings(r,qi,b!=null&&b!==r?b:null)||[])[0]||null}catch(e){}}M.set(n,{n,r,qi,b,v,own})}
+function fuList(){const s=SG.song;if(!s)return null;const k=(SG.kc.t||0)-(SG.kc.c||0),VO={},M=new Map();   /* 조옮김 · 카포 모양 · ♯/♭ 단추대로 */
+  for(const P of Object.values(s.parts||{}))if(P&&P.vo)for(const [x,v] of Object.entries(P.vo))if(Array.isArray(v)&&v.length===6){const y=sgTrName(x,0);if(!VO[y])VO[y]=v}   /* 영상 TAB 운지: 같은 이름(손 모양)일 때만 */
+  for(const c of (s.chords||[]).slice().sort((a,b)=>a.s-b.s)){const o0=String(c.name||'').trim();if(!o0||o0==='N')continue;const n=sgTrName(o0,k);if(M.has(n))continue;const m=o0.match(CH);if(!m)continue;
+    const r=mod(BASEPC[m[1]]+accv(m[2])+k),b=m[4]?mod(BASEPC[m[4]]+accv(m[5])+k):null,qi=fuQi(m[3]),sfx=m[3];let v=VO[n]||null,own=!!v;
+    if(!v){try{v=(findVoicings(r,qi,b!=null&&b!==r?b:null)||[])[0]||null}catch(e){}}M.set(n,{n,r,qi,b,sfx,v,own})}
   return [...M.values()]}
 function fuShow(){const box=document.querySelector('#fUsed .fu-in');if(!box)return;const L=fuList();
   if(!L){box.innerHTML='<p class="fu-s">곡연습에서 곡을 먼저 여세요</p>';return}
-  box.innerHTML=`<p class="fu-s" style="margin:0 0 6px"><b>${esc(sgNm(SG.song.title,SG.song.folder,SG.song.source).replace(SG_NK,''))}</b> · 코드 ${L.length}개 (나오는 차례)${L.some(o=>o.own)?' · ▣ = 영상 TAB 운지':''}</p>`+(L.length?`<div class="voicings fu-v">${L.map(o=>`<button class="vcard" data-fu="${esc(o.n)}" aria-pressed="${FU.on===o.n}" title="${esc(o.n)}${o.v?' · '+o.v.map(f=>f<0?'x':f).join(' '):''}"><div class="fu-n">${esc(o.n)}${o.own?' ▣':''}</div><div class="bx">${o.v?chordBox(o.v):''}</div></button>`).join('')}</div>`:'<p class="fu-s">코드가 없습니다</p>')}
+  box.innerHTML=`<p class="fu-s" style="margin:0 0 6px"><b>${esc(sgNm(SG.song.title,SG.song.folder,SG.song.source).replace(SG_NK,''))}</b> · 코드 ${L.length}개 (나오는 차례)${SG.kc.c?' · 카포 '+SG.kc.c+' 모양':''}${SG.kc.t?' · 조옮김 '+(SG.kc.t>0?'+':'')+SG.kc.t:''}${L.some(o=>o.own)?' · ▣ = 영상 TAB 운지':''}</p>`+(L.length?`<div class="voicings fu-v">${L.map(o=>`<button class="vcard" data-fu="${esc(o.n)}" aria-pressed="${FU.on===o.n}" title="${esc(o.n)}${o.v?' · '+o.v.map(f=>f<0?'x':f).join(' '):''}"><div class="fu-n">${esc(o.n)}${o.own?' ▣':''}</div><div class="bx">${o.v?chordBox(o.v):''}</div></button>`).join('')}</div>`:'<p class="fu-s">코드가 없습니다</p>')}
 document.getElementById('fUsed').addEventListener('toggle',e=>{if(e.target.open)fuShow()});
 document.querySelector('[data-tab="find"]').addEventListener('click',()=>{if(document.getElementById('fUsed').open)setTimeout(fuShow,0)});
-document.getElementById('fUsed').addEventListener('click',e=>{const b=e.target.closest('[data-fu]');if(!b)return;const m=b.dataset.fu.match(CH);if(!m)return;FU.on=b.dataset.fu;
-  openChord(mod(BASEPC[m[1]]+accv(m[2])),m[3],m[4]?mod(BASEPC[m[4]]+accv(m[5])):null);
-  const o=(fuList()||[]).find(x=>x.n===FU.on);if(o&&o.v){window.scrollTo({top:0,behavior:'smooth'});const j=st.voicings.findIndex(v=>v.join()===o.v.join());if(j>=0){st.vi=j;st.ed=null}else st.ed=o.v.slice();renderFind();drawBoard()}
+document.getElementById('fUsed').addEventListener('click',e=>{const b=e.target.closest('[data-fu]');if(!b)return;const o=(fuList()||[]).find(x=>x.n===b.dataset.fu);if(!o)return;FU.on=o.n;
+  openChord(o.r,o.sfx,o.b);if(o&&o.v){window.scrollTo({top:0,behavior:'smooth'});const j=st.voicings.findIndex(v=>v.join()===o.v.join());if(j>=0){st.vi=j;st.ed=null}else st.ed=o.v.slice();renderFind();drawBoard()}
   fuShow()});
 function openChord(pc,s,b){
   const ns=normS(s);let qi=Q.findIndex(q=>normS(q.s)===ns);
@@ -7780,6 +7780,7 @@ document.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',()
   document.querySelectorAll('[data-acc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.acc===(useFlat?'flat':'sharp')));
   renderFindControls();renderFind();drawBoard();renderName();renderScale();renderShift();adRefresh();
   if(SG.song){SG.lk={};SG._ch=null;try{sgRender()}catch(e){}}   /* 곡연습: 코드 · TAB 이름도 바로 */
+  try{if(document.getElementById('fUsed').open){FU.on='';fuShow()}}catch(e){}
 }));
 
 function setLbl(l){st.lbl=l;store.set('chordcalc-lbl',l);document.querySelectorAll('[data-lbl]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lbl===l));drawBoard()}
