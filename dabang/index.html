@@ -1351,7 +1351,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-22 10:24';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-22 10:35';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6323,7 +6323,8 @@ document.getElementById('p-song').addEventListener('click',e=>{
   if(b.id==='sgBack'){sgSeek(sgMaster().currentTime-5);if(!SG.playing)SG.cue=true;return}
   if(ds.sgbd){SG.bd[ds.sgbd]=!SG.bd[ds.sgbd];sgBdSave();document.querySelectorAll('[data-sgbd]').forEach(b=>b.setAttribute('aria-pressed',SG.bd[b.dataset.sgbd]));
     if(ds.sgbd==='ez'){SG.lk={};if(SG.view!=='sheet')sgTabView()}drawBoard();return}
-  if(ds.sgtr){SG.kc.t=Math.max(-11,Math.min(11,SG.kc.t+(+ds.sgtr)));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard();sgPitchApply();return}
+  if(ds.sgtr){SG.kc.t=Math.max(-11,Math.min(11,SG.kc.t+(+ds.sgtr)));SG.kc.c=mod(SG.kc.t);sgKcSave();   /* 조표를 바꾸면 카포는 원곡 코드 모양 그대로가 되게 맞춤 (그 뒤 카포만 따로 바꿀 수 있음) */
+  SG.lk={};SG._ch=null;sgRender();drawBoard();sgPitchApply();return}
   if(ds.sgsnd){SG.kc.s=!SG.kc.s;sgKcSave();sgRender();sgPitchApply();return}
   if(ds.sgcapo!=null){SG.kc.c=+ds.sgcapo;sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard();return}
   if(ds.sgkreset){SG.kc={t:0,c:0};sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard();sgPitchApply();return}
