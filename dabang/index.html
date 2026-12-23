@@ -825,6 +825,9 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song #sgTab.sg-fs:has(.rz.zzc){background:#363545}
 #p-song #sgTab.sg-fs .rz-fsp{display:block}
 #p-song #sgTab.sg-fs .rz{min-height:100%}
+#p-song #sgTab.sg-fs:has(.sg-yt){background:#000;padding:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden!important}
+#p-song #sgTab.sg-fs:has(.sg-yt) .rz-fsbar{position:absolute;top:8px;right:10px;height:auto}
+#p-song #sgTab.sg-fs .sg-yt{width:min(100vw,calc(100vh*16/9));max-height:100vh;border-radius:0}
 #p-song #sgTab::after{content:'';display:block;height:22vh}   /* 끝까지 내렸을 때 마지막 줄이 화면 아래(폰 버튼 · 주소창)에 가리지 않게 */
 body.sg-fsb{overflow:hidden}
 /* 코드로 4마디 반복: 보라색 */
@@ -1351,7 +1354,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-23 11:59';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-23 13:43';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6200,7 +6203,7 @@ function sgYtSrc(){const L=(SG.song&&SG.song.links)||[],a=L.find(x=>x.k==='링�
 const YT_={};
 function sgYtView(){const el=sgEl('sgTab'),id=sgYtSrc();if(!id){el.innerHTML='';return}
   if(YT_.id===id&&el.querySelector('#sgYtF'))return;YT_.id=id;YT_.ok=false;YT_.p=null;YT_.r=0;YT_.lt=null;
-  el.innerHTML='<div class="sg-yt"><div id="sgYtF"></div></div>';
+  el.innerHTML=sgFsBar()+'<div class="sg-yt"><div id="sgYtF"></div></div>';
   const mk=()=>{if(!document.getElementById('sgYtF'))return;YT_.p=new YT.Player('sgYtF',{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:e=>{YT_.ok=true;try{e.target.mute()}catch(_){}sgYtSync(true)}}})};
   if(window.YT&&YT.Player)mk();else{(window.__ytq=window.__ytq||[]).push(mk);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{const q=window.__ytq||[];window.__ytq=[];q.forEach(f=>f())};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}}
 function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!document.getElementById('sgYtF'))return;const m=sgMaster();if(!m)return;   /* 영상은 소리 끔 · 앱 소리 시간에 맞춤 */
@@ -6208,9 +6211,11 @@ function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!docum
   const r=SG.rate||1;if(YT_.r!==r){YT_.r=r;try{const A=p.getAvailablePlaybackRates()||[1];p.setPlaybackRate(A.reduce((b,x)=>Math.abs(x-r)<Math.abs(b-r)?x:b,1))}catch(e){}}
   try{if(SG.playing){if(st!==1&&st!==3)p.playVideo();if(force||now-(YT_.ck||0)>1000){YT_.ck=now;if(Math.abs(p.getCurrentTime()-t)>0.3)p.seekTo(t,true)}}
   else{if(st===1)p.pauseVideo();if(force||YT_.lt==null||Math.abs(YT_.lt-t)>0.05){YT_.lt=t;p.seekTo(t,true)}}}catch(e){}}
-function sgTabView(){if(SG.view==='video'){sgEl('sgTab').classList.remove('sg-fs');return sgYtView()}if(SG.view!=='rhythm'){sgEl('sgTab').classList.remove('sg-fs');document.body.classList.remove('sg-fsb')}if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
-  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=tabFocusHTML(lk,'g',SG.tfb,sgTabV(lk));return}
-  SG.tfb=null;SG.tfg=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=tabGridHTML(lk,'g',SG.tfg,sgEl('sgTab'));try{tflFit(sgEl('sgTab'))}catch(e){}SG._lmk=null;try{sgLoopMark()}catch(e){}}
+function sgFsBar(){return '<div class="rz-fsbar"><button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">'+(SG.playing?'❚❚':'▶')+'</button><button class="rz-fs" data-rzfs="1" title="'+(SG.fs?'원래 크기':'전체 화면')+'">'+(SG.fs?'⤡':'⤢')+'</button></div>'}   /* 영상 · 영상 TAB 전체 화면 버튼 */
+function sgFsV(){return SG.view==='rhythm'||SG.view==='video'||SG.view==='vtab'}
+function sgTabView(){const fv=sgFsV();sgEl('sgTab').classList.toggle('sg-fs',fv&&!!SG.fs);document.body.classList.toggle('sg-fsb',fv&&!!SG.fs);if(SG.view==='video')return sgYtView();if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
+  if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=(SG.view==='vtab'?sgFsBar():'')+tabFocusHTML(lk,'g',SG.tfb,sgTabV(lk));return}
+  SG.tfb=null;SG.tfg=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=(SG.view==='vtab'?sgFsBar():'')+tabGridHTML(lk,'g',SG.tfg,sgEl('sgTab'));try{tflFit(sgEl('sgTab'))}catch(e){}SG._lmk=null;try{sgLoopMark()}catch(e){}}
 function sgHpGrp(hp){   /* 하모니카: 앞 음이 끝나자마자 같은 음이 이어지면 한 음으로 묶음 → '6 ~ ~' (끊어 부는 같은 음은 그대로) */
   if(hp._g)return hp._g;const N=hp.notes,g={};let prev=null;
   N.map((n,ni)=>({n,ni})).sort((a,b)=>a.n.s-b.n.s||b.n.p-a.n.p).forEach(x=>{
@@ -6758,7 +6763,7 @@ async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 �
 ['sgList','sgQList'].forEach(id=>sgEl(id).addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)sgOpenKey(v)}));
 document.addEventListener('change',e=>{const v=e.target.closest&&e.target.closest('[data-sgvsel]');if(v){SG.view=v.value;sgSave();sgRender()}});   /* 악보 고르기 (콤보) */
 document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl=e.target.closest('[data-rzplay]');   /* 리듬악보 전체 화면 (화살표) · 그 안에서 재생/멈춤 */
-  if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
+  if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';sgFsNat();const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
   if(pl){let o=document.getElementById('rzCnt');if(o){clearInterval(o._t);o.remove();return}   /* 세는 중에 또 누르면 취소 */
     if(SG.playing){sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150);return}
     o=document.createElement('div');o.id='rzCnt';let n=3;o.textContent=n;document.body.appendChild(o);   /* 재생 전 3 · 2 · 1 */
@@ -6786,6 +6791,10 @@ async function sgEdSend(){const s=SG.song;if(!s||!s.phN)return;const D=s.phD||{}
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name+' 고침'});done('구글 드라이브에 저장할 때 폴더는 saysay 로 고르세요.\nPC가 켜져 있으면 1분쯤 뒤 반영되고, 같은 폴더의 zip 이 새것으로 바뀝니다.');return}catch(e){if(e&&e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();
   done('고침 파일('+f.name+')을 내려받았습니다.\n구글 드라이브 앱에서 saysay 폴더에 올려 주세요. PC가 켜져 있으면 1분쯤 뒤 반영됩니다.')}
+async function sgFsNat(){   /* 영상 전체 화면 = 폰 화면 전체 + 가로로 돌림 · 끌 때 되돌림 */
+  try{if(SG.fs&&SG.view==='video'){SG._fsN=1;if(!document.fullscreenElement){const b=document.documentElement;await (b.requestFullscreen?b.requestFullscreen():Promise.reject())}try{await screen.orientation.lock('landscape')}catch(e){}}
+  else if(SG._fsN){SG._fsN=0;try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)await document.exitFullscreen()}}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&SG._fsN&&SG.fs){const b=document.querySelector('[data-rzfs]');if(b)b.click()}});   /* 뒤로가기로 전체 화면을 빠져나오면 같이 끔 */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SG.fs){const b=document.querySelector('[data-rzfs]');if(b)b.click()}});
 function sgPop(id){const sel=sgEl(id);if(!sel)return;document.querySelectorAll('.sg-pop').forEach(x=>x.remove());const lk=store.get('chordcalc-sglast')||'';
   const row=o=>o.value?`<div class="r${o.value===lk?' on':''}"><button class="n" data-pv="${esc(o.value)}">${esc(o.textContent)}</button><span class="d">${esc((o.dataset.d||'').slice(2,10))}</span>${o.value.startsWith('d:')?`<button class="x" data-px="${esc(o.value)}" title="이 기기에서 지우기">🗑</button>`:''}</div>`:'';
