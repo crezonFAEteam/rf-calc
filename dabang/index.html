@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-23 13:52';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-23 13:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6337,7 +6337,7 @@ function sgRecUi(){const b=sgEl('sgRec'),t=sgEl('sgRecT');
 /* 악보 누르기 (리듬악보 · TAB 공통): 재생 중 = 어디를 눌러도 멈춤 · 가사 = 거기부터 재생 · 코드 = 거기부터 4마디 반복 */
 function sgTap(kind,sl){
   const ok=sl!=null&&isFinite(sl);
-  if(SG.playing&&!ok){sgPause();SG.seg=null;sgLoopMark();return}
+  if(SG.playing){sgPause();SG.seg=null;sgLoopMark();return}   /* 재생 중엔 어디를 눌러도 먼저 멈춤 */
   if(!ok){SG.seg=null;sgLoopMark();sgPlay();return}
   sl=Math.max(0,Math.round(sl));
   if(kind==='chord'&&SG.seg&&SG.seg.lp&&SG.seg.a===sl){SG.seg=null;sgLoopMark();vnToast('반복 풀림');if(!SG.playing)sgPlay();return}   /* 같은 코드 다시 = 반복 풀기 */
