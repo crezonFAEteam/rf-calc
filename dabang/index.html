@@ -828,6 +828,8 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song #sgTab.sg-fs:has(.sg-yt){background:#000;padding:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden!important}
 #p-song #sgTab.sg-fs:has(.sg-yt) .rz-fsbar{position:absolute;top:8px;right:10px;height:auto}
 #p-song #sgTab.sg-fs .sg-yt{width:min(100vw,calc(100vh*16/9));max-height:100vh;border-radius:0}
+#sgTab .sg-ytc{display:flex;align-items:center;gap:8px;padding:6px 4px;color:inherit;font-size:.85rem}#sgTab .sg-ytc input{flex:1;min-width:0;margin:0}#sgTab .sg-ytc select{width:auto!important;max-width:84px;flex:none;min-height:0;padding:2px 4px;margin:0;font-size:.85rem}#sgTab .sg-ytc span{white-space:nowrap;font-variant-numeric:tabular-nums}
+#p-song #sgTab.sg-fs .sg-ytc{position:absolute;left:0;right:0;bottom:0;padding:6px 12px 10px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 #p-song #sgTab::after{content:'';display:block;height:22vh}   /* 끝까지 내렸을 때 마지막 줄이 화면 아래(폰 버튼 · 주소창)에 가리지 않게 */
 body.sg-fsb{overflow:hidden}
 /* 코드로 4마디 반복: 보라색 */
@@ -1354,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-23 13:43';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-23 13:48';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3840,6 +3842,7 @@ function sgTick(){
 function sgShowTime(t,force){
   const m=sgMaster();sgEl('sgCur').textContent=sgFmt(t);
   if(!SG.dragging&&m&&m.duration)sgEl('sgSeek').value=Math.round(t/m.duration*1000);
+  {const yk=document.getElementById('sgYtSk');if(yk&&!SG.ytDrag&&m&&m.duration){yk.value=Math.round(t/m.duration*1000);const yt=document.getElementById('sgYtT');if(yt)yt.textContent=sgFmt(t)+' / '+sgFmt(m.duration)}}   /* 영상 아래 진행 바 */
   const sl=Math.floor(sgSlot(t));if(sl===SG.slot&&!force)return;SG.slot=sl;sgMark(t);try{sgCStrip()}catch(e){}
   if(st.tab==='song')drawBoard();
 }
@@ -6203,7 +6206,8 @@ function sgYtSrc(){const L=(SG.song&&SG.song.links)||[],a=L.find(x=>x.k==='링�
 const YT_={};
 function sgYtView(){const el=sgEl('sgTab'),id=sgYtSrc();if(!id){el.innerHTML='';return}
   if(YT_.id===id&&el.querySelector('#sgYtF'))return;YT_.id=id;YT_.ok=false;YT_.p=null;YT_.r=0;YT_.lt=null;
-  el.innerHTML=sgFsBar()+'<div class="sg-yt"><div id="sgYtF"></div></div>';
+  const ro=[...sgEl('sgRate').options].map(o=>`<option value="${o.value}"${+o.value===(SG.rate||1)?' selected':''}>${o.textContent}</option>`).join('');
+  el.innerHTML=sgFsBar()+`<div class="sg-yt"><div id="sgYtF"></div></div><div class="sg-ytc"><span id="sgYtT">0:00</span><input type="range" id="sgYtSk" min="0" max="1000" value="0" aria-label="영상 재생 위치"><select id="sgYtR" aria-label="재생 속도">${ro}</select></div>`;sgShowTime(sgMaster()?sgMaster().currentTime:0,false);
   const mk=()=>{if(!document.getElementById('sgYtF'))return;YT_.p=new YT.Player('sgYtF',{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:e=>{YT_.ok=true;try{e.target.mute()}catch(_){}sgYtSync(true)}}})};
   if(window.YT&&YT.Player)mk();else{(window.__ytq=window.__ytq||[]).push(mk);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{const q=window.__ytq||[];window.__ytq=[];q.forEach(f=>f())};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}}
 function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!document.getElementById('sgYtF'))return;const m=sgMaster();if(!m)return;   /* 영상은 소리 끔 · 앱 소리 시간에 맞춤 */
@@ -6398,10 +6402,13 @@ document.getElementById('p-song').addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.sgv){let v=+t.value;if(Math.abs(v-100)<=4){v=100;t.value=100}   /* 100% 근처는 딱 원음 크기로 */
     SG.mix[t.dataset.sgv].vol=v/100;t.title=v+'% (100% = 원음 크기)';const o=t.nextElementSibling;if(o)o.textContent=v+'%';sgVol();return}
+  if(t.id==='sgYtSk'){SG.ytDrag=true;const m=sgMaster(),yt=document.getElementById('sgYtT');if(m&&m.duration&&yt)yt.textContent=sgFmt(t.value/1000*m.duration)+' / '+sgFmt(m.duration);return}
   if(t.id==='sgSeek'){SG.dragging=true;const m=sgMaster();if(m&&m.duration)sgEl('sgCur').textContent=sgFmt(t.value/1000*m.duration)}
 });
 document.getElementById('p-song').addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='sgYtSk'){SG.ytDrag=false;const m=sgMaster();if(m&&m.duration){sgSeek(t.value/1000*m.duration);sgYtSync(true)}if(!SG.playing)SG.cue=true;return}
+  if(t.id==='sgYtR'){const r=sgEl('sgRate');r.value=t.value;r.dispatchEvent(new Event('change',{bubbles:true}));return}   /* 영상 속도 = 앱 속도 */
   if(t.id==='sgSeek'){SG.dragging=false;const m=sgMaster();if(m&&m.duration)sgSeek(t.value/1000*m.duration);if(!SG.playing)SG.cue=true;return}
   if(t.id==='sgCapo'){SG.kc.c=+t.value;sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard();return}
   if(t.id==='sgRate'){SG.rate=+t.value;Object.values(SG.els).forEach(a=>{sgKeepPitch(a);a.playbackRate=SG.rate});sgSave();return}
