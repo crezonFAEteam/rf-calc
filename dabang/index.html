@@ -1351,7 +1351,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-23 09:22';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-23 09:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6412,6 +6412,9 @@ window.addEventListener('resize',()=>{clearTimeout(sgShow.t);sgShow.t=setTimeout
 function sgShow(){
   if(!SG.song&&!SG.autoTried){SG.autoTried=true;const k=store.get('chordcalc-sglast');if(k&&(k.startsWith('d:')||!sgPhone()))sgOpenKey(k,true)}   /* 새로 고침 → 마지막 곡 다시 */
   sgApplyZ();sgListFill();sgLoadLast();sgEl('sgAutoL').hidden=true;sgEl('sgUrl').hidden=true;sgEl('sgRec').hidden=true;sgEl('sgFileBtn').hidden=!sgPhone();sgRecentBtn();sgRender();if(!SG.raf&&SG.song)SG.raf=requestAnimationFrame(sgTick)}
+window.addEventListener('load',()=>setTimeout(async()=>{   /* 새로 고침 → 곡연습 탭을 안 열어도 마지막 곡을 열어 둠 (운지법 · 애드립 · 펜타토닉이 그 곡 기준) */
+  if(SG.song||SG.autoTried)return;const k=store.get('chordcalc-sglast');if(!(k&&(k.startsWith('d:')||!sgPhone())))return;SG.autoTried=true;
+  try{await sgOpenKey(k,true)}catch(e){}if(!SG.song||st.tab==='song')return;try{setTab(st.tab)}catch(e){}try{const f=document.getElementById('fUsed');if(f&&f.open)fuShow()}catch(e){}},300));
 /* ---------- 이미 있는 음원 파일(mp3 · mp4 · m4a · wav …)을 이 기기에서 바로 분석: 박자 · 마디 · 코드 (PC · 휴대폰 공통) ----------
    PC 분석기(analyze.py)의 박자 · 코드 방법을 그대로 옮긴 간이판. 트랙 분리 · 가사 · TAB 은 PC 분석에서만 */
 function sgStat(msg,pct){const e=sgEl('sgStat');if(msg==null){e.hidden=true;return}e.hidden=false;e.innerHTML=esc(msg)+(pct!=null?` <progress max="100" value="${Math.round(pct)}"></progress>`:'')}
