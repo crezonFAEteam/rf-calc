@@ -1351,7 +1351,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-22 21:23';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-23 09:13';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2570,7 +2570,9 @@ function tabFocusHTML(lk,k,b,v0){   /* 블록: 마디마다 [코드 카드] 위 
 tabFocusHTML.n=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfgn],[data-tfgm],[data-tfgf]');if(!b)return;e.stopPropagation();if(b.dataset.tfgf)store.set('chordcalc-tabfing',store.get('chordcalc-tabfing')==='1'?'0':'1');else if(b.dataset.tfgm){store.set('chordcalc-tabgrid',b.dataset.tfgm);store.set('chordcalc-tabfocus','0')}else{VN.blk=+b.dataset.tfgn;store.set('chordcalc-vn-blk',String(VN.blk))}if(SG.song)sgTabView()},true);
 function tabBeatBtn(){return `<button class="ghost sm" data-sgnum="1" aria-pressed="${store.get('chordcalc-rznum')!=='0'}" title="박자 숫자 줄 보이기/숨기기">🔢 박자</button>`}
-function tabGridHd(N,mode){return `<div class="tfg-hd">${tabFocusBtn()}<button class="ghost sm" data-tfgm="line" aria-pressed="true">타브 보기</button>${mode==='line'?`<button class="ghost sm" data-tfgf="1" aria-pressed="${store.get('chordcalc-tabfing')==='1'}" title="마디마다 코드 운지표 보이기/숨기기">🎸 운지</button>`:''}</div>`}
+function tabGridHd(N,mode){return `<div class="tfg-hd">${tabFocusBtn()}<button class="ghost sm" data-tfgm="line" aria-pressed="true">타브 보기</button>${mode==='line'?`<button class="ghost sm" data-tfgf="1" aria-pressed="${store.get('chordcalc-tabfing')==='1'}" title="마디마다 코드 운지표 보이기/숨기기">🎸 운지</button>`:''}${(()=>{const P=SG.song&&SG.song.parts&&SG.song.parts[SG.view];if(!P||!(Array.isArray(P.chords)&&P.chords.length))return '';const o=sgTabOff(P);let k0=0;try{k0=sgKey0()}catch(e){}const sh=nn(mod(k0-o)),same=(SG.kc.t||0)+o-(SG.kc.c||0)===0;
+      return `<button class="ghost sm tfg-o" data-tfgo0="1" aria-pressed="${same}" title="영상 TAB 원래 모양으로 (조표 0 · 카포 ${Math.max(0,o)})">영상 원본: ${sh}키 · ${o>0?'카포 '+o:o<0?'반음 '+(-o)+'개 낮춘 튜닝':'카포 없음'}</button>`})()}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tfgo0]');if(!b||!SG.song)return;e.stopPropagation();const o=sgTabOff(SG.song.parts[SG.view]);SG.kc.t=o<0?o:0;SG.kc.c=Math.max(0,o);sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()},true);
 function tabLinesHTML(lk,k,box){   /* 전체 보기 (줄): 마디마다 박자 숫자 줄(1···2···3···4···) · 칸을 좁혀 글씨를 크게 — 한 줄에 VN.blk 마디 */
   const BAR=lk.bar||8,bars=Math.max(1,Math.ceil(lk.total/BAR)),bt=Math.max(1,Math.round(BAR/4)),N=Math.max(1,Math.min(5,VN.blk||3));
   const W0=Math.max(220,((box&&box.clientWidth)||((window.innerWidth||400)-40))-28),C=2,W=BAR*C;tabC.force=C;
@@ -3848,13 +3850,14 @@ function sgCapoFor(T){if(T>=0)return T;let k0=0;try{k0=sgKey0()}catch(e){}const 
   for(let c=0;c<=7;c++){const sh=mod(k0+T-c),v=(EZ.includes(sh)?0:10)+c;if(v<bv){bv=v;best=c}}return best}
 function sgTrName(name,n){const c=blChord(name);if(!c)return name;n=n||0;return na(c.r+n)+c.s+(c.b!=null?'/'+na(c.b+n):'')}   /* ♯ · ♭ 단추대로 (TAB 코드 이름과 같게) */
 function sgVtCh(){const P=SG.song&&SG.song.parts;if(!P)return null;for(const id in P){const q=P[id];if(q&&q.kind!=='harmonica'&&Array.isArray(q.chords)&&q.chords.length)return {id,chords:q.chords,off:+q.off||0}}return null}   /* 자기 코드가 있는 TAB (영상 TAB) */
+function sgTabOff(P){return P&&Array.isArray(P.chords)&&P.chords.length?(+P.off||0):0}   /* 자기 코드가 있는 TAB(영상 TAB): 영상 카포(−면 낮춘 튜닝) */
 function sgVtOn(){return !!(SG.song&&store.get('chordcalc-rzvt:'+SG.song.title)==='1')}
 function sgCh(){   /* 화면에 보일 코드 (조옮김 + 카포 모양) */
   const P=SG.song.parts&&SG.song.parts[SG.view];let own=P&&Array.isArray(P.chords)&&P.chords.length?P.chords:null;   /* 영상 TAB 처럼 자기 코드가 있는 TAB 보기 = 그 코드 */
   const vt=!own&&SG.view==='rhythm'&&sgVtOn()?sgVtCh():null;if(vt)own=vt.chords;   /* 리듬악보: 🎬 TAB 코드 켜면 영상 TAB 코드 */
   const k=SG.kc.t-SG.kc.c,key=SG.song.title+'|'+k+'|'+useFlat+(own?'|'+SG.view+(vt?'|vt':''):'');
   if(SG._ch&&SG._ch.key===key)return SG._ch.list;
-  const k2=k+(vt?vt.off:0);   /* 영상 TAB 코드는 튜닝 · 카포 모양 → 원곡 키로 되돌림 (원음과 같은 키) */
+  const k2=k+(vt?vt.off:own?sgTabOff(P):0);   /* 영상 TAB 코드는 튜닝 · 카포 모양 → 원곡 키로 되돌림 (원음과 같은 키) */
   const list=(own||SG.song.chords).map(c=>({s:c.s,name:sgTrName(c.name,k2),orig:vt?sgTrName(c.name,vt.off):c.name}));SG._ch={key,list};return list;
 }
 function sgKey0(){   /* 곡의 키(장조 기준 값) + 단조 여부. 그 키의 다이아토닉 코드가 차지하는 시간 — 중심 코드(I · vi)에 더 무게, V7 · 처음 · 끝 코드도 반영
@@ -3931,9 +3934,9 @@ function sgRateStep(d){const r=SG.rate||1,v=d>0?(SG_RST.find(x=>x>r+1e-6)||SG_RS
   e.value=String(v);e.dispatchEvent(new Event('change',{bubbles:true}));sgCStrip()}
 SG.cstrip=store.get('chordcalc-cstrip')!=='0';
 function sgQk(){const e=document.getElementById('sgQk');if(!e)return;if(!SG.song){e.hidden=true;return}   /* 재생 줄 위: 속도 · 조표 · 카포 · 박자 (늘 보는 것) */
-  const T=SG.kc.t||0,rt=SG.rate||1,co=(c0=>c0>6?c0-12:c0)(mod(SG.kc.c||0)),num=store.get('chordcalc-rznum')!=='0',
+  const T=SG.kc.t||0,rt=SG.rate||1,co=mod(SG.kc.c||0),num=store.get('chordcalc-rznum')!=='0',
     key=[SG.song.title,T,SG.kc.c,rt,num,useFlat,sgKey0()].join('|');e.hidden=false;{const tr=document.querySelector('#p-song .sg-tr');if(tr&&e.nextElementSibling!==tr)tr.before(e)}if(e.dataset.k===key)return;e.dataset.k=key;
-  e.innerHTML=`<button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co===6?'±6':co?(co>0?'+':'')+co:'0'}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button></span><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span>`}
+  e.innerHTML=`<button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button></span><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span>`}
 function sgCStrip(){try{sgQk()}catch(er){}
   const e=document.getElementById('sgCStrip');if(!e)return;if(!SG.song||(tabFocusOn()&&SG.view!=='sheet'&&SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind!=='harmonica')){e.hidden=true;return}
   if(!SG.cstrip){e.hidden=true;e.dataset.mode='off';return}
@@ -3950,7 +3953,7 @@ function sgCStrip(){try{sgQk()}catch(er){}
     const sl=e._k!=null&&k===e._k+1;e._k=k;const T=SG.kc.t,rt=SG.rate||1,co=(c0=>c0>6?c0-12:c0)(mod(-(SG.kc.c||0)));e.innerHTML=`<button class="cs-hide" data-cs="0" title="코드 띠 숨기기">숨기기 ✕</button><div class="cs-row"><div class="cs-cards${sl?' cs-slide':''}">${cards.join('')}</div></div><div class="cs-bar">${seg.join('')}</div>`}
   const c=L[k],f=document.getElementById('csFill');if(c&&f)f.style.width=Math.max(0,Math.min(100,(sl-c.s)/Math.max(1,c.e-c.s)*100))+'%'}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-csr]');if(r){sgRateStep(+r.dataset.csr);return}
-  const c=e.target.closest('[data-cskc]');if(c&&SG.song){SG.kc.c=mod((SG.kc.c||0)+(+c.dataset.cskc));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()}});   /* 코드 띠 ♭♯ = 카포 (소리 그대로 · 코드 모양만) */
+  const c=e.target.closest('[data-cskc]');if(c&&SG.song){SG.kc.c=Math.max(0,Math.min(11,mod(SG.kc.c||0)+(+c.dataset.cskc)));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()}});   /* 코드 띠 ♭♯ = 카포 (소리 그대로 · 코드 모양만) */
 document.addEventListener('click',e=>{{const t=e.target.closest('[data-sgtrk="1"]');if(t){const P=document.getElementById('sgTrk');if(P){P.hidden=!P.hidden;t.setAttribute('aria-pressed',String(!P.hidden))}}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;SG.cstrip=b.dataset.cs==='1';store.set('chordcalc-cstrip',SG.cstrip?'1':'0');const x=document.getElementById('sgCStrip');if(x)x.dataset.k='';sgCStrip();document.querySelectorAll('.sg-csbtn').forEach(y=>{y.setAttribute('aria-pressed',SG.cstrip);y.dataset.cs=SG.cstrip?'0':'1'})});
 (function(){const off=store.get('chordcalc-boardshow')==='0';const apply=v=>{document.body.classList.toggle('bd-off',!v);const c=document.getElementById('boardShow');if(c)c.checked=v};
@@ -5975,7 +5978,7 @@ function tabEasy(notes,shapeAt){
 function sgLick(pid){
   if(SG.lk[pid])return SG.lk[pid];
   const s=SG.song,G=s.parts[pid].grid||16,K=G/16,total=s.bars*G,W=s.lyrics||[];   /* grid 12 = 셋잇단 TAB (영상 TAB 옮겨 적기, 12/8) — 음 위치는 마디×12+칸 */
-  const CH0=sgCh(),T=SG.kc.t,C=s.parts[pid].kind==='bass'?0:SG.kc.c;
+  const CH0=sgCh(),C=s.parts[pid].kind==='bass'?0:SG.kc.c,T=(SG.kc.t||0)+sgTabOff(s.parts[pid]);   /* 영상 TAB 프렛은 영상 카포 기준 → 원곡 소리로 바꾼 뒤 조표 · 카포를 따름 */
   const segs=CH0.map((c,k)=>{const z=k+1<CH0.length?CH0[k+1].s:s.bars*16,a=Math.round(c.s*K),b=Math.round(z*K);
     return {c:blChord(c.name)||blChord('C'),start:a,len:b-a,ly:W.filter(w=>w.s+1>=c.s&&w.s+1<z).map(w=>w.w).join(' ')}}).filter(x=>x.len>0);
   const notes=(s.parts[pid].notes||[]).filter(n=>n.s>=0&&n.s<total).map(n=>{const q=(T||C)?sgFitNote(n,T,C):{i:n.i,f:n.f};return q&&{t:n.s,dur:n.d||1,i:q.i,f:q.f,p:TUNE[q.i]+q.f+C,...(n.h&&!(T||C)?{tech:n.h,from:n.g}:{})}}).filter(Boolean).sort((a,b)=>a.t-b.t);
@@ -6238,7 +6241,7 @@ function sgMark(t){
 }
 /* 지판: 코드 · 가사 보기 = 지금 코드 운지, TAB 보기 = 지금 치는 음 */
 function sgMyV(name){const MV=SG.song&&SG.song.vmine;if(!MV)return null;const c=blChord(name),x=c&&MV[fuKey(c.r,c.s,c.b)];return Array.isArray(x)&&x.length===6?x:null}   /* 운지법에서 바꾼 이 곡의 운지 (코드 띠 · 반주 운지표. TAB 운지표는 TAB 숫자 그대로) */
-function sgOwnV(name){const P=SG.song&&SG.song.parts&&SG.song.parts[SG.view],v=P&&P.vo&&!SG.kc.t&&!SG.kc.c&&(P.vo[name]||P.vo[Object.keys(P.vo).find(k=>sgTrName(k,0)===name)]);return Array.isArray(v)&&v.length===6?v:null}   /* 영상 TAB 코드표 운지 그대로 */
+function sgOwnV(name){const P=SG.song&&SG.song.parts&&SG.song.parts[SG.view],v=P&&P.vo&&(SG.kc.t||0)+sgTabOff(P)-(SG.kc.c||0)===0&&(P.vo[name]||P.vo[Object.keys(P.vo).find(k=>sgTrName(k,0)===name)]);return Array.isArray(v)&&v.length===6?v:null}   /* 영상 TAB 코드표 운지 그대로 */
 function sgEzV(cc,name){const ov=sgOwnV(name);if(ov)return ov;const bk=SG.song&&SG.song.backing&&SG.song.backing.voicings;const v=(!SG.kc.t&&!SG.kc.c&&bk&&Array.isArray(bk[name])&&bk[name].length===6)?bk[name]:getV(cc);return v}
 function sgDots(){let top=sgDotsNow();
   if(SG.song&&SG.bd.ez&&!(SG.view==='sheet'||!SG.song.parts[SG.view]||SG.song.parts[SG.view].kind==='harmonica')){   /* TAB 보기: 지금 치는 음 아래에 쉬운 코드 모양 */
