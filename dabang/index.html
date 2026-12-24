@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 09:03';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 09:09';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6209,7 +6209,7 @@ const YT_={};
 function sgYtView(){const el=sgEl('sgTab'),id=sgYtSrc();if(!id){el.innerHTML='';return}
   if(YT_.id===id&&el.querySelector('#sgYtF'))return;YT_.id=id;YZ.s=1;YZ.x=YZ.y=0;YT_.ok=false;YT_.p=null;YT_.r=0;YT_.lt=null;
   el.innerHTML=sgFsBar()+`<div class="sg-yt"><div id="sgYtF"></div></div><div class="sg-ytc"><span id="sgYtT">0:00</span><input type="range" id="sgYtSk" min="0" max="1000" value="0" aria-label="영상 재생 위치"><span class="cs-pill sg-ytr"><button data-csr="-1" aria-label="느리게">◀</button><b id="sgYtR">${sgRateLab()}</b><button data-csr="1" aria-label="빠르게">▶</button></span></div>`;sgShowTime(sgMaster()?sgMaster().currentTime:0,false);
-  const mk=()=>{if(!document.getElementById('sgYtF'))return;YT_.p=new YT.Player('sgYtF',{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:e=>{YT_.ok=true;ytZ();try{e.target.mute()}catch(_){}sgYtSync(true)}}})};
+  const mk=()=>{if(!document.getElementById('sgYtF'))return;YT_.p=new YT.Player('sgYtF',{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,mute:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3},events:{onReady:e=>{YT_.ok=true;ytZ();try{e.target.mute()}catch(_){}sgYtSync(true)}}})};
   if(window.YT&&YT.Player)mk();else{(window.__ytq=window.__ytq||[]).push(mk);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{const q=window.__ytq||[];window.__ytq=[];q.forEach(f=>f())};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}}
 /* 영상 두 손가락 확대 · 축소 (1~5배) · 확대했을 땐 한 손가락으로 옮기기 · 다시 줄이면 원래대로 */
 const YZ={s:1,x:0,y:0,g:null};
@@ -6228,6 +6228,7 @@ function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!docum
   const t=m.currentTime,now=performance.now();let st=-1;try{st=p.getPlayerState()}catch(e){return}
   const r=SG.rate||1,setR=x=>{x=Math.max(0.25,Math.min(2,Math.round(x*20)/20));if(YT_.rs!==x){YT_.rs=x;try{p.setPlaybackRate(x)}catch(e){}}};   /* 유튜브 속도는 0.05 단위 */
   if(YT_.r!==r){YT_.r=r;YT_.rs=null;setR(r)}
+  if(SG.playing&&m.paused&&!YT_.rp){YT_.rp=1;setTimeout(()=>{YT_.rp=0;if(SG.playing&&sgMaster()&&sgMaster().paused)(SG.solo1?[SG.solo1]:SG.ids).forEach(i=>{const e=SG.els[i];if(e&&e.paused)e.play().catch(()=>{})})},300)}   /* 폰: 영상이 앱 소리를 멈추게 하면 다시 틀기 */
   try{if(SG.playing){if(st!==1&&st!==3)p.playVideo();if(force||now-(YT_.ck||0)>500){YT_.ck=now;const d=p.getCurrentTime()-t;
       if(force||Math.abs(d)>1.5){p.seekTo(t,true);setR(r)}   /* 많이 어긋날 때만 건너뜀 (건너뛰면 유튜브 안내 줄이 뜸) */
       else if(Math.abs(d)>0.12)setR(r*(d>0?0.92:1.08));else if(Math.abs(d)<0.04)setR(r)}}   /* 조금 어긋나면 속도를 살짝 바꿔 따라잡기 */
