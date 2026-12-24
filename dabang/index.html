@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 13:41';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 14:02';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6236,7 +6236,7 @@ function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!docum
       if(force||Math.abs(d)>1.5){p.seekTo(t,true);setR(r)}   /* 많이 어긋날 때만 건너뜀 (건너뛰면 유튜브 안내 줄이 뜸) */
       else if(Math.abs(d)>0.12)setR(r*(d>0?0.92:1.08));else if(Math.abs(d)<0.04)setR(r)}}   /* 조금 어긋나면 속도를 살짝 바꿔 따라잡기 */
   else{if(st===1)p.pauseVideo();if(force||YT_.lt==null||Math.abs(YT_.lt-t)>0.05){YT_.lt=t;p.seekTo(t,true)}}}catch(e){}}
-function sgFsBar(){return '<div class="rz-fsbar">'+`<button class="rz-lpn" data-rzlpn="1" title="반복할 마디 수 (누를 때마다 화면 → 1 → 2 → 3 → 4마디)">${sgLpnLab()}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button>`+'<button class="rz-fs" data-rzfs="1" title="'+(SG.fs?'원래 크기':'전체 화면')+'">'+(SG.fs?'⤡':'⤢')+'</button></div>'}   /* 영상 · 영상 TAB 전체 화면 버튼 */
+function sgFsBar(){return '<div class="rz-fsbar">'+(SG.view==='video'?'':`<button class="rz-lpn" data-rzlpn="1" title="반복할 마디 수 (누를 때마다 화면 → 1 → 2 → 3 → 4마디)">${sgLpnLab()}</button>`)+`<button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button>`+'<button class="rz-fs" data-rzfs="1" title="'+(SG.fs?'원래 크기':'전체 화면')+'">'+(SG.fs?'⤡':'⤢')+'</button></div>'}   /* 영상 · 영상 TAB 전체 화면 버튼 */
 function sgFsV(){return SG.view==='rhythm'||SG.view==='video'||SG.view==='vtab'}
 function sgTabView(){const fv=sgFsV();sgEl('sgTab').classList.toggle('sg-fs',fv&&!!SG.fs);document.body.classList.toggle('sg-fsb',fv&&!!SG.fs);if(SG.view==='video')return sgYtView();if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
   if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=(SG.view==='vtab'?sgFsBar():'')+tabFocusHTML(lk,'g',SG.tfb,sgTabV(lk));return}
@@ -6795,13 +6795,14 @@ function sgLpnLab(){const n=sgLpn();return n?n+'마디':'화면'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rzlpn]');if(!b)return;e.stopPropagation();const n=(sgLpn()+1)%5;store.set('chordcalc-lpn',String(n));
   document.querySelectorAll('[data-rzlpn]').forEach(x=>x.textContent=sgLpnLab());
   if(SG.seg&&SG.seg.scr){SG.seg=null;const l=document.querySelector('#sgTab [data-rzlp]');if(l){l.click();return}}vnToast('반복: '+(n?n+'마디':'지금 화면'),1500)},true);
+function sgVtLk(){try{if(SG.song&&SG.song.parts&&SG.song.parts.vtab)return sgLick('vtab')}catch(e){}return {K:1,bar:16,notes:[]}}   /* 영상 TAB 없는 곡도 반복 · 마디 이동 되게 (16칸 마디) */
 function sgScrSeg(){   /* 🔁 지금 화면 구간: 영상 = 한 화면 2마디(영상 TAB 첫 마디 기준) · 영상 TAB = 보이는 마디들 · 리듬악보 = 보이는 칸들 */
   const box=sgEl('sgTab'),R=box.getBoundingClientRect(),vis=x=>{const r=x.getBoundingClientRect();return r.bottom>R.top+4&&r.top<R.bottom-4},N=sgLpn();
-  if(N){const lk=sgLick('vtab'),K=lk.K||1,BS=SG.view==='rhythm'?16:(lk.bar||16)/K,cb=Math.floor(Math.max(0,SG.slot)/BS+0.01);let a=cb;   /* 마디 수: 지금 마디부터 (영상은 지금 화면 첫 마디부터) */
+  if(N){const lk=sgVtLk(),K=lk.K||1,BS=SG.view==='rhythm'?16:(lk.bar||16)/K,cb=Math.floor(Math.max(0,SG.slot)/BS+0.01);let a=cb;   /* 마디 수: 지금 마디부터 (영상은 지금 화면 첫 마디부터) */
     if(SG.view==='video'){const n0=lk.notes&&lk.notes.length?lk.notes[0].t/K:0,b0=Math.floor(n0/BS+0.01);a=b0+2*Math.floor((cb-b0)/2)}
     a=Math.max(0,a);return {a:a*BS,z:(a+N)*BS}}
   if(SG.view==='rhythm'){const T=[...box.querySelectorAll('.rz-t[data-rs]')].filter(vis);if(!T.length)return null;return {a:Math.min(...T.map(x=>+x.dataset.rs)),z:Math.max(...T.map(x=>+x.dataset.re))}}
-  const lk=sgLick('vtab'),K=lk.K||1,BS=(lk.bar||16)/K;
+  const lk=sgVtLk(),K=lk.K||1,BS=(lk.bar||16)/K;
   if(SG.view==='vtab'){const T=[...box.querySelectorAll('.tfb[data-tfbar]')].filter(vis).map(x=>+x.dataset.tfbar);if(!T.length)return null;return {a:Math.min(...T)*BS,z:(Math.max(...T)+1)*BS}}
   const n0=lk.notes&&lk.notes.length?lk.notes[0].t/K:0,b0=Math.floor(n0/BS+0.01),cb=Math.floor(Math.max(0,SG.slot)/BS+0.01),pg=b0+2*Math.floor((cb-b0)/2);
   return {a:Math.max(0,pg*BS),z:(pg+2)*BS}}
@@ -6809,9 +6810,9 @@ document.addEventListener('click',e=>{const lb=e.target.closest('[data-rzlp]');i
   if(SG.seg&&SG.seg.scr){SG.seg=null;sgLoopMark();vnToast('반복 풀림',1500);return}
   const g=sgScrSeg();if(!g||!(g.z>g.a)){vnToast('반복할 구간을 찾지 못했습니다');return}
   SG.seg={a:g.a,z:Math.min(SG.song.bars*16,g.z),lp:true,scr:1};const m=sgMaster(),ta=sgTime(g.a),tz=sgTime(g.z);if(m&&(m.currentTime<ta-0.05||m.currentTime>=tz))sgSeek(Math.max(0,ta));sgLoopMark();
-  const BS=SG.view==='rhythm'?16:(sgLick('vtab').bar||16)/(sgLick('vtab').K||1);vnToast(`${sgLpn()?'':'지금 화면 '}${Math.round((g.z-g.a)/BS)}마디 반복 — 🔁 다시 누르면 풀림`,2200);if(!SG.playing)sgPlay()},true);
+  const BS=SG.view==='rhythm'?16:(sgVtLk().bar||16)/(sgVtLk().K||1);vnToast(`${sgLpn()?'':'지금 화면 '}${Math.round((g.z-g.a)/BS)}마디 반복 — 🔁 다시 누르면 풀림`,2200);if(!SG.playing)sgPlay()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rzsh]');if(!b||!SG.song)return;e.stopPropagation();   /* 반복 구간 ±1마디 옮기기 (길이는 그대로) */
-  const d=+b.dataset.rzsh,lk=sgLick('vtab'),BS=SG.view==='rhythm'?16:(lk.bar||16)/(lk.K||1),E=SG.song.bars*16;
+  const d=+b.dataset.rzsh,lk=sgVtLk(),BS=SG.view==='rhythm'?16:(lk.bar||16)/(lk.K||1),E=SG.song.bars*16;
   if(!(SG.seg&&SG.seg.scr)){const cb=Math.floor(Math.max(0,SG.slot)/BS+0.01),a=Math.max(0,Math.min(E-BS,(cb+d)*BS));sgSeek(Math.max(0,sgTime(a)));vnToast(`${d>0?'다음':'앞'} 마디 ${sgFmt(sgTime(a))}`,1200);return}   /* 반복 아닐 때: 재생 위치만 한 마디 앞뒤로 */
   const g={a:SG.seg.a,z:SG.seg.z};
   const L=Math.min(g.z-g.a,E),a=Math.max(0,Math.min(E-L,g.a+d*BS)),z=Math.min(E,a+L);SG.seg={a,z,lp:true,scr:1};sgSeek(Math.max(0,sgTime(a)));sgLoopMark();
