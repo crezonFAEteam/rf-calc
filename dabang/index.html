@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 09:17';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 09:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6213,7 +6213,9 @@ function sgYtView(){const el=sgEl('sgTab'),id=sgYtSrc();if(!id){el.innerHTML='';
   if(window.YT&&YT.Player)mk();else{(window.__ytq=window.__ytq||[]).push(mk);if(!window.__ytl){window.__ytl=1;window.onYouTubeIframeAPIReady=()=>{const q=window.__ytq||[];window.__ytq=[];q.forEach(f=>f())};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}}
 /* 영상 두 손가락 확대 · 축소 (1~5배) · 확대했을 땐 한 손가락으로 옮기기 · 다시 줄이면 원래대로 */
 const YZ={s:1,x:0,y:0,g:null};
-function ytZ(){const b=document.querySelector('#sgTab .sg-yt');if(!b)return;const f=b.querySelector('iframe')||b.querySelector('#sgYtF');const w=b.clientWidth,h=b.clientHeight;
+function ytFit(){const T=sgEl('sgTab'),b=T&&T.querySelector('.sg-yt');if(!b)return;   /* 전체 화면: 칸 크기(화면 배율 반영)에 맞춘 가장 큰 16:9 */
+  if(!T.classList.contains('sg-fs')){b.style.width='';b.style.height='';return}const c=T.querySelector('.sg-ytc'),W=T.clientWidth,H=T.clientHeight-(c?c.offsetHeight:0);const w=Math.max(100,Math.floor(Math.min(W,H*16/9)));b.style.width=w+'px';b.style.height=Math.floor(w*9/16)+'px'}
+function ytZ(){ytFit();const b=document.querySelector('#sgTab .sg-yt');if(!b)return;const f=b.querySelector('iframe')||b.querySelector('#sgYtF');const w=b.clientWidth,h=b.clientHeight;
   YZ.s=Math.max(1,Math.min(5,YZ.s));YZ.x=Math.min(0,Math.max(w-w*YZ.s,YZ.x));YZ.y=Math.min(0,Math.max(h-h*YZ.s,YZ.y));
   if(f){f.style.transformOrigin='0 '+(-f.offsetTop)+'px';f.style.transform=YZ.s>1.01?`translate(${YZ.x}px,${YZ.y}px) scale(${YZ.s})`:''}b.style.touchAction=YZ.s>1.01?'none':'pan-x pan-y'}
 document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#sgTab .sg-yt');if(!b){YZ.g=null;return}const r=b.getBoundingClientRect(),T=e.touches;
@@ -6799,7 +6801,7 @@ document.addEventListener('click',e=>{const lb=e.target.closest('[data-rzlp]');i
   SG.seg={a:g.a,z:Math.min(SG.song.bars*16,g.z),lp:true,scr:1};const m=sgMaster(),ta=sgTime(g.a),tz=sgTime(g.z);if(m&&(m.currentTime<ta-0.05||m.currentTime>=tz))sgSeek(Math.max(0,ta));sgLoopMark();
   const BS=SG.view==='rhythm'?16:(sgLick('vtab').bar||16)/(sgLick('vtab').K||1);vnToast(`지금 화면 반복 (${Math.round((g.z-g.a)/BS)}마디) — 다시 누르면 풀림`);if(!SG.playing)sgPlay()},true);
 document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl=e.target.closest('[data-rzplay]');   /* 리듬악보 전체 화면 (화살표) · 그 안에서 재생/멈춤 */
-  if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';sgFsNat();const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
+  if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';sgFsNat();try{ytZ()}catch(e){}const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
   if(pl){let o=document.getElementById('rzCnt');if(o){clearInterval(o._t);o.remove();return}   /* 세는 중에 또 누르면 취소 */
     if(SG.playing){sgEl('sgPlay').click();setTimeout(()=>{pl.textContent=SG.playing?'❚❚':'▶'},150);return}
     o=document.createElement('div');o.id='rzCnt';let n=3;o.textContent=n;document.body.appendChild(o);   /* 재생 전 3 · 2 · 1 */
