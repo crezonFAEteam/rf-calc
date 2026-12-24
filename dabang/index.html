@@ -60,7 +60,7 @@ html{scroll-padding-top:var(--pinH,0px)}
 #board,#board2{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;max-width:none}
 #board2{margin-top:6px}
 .uiz button{padding:2px 6px;font-variant-numeric:tabular-nums}
-#uizToast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;font-size:1.1rem;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+#uizToast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;font-size:1.1rem;z-index:10050;pointer-events:none;opacity:0;transition:opacity .2s}
 #uizToast.on{opacity:.92}.uiz #uizVal{min-width:3.2em}
 .lbl-tg.zm button{min-width:2.4em;font-variant-numeric:tabular-nums}
 /* 크기 버튼: 마우스가 있는 화면(PC)에서만. 휴대폰은 두 손가락으로 */
@@ -816,7 +816,7 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 /* 리듬악보 전체 화면 (오른쪽 위 화살표) */
 .rz-fsbar{position:sticky;top:4px;z-index:6;display:flex;justify-content:flex-end;gap:6px;height:0;overflow:visible;pointer-events:none}
 .rz-fsbar button{pointer-events:auto;min-height:0;margin:0;width:34px;height:30px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,60,.75);color:#fff;font-size:1.05rem;line-height:1;cursor:pointer}
-.rz-fsbar .rz-fsp{display:none}.rz-fsbar .rz-lp[aria-pressed="true"]{background:#7a3fd1;border-color:#c9a8ff}
+.rz-fsbar .rz-fsp{display:none}.rz-fsbar .rz-lpn{width:auto!important;white-space:nowrap;min-width:34px;padding:0 6px;font-size:.78rem;font-weight:700}.rz-fsbar .rz-lp[aria-pressed="true"]{background:#7a3fd1;border-color:#c9a8ff}
 .rz-fsbar .rz-send{background:#d9822b}
 #p-song .rz-t{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #rzCnt{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9500;width:150px;height:150px;border-radius:50%;background:rgba(20,20,30,.78);color:#ffd400;font:800 96px/150px system-ui,sans-serif;text-align:center;pointer-events:none;animation:rzCnt .8s ease-out infinite}
@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 09:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 09:43';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6194,7 +6194,7 @@ function sgRhyFlow(mode){
     const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
-  el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
+  el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-lpn" data-rzlpn="1" title="반복할 마디 수 (누를 때마다 화면 → 1 → 2 → 3 → 4마디)">${sgLpnLab()}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
 }
 function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없으면 분석 결과로 자동 */
   return sgRhyFlow();   /* 묶음 보기 없앰 */
@@ -6235,7 +6235,7 @@ function sgYtSync(force){const p=YT_.p;if(!YT_.ok||!p||SG.view!=='video'||!docum
       if(force||Math.abs(d)>1.5){p.seekTo(t,true);setR(r)}   /* 많이 어긋날 때만 건너뜀 (건너뛰면 유튜브 안내 줄이 뜸) */
       else if(Math.abs(d)>0.12)setR(r*(d>0?0.92:1.08));else if(Math.abs(d)<0.04)setR(r)}}   /* 조금 어긋나면 속도를 살짝 바꿔 따라잡기 */
   else{if(st===1)p.pauseVideo();if(force||YT_.lt==null||Math.abs(YT_.lt-t)>0.05){YT_.lt=t;p.seekTo(t,true)}}}catch(e){}}
-function sgFsBar(){return '<div class="rz-fsbar">'+`<button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button>`+'<button class="rz-fs" data-rzfs="1" title="'+(SG.fs?'원래 크기':'전체 화면')+'">'+(SG.fs?'⤡':'⤢')+'</button></div>'}   /* 영상 · 영상 TAB 전체 화면 버튼 */
+function sgFsBar(){return '<div class="rz-fsbar">'+`<button class="rz-lpn" data-rzlpn="1" title="반복할 마디 수 (누를 때마다 화면 → 1 → 2 → 3 → 4마디)">${sgLpnLab()}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button>`+'<button class="rz-fs" data-rzfs="1" title="'+(SG.fs?'원래 크기':'전체 화면')+'">'+(SG.fs?'⤡':'⤢')+'</button></div>'}   /* 영상 · 영상 TAB 전체 화면 버튼 */
 function sgFsV(){return SG.view==='rhythm'||SG.view==='video'||SG.view==='vtab'}
 function sgTabView(){const fv=sgFsV();sgEl('sgTab').classList.toggle('sg-fs',fv&&!!SG.fs);document.body.classList.toggle('sg-fsb',fv&&!!SG.fs);if(SG.view==='video')return sgYtView();if(SG.view==='final')return sgFinalView();if(SG.view==='rhythm')return sgRhyView();if(SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind==='harmonica')return sgHarpView(SG.view);const lk=sgLick(SG.view);
   if(tabFocusOn()){SG.tfb=Math.floor(Math.max(0,SG.slot)*(lk.K||1)/(lk.bar||16));sgEl('sgTab').innerHTML=(SG.view==='vtab'?sgFsBar():'')+tabFocusHTML(lk,'g',SG.tfb,sgTabV(lk));return}
@@ -6788,18 +6788,26 @@ async function sgFindKnown(title){   /* 같은 이름의 분석 결과 → 열 �
 }
 ['sgList','sgQList'].forEach(id=>sgEl(id).addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)sgOpenKey(v)}));
 document.addEventListener('change',e=>{const v=e.target.closest&&e.target.closest('[data-sgvsel]');if(v){SG.view=v.value;sgSave();sgRender()}});   /* 악보 고르기 (콤보) */
+function sgLpn(){return Math.max(0,Math.min(4,+(store.get('chordcalc-lpn')||0)||0))}   /* 0 = 지금 화면 · 1~4 = 마디 수 */
+function sgLpnLab(){const n=sgLpn();return n?n+'마디':'화면'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rzlpn]');if(!b)return;e.stopPropagation();const n=(sgLpn()+1)%5;store.set('chordcalc-lpn',String(n));
+  document.querySelectorAll('[data-rzlpn]').forEach(x=>x.textContent=sgLpnLab());
+  if(SG.seg&&SG.seg.scr){SG.seg=null;const l=document.querySelector('#sgTab [data-rzlp]');if(l){l.click();return}}vnToast('반복: '+(n?n+'마디':'지금 화면'),1500)},true);
 function sgScrSeg(){   /* 🔁 지금 화면 구간: 영상 = 한 화면 2마디(영상 TAB 첫 마디 기준) · 영상 TAB = 보이는 마디들 · 리듬악보 = 보이는 칸들 */
-  const box=sgEl('sgTab'),R=box.getBoundingClientRect(),vis=x=>{const r=x.getBoundingClientRect();return r.bottom>R.top+4&&r.top<R.bottom-4};
+  const box=sgEl('sgTab'),R=box.getBoundingClientRect(),vis=x=>{const r=x.getBoundingClientRect();return r.bottom>R.top+4&&r.top<R.bottom-4},N=sgLpn();
+  if(N){const lk=sgLick('vtab'),K=lk.K||1,BS=SG.view==='rhythm'?16:(lk.bar||16)/K,cb=Math.floor(Math.max(0,SG.slot)/BS+0.01);let a=cb;   /* 마디 수: 지금 마디부터 (영상은 지금 화면 첫 마디부터) */
+    if(SG.view==='video'){const n0=lk.notes&&lk.notes.length?lk.notes[0].t/K:0,b0=Math.floor(n0/BS+0.01);a=b0+2*Math.floor((cb-b0)/2)}
+    a=Math.max(0,a);return {a:a*BS,z:(a+N)*BS}}
   if(SG.view==='rhythm'){const T=[...box.querySelectorAll('.rz-t[data-rs]')].filter(vis);if(!T.length)return null;return {a:Math.min(...T.map(x=>+x.dataset.rs)),z:Math.max(...T.map(x=>+x.dataset.re))}}
   const lk=sgLick('vtab'),K=lk.K||1,BS=(lk.bar||16)/K;
   if(SG.view==='vtab'){const T=[...box.querySelectorAll('.tfb[data-tfbar]')].filter(vis).map(x=>+x.dataset.tfbar);if(!T.length)return null;return {a:Math.min(...T)*BS,z:(Math.max(...T)+1)*BS}}
   const n0=lk.notes&&lk.notes.length?lk.notes[0].t/K:0,b0=Math.floor(n0/BS+0.01),cb=Math.floor(Math.max(0,SG.slot)/BS+0.01),pg=b0+2*Math.floor((cb-b0)/2);
   return {a:Math.max(0,pg*BS),z:(pg+2)*BS}}
 document.addEventListener('click',e=>{const lb=e.target.closest('[data-rzlp]');if(!lb||!SG.song)return;e.stopPropagation();
-  if(SG.seg&&SG.seg.scr){SG.seg=null;sgLoopMark();vnToast('반복 풀림');return}
+  if(SG.seg&&SG.seg.scr){SG.seg=null;sgLoopMark();vnToast('반복 풀림',1500);return}
   const g=sgScrSeg();if(!g||!(g.z>g.a)){vnToast('반복할 구간을 찾지 못했습니다');return}
   SG.seg={a:g.a,z:Math.min(SG.song.bars*16,g.z),lp:true,scr:1};const m=sgMaster(),ta=sgTime(g.a),tz=sgTime(g.z);if(m&&(m.currentTime<ta-0.05||m.currentTime>=tz))sgSeek(Math.max(0,ta));sgLoopMark();
-  const BS=SG.view==='rhythm'?16:(sgLick('vtab').bar||16)/(sgLick('vtab').K||1);vnToast(`지금 화면 반복 (${Math.round((g.z-g.a)/BS)}마디) — 다시 누르면 풀림`);if(!SG.playing)sgPlay()},true);
+  const BS=SG.view==='rhythm'?16:(sgLick('vtab').bar||16)/(sgLick('vtab').K||1);vnToast(`${sgLpn()?'':'지금 화면 '}${Math.round((g.z-g.a)/BS)}마디 반복 — 🔁 다시 누르면 풀림`,2200);if(!SG.playing)sgPlay()},true);
 document.addEventListener('click',e=>{const f=e.target.closest('[data-rzfs]'),pl=e.target.closest('[data-rzplay]');   /* 리듬악보 전체 화면 (화살표) · 그 안에서 재생/멈춤 */
   if(f){SG.fs=!SG.fs;const el=sgEl('sgTab');if(SG.fs){el.style.removeProperty('max-height');el.dataset.fitv=''}el.classList.toggle('sg-fs',SG.fs);document.body.classList.toggle('sg-fsb',SG.fs);f.textContent=SG.fs?'⤡':'⤢';f.title=SG.fs?'원래 크기':'악보 전체 화면';sgFsNat();try{ytZ()}catch(e){}const c=el.querySelector('.rz-t.now');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50);return}
   if(pl){let o=document.getElementById('rzCnt');if(o){clearInterval(o._t);o.remove();return}   /* 세는 중에 또 누르면 취소 */
