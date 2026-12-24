@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 09:43';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 09:56';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3811,6 +3811,7 @@ function sgUnlock(){
 }
 function sgPlayStart(){
   sgUnlock();   /* [재생] 버튼 · 스페이스 */
+  if(SG.seg&&SG.seg.scr){const m=sgMaster(),ta=sgTime(SG.seg.a),tz=sgTime(SG.seg.z);if(m&&(m.currentTime<ta-0.05||m.currentTime>=tz))sgSeek(Math.max(0,ta));SG.cue=false;sgPlay();return}   /* 🔁 반복 중이면 반복 그대로 재생 */
   SG.seg=null;
   if(!SG.cue)sgSeek(SG.from>0?Math.max(0,sgTime(SG.from*16)):0);
   SG.cue=false;sgPlay();
@@ -6435,6 +6436,7 @@ document.getElementById('p-song').addEventListener('change',e=>{
     sgSeek(Math.max(0,sgTime(SG.from*16)));sgRender();return}
 });
 /* 스페이스 = 재생/정지 (곡연습 탭에서, 입력 칸 밖) */
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.rz-fsbar button'))e.preventDefault()},true);   /* 악보 위 작은 버튼은 눌러도 포커스 안 가짐 → 스페이스 = 재생/멈춤 그대로 */
 document.addEventListener('keydown',e=>{if(st.tab!=='song'||!SG.song||e.code!=='Space'||/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement&&document.activeElement.tagName))return;e.preventDefault();SG.playing?sgPause():sgPlayStart()});
 sgEl('sgTab').addEventListener('click',e=>{
   if(SG.view==='video'){if(SG.song&&e.target.closest('.sg-yt')&&Date.now()-(YT_.mv||0)>400)sgTap('lyric',null);return}   /* 영상 누르면 재생 / 멈춤 */
