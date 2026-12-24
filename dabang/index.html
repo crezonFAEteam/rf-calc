@@ -825,12 +825,12 @@ html.zz-on #p-song #sgTab{padding:8px 6px!important}html.zz-on #p-song #sgTab .r
 #p-song #sgTab.sg-fs:has(.rz.zzc){background:#363545}
 #p-song #sgTab.sg-fs .rz-fsp{display:block}
 #p-song #sgTab.sg-fs .rz{min-height:100%}
-#p-song #sgTab.sg-fs:has(.sg-yt),html.zz-on #p-song #sgTab.sg-fs:has(.sg-yt){background:#000!important;padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+#p-song #sgTab.sg-fs:has(.sg-yt),html.zz-on #p-song #sgTab.sg-fs:has(.sg-yt){background:#000!important;padding:0!important;overflow:hidden!important;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #p-song #sgTab.sg-fs:has(.sg-yt) .rz-fsbar{position:absolute;top:8px;right:10px;height:auto;z-index:2;opacity:.6}
-#p-song #sgTab.sg-fs .sg-yt{flex:1 1 auto;min-height:0;width:100%;height:auto;aspect-ratio:auto;max-height:none;border-radius:0}
+#p-song #sgTab.sg-fs .sg-yt{flex:none;width:min(100vw,calc((100dvh - 44px)*16/9));height:auto;aspect-ratio:16/9;max-height:none;border-radius:0}#p-song #sgTab.sg-fs .sg-ytc{width:100%;box-sizing:border-box}
 #sgTab .sg-ytc{display:flex;align-items:center;gap:8px;padding:6px 4px;color:inherit;font-size:.85rem}#sgTab .sg-ytc input{flex:1;min-width:0;margin:0}#sgTab .sg-ytc select{width:auto!important;max-width:84px;flex:none;min-height:0;padding:2px 4px;margin:0;font-size:.85rem}#sgTab .sg-ytc span{white-space:nowrap;font-variant-numeric:tabular-nums}
 #p-song #sgTab.sg-fs .sg-ytc{flex:none;padding:2px 12px 4px;color:#fff;background:transparent}#sgTab .sg-ytr b{min-width:4.2em}
-#p-song #sgTab::after{content:'';display:block;height:22vh}#p-song #sgTab:has(.sg-yt)::after{display:none}#p-song #sgTab:not(.sg-fs) .sg-yt{max-height:calc(100dvh - var(--pinH,0px) - 110px)}   /* 끝까지 내렸을 때 마지막 줄이 화면 아래(폰 버튼 · 주소창)에 가리지 않게 */
+#p-song #sgTab::after{content:'';display:block;height:22vh}#p-song #sgTab:has(.sg-yt)::after{display:none}#p-song #sgTab:not(.sg-fs) .sg-yt{max-height:none;width:min(100%,calc((100dvh - var(--pinH,0px) - 110px)*16/9))}#sgTab .sg-yt iframe,#sgTab .sg-yt #sgYtF{position:absolute;left:0;top:calc(-1*max(80px,20%));height:calc(100% + 2*max(80px,20%))}   /* 끝까지 내렸을 때 마지막 줄이 화면 아래(폰 버튼 · 주소창)에 가리지 않게 */
 body.sg-fsb{overflow:hidden}
 /* 코드로 4마디 반복: 보라색 */
 #sgTab .rz-t.sg-lp{background:rgba(150,90,255,.22)!important;box-shadow:inset 0 0 0 2px #a874ff!important;border-radius:7px}
@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-24 09:09';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-24 09:17';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6215,7 +6215,7 @@ function sgYtView(){const el=sgEl('sgTab'),id=sgYtSrc();if(!id){el.innerHTML='';
 const YZ={s:1,x:0,y:0,g:null};
 function ytZ(){const b=document.querySelector('#sgTab .sg-yt');if(!b)return;const f=b.querySelector('iframe')||b.querySelector('#sgYtF');const w=b.clientWidth,h=b.clientHeight;
   YZ.s=Math.max(1,Math.min(5,YZ.s));YZ.x=Math.min(0,Math.max(w-w*YZ.s,YZ.x));YZ.y=Math.min(0,Math.max(h-h*YZ.s,YZ.y));
-  if(f){f.style.transformOrigin='0 0';f.style.transform=YZ.s>1.01?`translate(${YZ.x}px,${YZ.y}px) scale(${YZ.s})`:''}b.style.touchAction=YZ.s>1.01?'none':'pan-x pan-y'}
+  if(f){f.style.transformOrigin='0 '+(-f.offsetTop)+'px';f.style.transform=YZ.s>1.01?`translate(${YZ.x}px,${YZ.y}px) scale(${YZ.s})`:''}b.style.touchAction=YZ.s>1.01?'none':'pan-x pan-y'}
 document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#sgTab .sg-yt');if(!b){YZ.g=null;return}const r=b.getBoundingClientRect(),T=e.touches;
   if(T.length>=2){const mx=(T[0].clientX+T[1].clientX)/2-r.left,my=(T[0].clientY+T[1].clientY)/2-r.top;YZ.g={k:2,d0:Math.hypot(T[0].clientX-T[1].clientX,T[0].clientY-T[1].clientY)||1,s0:YZ.s,cx:(mx-YZ.x)/YZ.s,cy:(my-YZ.y)/YZ.s,r};e.preventDefault()}
   else if(YZ.s>1.01){YZ.g={k:1,sx:T[0].clientX,sy:T[0].clientY,x0:YZ.x,y0:YZ.y}}else YZ.g=null},{passive:false});
