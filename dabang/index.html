@@ -1059,8 +1059,7 @@ body.sg-fsb{overflow:hidden}
             <button id="edImpLink" class="ghost sm" title="링크 영상 제목으로 새 곡 폴더 (원음 받음)">🔗 링크</button>
             <button id="edImpRec" hidden class="ghost sm" title="녹음 → 이름을 정해 새 곡 폴더">🔴 녹음</button>
             <button id="edImpZz" class="ghost sm" title="잔잔 내 악보 · 최근 본 노래에서 골라 → 그 곡 제목으로 새 곡 폴더 + 리듬악보">🎼 잔잔</button>
-            <button id="edImpZip" class="ghost sm" title="압축(zip) 안의 음원 · 영상 · 리듬악보 TXT · 악보 PDF 를 곡 입력에 한꺼번에 (지금 곡 또는 zip 이름으로 새 곡)">📦 압축(zip)</button>
-            <button class="ghost sm ed-od" data-edopen="입력" title="입력 폴더 열기">📂 입력 폴더</button></div>
+            <button id="edImpZip" class="ghost sm" title="압축(zip) 안의 음원 · 영상 · 리듬악보 TXT · 악보 PDF 를 곡 입력에 한꺼번에 (지금 곡 또는 zip 이름으로 새 곡)">📦 압축(zip)</button></div>
           <div id="edLine" class="ed-line"></div><div id="edIn" class="ed-list"></div>
         </div>
         <div class="ed-pane" data-pane="an" hidden><div id="edOut" class="ed-list"></div>
@@ -1356,7 +1355,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 18:26';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 18:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
