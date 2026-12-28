@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 15:41';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 16:45';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3843,11 +3843,15 @@ function sgTick(){
   sgShowTime(t,false);sgLoopMark();if(SG.view==='video')sgYtSync();
   if(SG.playing||document.getElementById('p-song').offsetParent)SG.raf=requestAnimationFrame(sgTick);
 }
+function sgSyncV(){const s=SG.song;if(!s)return 0;if(SG._syT!==s.title){SG._syT=s.title;let m={};try{m=JSON.parse(store.get('chordcalc-sync')||'{}')}catch(e){}SG.sync=+m[s.title]||0}return SG.sync}   /* 싱크: 곡마다 저장 (박 단위, + = 악보를 앞당김) */
+function sgSyT(t){const v=sgSyncV();return v&&SG.song&&SG.song.beats&&SG.song.beats.length>1?sgTime(sgSlot(t)+v*4):t}
+function sgSyLab(){const v=sgSyncV();if(!v)return '0';const a=Math.abs(v),w=Math.floor(a+1e-6),f=Math.round((a-w)*4);return (v>0?'+':'−')+(w||'')+(['','¼','½','¾'][f]||'')+'박'}
+function sgSyStep(d){if(!SG.song)return;const v=Math.max(-2,Math.min(2,Math.round((sgSyncV()+d*0.25)*4)/4));SG.sync=v;let m={};try{m=JSON.parse(store.get('chordcalc-sync')||'{}')}catch(e){}if(v)m[SG.song.title]=v;else delete m[SG.song.title];store.set('chordcalc-sync',JSON.stringify(m));const mm=sgMaster();sgShowTime(mm?mm.currentTime:0,true);sgQk();toast('싱크 '+sgSyLab()+(v?(v>0?' — 악보를 앞당김':' — 악보를 늦춤'):''))}
 function sgShowTime(t,force){
   const m=sgMaster();sgEl('sgCur').textContent=sgFmt(t);
   if(!SG.dragging&&m&&m.duration)sgEl('sgSeek').value=Math.round(t/m.duration*1000);
   {const yk=document.getElementById('sgYtSk');if(yk&&!SG.ytDrag&&m&&m.duration){yk.value=Math.round(t/m.duration*1000);const yt=document.getElementById('sgYtT');if(yt)yt.textContent=sgFmt(t)+' / '+sgFmt(m.duration)}}   /* 영상 아래 진행 바 */
-  const sl=Math.floor(sgSlot(t));if(sl===SG.slot&&!force)return;SG.slot=sl;sgMark(t);try{sgCStrip()}catch(e){}
+  const ts=sgSyT(t),sl=Math.floor(sgSlot(ts));if(sl===SG.slot&&!force)return;SG.slot=sl;sgMark(ts);try{sgCStrip()}catch(e){}
   if(st.tab==='song')drawBoard();
 }
 /* ---------- 화면 ---------- */
@@ -3949,8 +3953,8 @@ function sgRateStep(d){const r=SG.rate||1,v=d>0?(SG_RST.find(x=>x>r+1e-6)||SG_RS
 SG.cstrip=store.get('chordcalc-cstrip')!=='0';
 function sgQk(){const e=document.getElementById('sgQk');if(!e)return;if(!SG.song){e.hidden=true;return}   /* 재생 줄 위: 속도 · 조표 · 카포 · 박자 (늘 보는 것) */
   const T=SG.kc.t||0,rt=SG.rate||1,co=mod(SG.kc.c||0),num=store.get('chordcalc-rznum')!=='0',
-    key=[SG.song.title,T,SG.kc.c,rt,num,useFlat,sgKey0()].join('|');e.hidden=false;{const tr=document.querySelector('#p-song .sg-tr');if(tr&&e.nextElementSibling!==tr)tr.before(e)}if(e.dataset.k===key)return;e.dataset.k=key;
-  e.innerHTML=`<button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button></span><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span>`}
+    key=[SG.song.title,T,SG.kc.c,rt,num,useFlat,sgKey0(),sgSyncV()].join('|');e.hidden=false;{const tr=document.querySelector('#p-song .sg-tr');if(tr&&e.nextElementSibling!==tr)tr.before(e)}if(e.dataset.k===key)return;e.dataset.k=key;
+  e.innerHTML=`<button class="ghost sm" data-sgnum="1" aria-pressed="${num}" title="박자 숫자 보이기/숨기기">🔢<i class="qk-l"> 박자</i></button><span class="cs-pill cs-tp"><button class="cs-kb" data-sgtr="-1" aria-label="조표 반음 내림">♭</button><b>조표 ${nn(mod(sgKey0()+T))}<i class="qk-l">키</i> ${T?(T>0?'+':'')+T:'0'}</b><button class="cs-kb" data-sgtr="1" aria-label="조표 반음 올림">♯</button></span><span class="cs-pill cs-kp"><button class="cs-kb" data-cskc="-1" aria-label="카포 한 칸 내림">♭</button><b>카포 [${nn(mod(sgKey0()+T-(SG.kc.c||0)))}<i class="qk-l">키</i>] ${co}</b><button class="cs-kb" data-cskc="1" aria-label="카포 한 칸 올림">♯</button></span><span class="cs-pill"><button data-csr="-1" aria-label="느리게">◀</button><b>${rt===1?'1배':(+rt.toFixed(2))+'배'}</b><button data-csr="1" aria-label="빠르게">▶</button></span><span class="cs-pill" title="악보가 소리보다 늦으면 ▶ (악보를 앞당김) · 빠르면 ◀ — 곡마다 기억"><button data-sgsy="-1" aria-label="악보 늦추기">◀</button><b>싱크 ${sgSyLab()}</b><button data-sgsy="1" aria-label="악보 앞당기기">▶</button></span>`}
 function sgCStrip(){try{sgQk()}catch(er){}
   const e=document.getElementById('sgCStrip');if(!e)return;if(!SG.song||(tabFocusOn()&&SG.view!=='sheet'&&SG.song.parts[SG.view]&&SG.song.parts[SG.view].kind!=='harmonica')){e.hidden=true;return}
   if(!SG.cstrip){e.hidden=true;e.dataset.mode='off';return}
@@ -3967,6 +3971,7 @@ function sgCStrip(){try{sgQk()}catch(er){}
     const sl=e._k!=null&&k===e._k+1;e._k=k;const T=SG.kc.t,rt=SG.rate||1,co=(c0=>c0>6?c0-12:c0)(mod(-(SG.kc.c||0)));e.innerHTML=`<button class="cs-hide" data-cs="0" title="코드 띠 숨기기">숨기기 ✕</button><div class="cs-row"><div class="cs-cards${sl?' cs-slide':''}">${cards.join('')}</div></div><div class="cs-bar">${seg.join('')}</div>`}
   const c=L[k],f=document.getElementById('csFill');if(c&&f)f.style.width=Math.max(0,Math.min(100,(sl-c.s)/Math.max(1,c.e-c.s)*100))+'%'}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-csr]');if(r){sgRateStep(+r.dataset.csr);return}
+  const sy=e.target.closest('[data-sgsy]');if(sy){sgSyStep(+sy.dataset.sgsy);return}
   const c=e.target.closest('[data-cskc]');if(c&&SG.song){SG.kc.c=Math.max(0,Math.min(11,mod(SG.kc.c||0)+(+c.dataset.cskc)));sgKcSave();SG.lk={};SG._ch=null;sgRender();drawBoard()}});   /* 코드 띠 ♭♯ = 카포 (소리 그대로 · 코드 모양만) */
 document.addEventListener('click',e=>{{const t=e.target.closest('[data-sgtrk="1"]');if(t){const P=document.getElementById('sgTrk');if(P){P.hidden=!P.hidden;t.setAttribute('aria-pressed',String(!P.hidden))}}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;SG.cstrip=b.dataset.cs==='1';store.set('chordcalc-cstrip',SG.cstrip?'1':'0');const x=document.getElementById('sgCStrip');if(x)x.dataset.k='';sgCStrip();document.querySelectorAll('.sg-csbtn').forEach(y=>{y.setAttribute('aria-pressed',SG.cstrip);y.dataset.cs=SG.cstrip?'0':'1'})});
