@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 15:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 15:41';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -3591,7 +3591,7 @@ function sgLoad(song,urls){try{lyFill(song)}catch(e){}lySnap(song);setTimeout(()
   if(!SG.ids.length){alert('트랙 파일(mp3)을 찾지 못했습니다.');return}
   const m=SG.els[SG.ids[0]];m.addEventListener('loadedmetadata',()=>{sgEl('sgDur').textContent=sgFmt(m.duration)});
   sgPosLoad(song,m);
-  m.addEventListener('ended',()=>{if(SG.loop){sgSeek(SG.from?sgTime(SG.from*16):0);sgPlay()}else sgPause()});
+  m.addEventListener('ended',()=>{if(SG.loop){sgSeek(SG.from?sgTime(SG.from*16):sgTime(sgLead()));sgPlay()}else sgPause()});
   sgVol();sgRender();sgDgReset();if(SG.ps||sgPitchSemi())sgPitchApply();
   if((!song.quick||sgPhone())&&!SG.keepOff)sgKeep(song,urls);   /* 다음엔 '분석된 곡' 목록에서 바로 */
 }
@@ -3809,11 +3809,13 @@ function sgUnlock(){
     if(SG.ac&&SG.ac.state!=='running')SG.ac.resume();
   }catch(e){}
 }
+function sgLead(){   /* 곡 앞에 코드가 2마디 넘게 없으면(말소리 · 채널 소개 · 조용함) 첫 코드 자리부터 — 처음부터 재생할 때 건너뜀 */
+  const s=SG.song;if(!s)return 0;if(s._lead!=null)return s._lead;const C=(s.chords||[]).filter(c=>c&&c.name);const a=C.length?C[0].s:0;return s._lead=a>=32?a:0}
 function sgPlayStart(){
   sgUnlock();   /* [재생] 버튼 · 스페이스 */
   if(SG.seg&&SG.seg.scr){const m=sgMaster(),ta=sgTime(SG.seg.a),tz=sgTime(SG.seg.z);if(m&&(m.currentTime<ta-0.05||m.currentTime>=tz))sgSeek(Math.max(0,ta));SG.cue=false;sgPlay();return}   /* 🔁 반복 중이면 반복 그대로 재생 */
   SG.seg=null;
-  if(!SG.cue)sgSeek(SG.from>0?Math.max(0,sgTime(SG.from*16)):0);
+  if(!SG.cue)sgSeek(SG.from>0?Math.max(0,sgTime(SG.from*16)):sgTime(sgLead()));
   SG.cue=false;sgPlay();
 }
 function sgKeepPitch(e){const k=SG.rate!==1;if(e.preservesPitch!==k){e.preservesPitch=k;e.mozPreservesPitch=k;e.webkitPreservesPitch=k}}
@@ -6207,13 +6209,13 @@ function sgRhyFlow(mode){
   const RE=RB&&s.backing.rhythm.man?Math.max(0,...RB.filter(b=>!b.gen).map(b=>b.e)):0,end=RE>0&&RE<tot?RE:tot;   /* 입력 리듬악보 곡: 마지막 줄에서 끝 (뒤는 음원 코드로 채우지 않음) */
   let seg=C.filter(c=>c.s<end).map((c,i,A)=>({s:c.s,e:i+1<A.length?A[i+1].s:end,n:c.name}));if(seg[0].s>0)seg.unshift({s:0,e:seg[0].s,n:''});seg=seg.reduce((o,g)=>{const q=o[o.length-1];if(q&&q.n===g.n)q.e=g.e;else o.push({...g});return o},[]);   /* 같은 코드가 이어지면 하나로 */
   {const o=[],mn=br?1:8;seg.forEach(g=>{let a=g.s;LS.filter(x=>x>g.s&&x<g.e).forEach(x=>{const xx=br?Math.floor(x/4)*4:Math.round(x);if(xx-a>=mn&&g.e-xx>=mn){o.push({...g,s:a,e:xx});a=xx}});o.push({...g,s:a})});seg=o}   /* 가사 줄이 코드 가운데서 시작하면 그 박에서 나눔 (같은 코드가 줄을 넘어 이어져도 줄 끝 · 다음 줄 첫 칸을 따로) */
-  const t128=/^#.*(12\/8|3\/4)/m.test(String(s.rhyTxt||''))||!!(s.backing&&s.backing.rhythm&&s.backing.rhythm.m3);   /* 12/8 곡: 숫자를 12/8 로 (8 → 12) */
+  const t128=/^#.*(12\/8|3\/4)/m.test(String(s.rhyTxt||''))||!!(s.backing&&s.backing.rhythm&&s.backing.rhythm.m3)||+(s.meter&&s.meter.n)===3;   /* 원음이 3/4 면 화면 숫자도 3/4 (리듬악보에 표시가 없어도 — 자리 잡기는 그대로) */   /* 12/8 곡: 숫자를 12/8 로 (8 → 12) */
   {const inB=x=>Array.isArray(RB)&&RB.some(b=>!b.gen&&x>=b.s&&x<b.e),o=[];seg.forEach(g=>{const q=o[o.length-1];if(g.e-g.s<4&&q&&(!inB(g.s)||g.n===q.n)){q.e=g.e;return}if(q&&q.e-q.s<4&&o.length===1&&!q.n){g={...g,s:q.s};o.pop()}o.push({...g})});if(o.length>1&&o[0].e-o[0].s<4){o[1].s=o[0].s;o.shift()}seg=o}   /* 리듬악보 줄 사이 1박보다 짧은 틈(음원 코드로 채워진 것)은 앞 코드에 합침 — 숫자 1 · 0.5 가 안 나오게 (리듬악보 코드는 그대로) */
   const ws=seg.map(()=>[]),at=p=>seg.findIndex(g=>p>=g.s-0.5&&p<g.e-0.5);W.forEach((w,k)=>{const ls=LS.find(x=>w.s>=x-4&&w.s<x),p=ls!=null?ls:w.s;const i=at(p);   /* 줄 첫 낱말이 1박 안쪽 앞(못갖춘마디)이면 그 줄 칸에 */if(i<0)return;
     const ch=[...String(w.w)];if(!Array.isArray(w.y)||w.y.length!==ch.length){ws[i].push({k,t:w.w});return}   /* 낱말 가운데서 코드가 바뀌면 그 글자부터 다음 칸 (원곡 비교와 같게) */
     let cur=i,t='';ch.forEach((c,j)=>{const n=j?Math.max(cur,at(w.y[j])):i;if(n!==cur&&n>=0){if(t)ws[cur].push({k,t});t='';cur=n}t+=c});if(t)ws[cur].push({k,t})});
-  const f=ws.findIndex(x=>x.length),l=ws.length-1-[...ws].reverse().findIndex(x=>x.length);
-  let k0=0;while(k0<seg.length-1&&!seg[k0].n&&!ws[k0].length)k0++;   /* 앞쪽 코드 · 가사 없는 칸(노래와 상관없는 곳)은 빼기 */
+  let f=ws.findIndex(x=>x.length);const l=ws.length-1-[...ws].reverse().findIndex(x=>x.length);
+  let k0=0;while(k0<seg.length-1&&!seg[k0].n&&(!ws[k0].length||seg[k0].e-seg[k0].s>=32))k0++;if(f>=0&&f<k0)f=ws.findIndex((x,i)=>i>=k0&&x.length);   /* 앞쪽 코드 없는 칸: 가사도 없거나, 2마디 넘으면(말소리) 빼기 */   /* 앞쪽 코드 · 가사 없는 칸(노래와 상관없는 곳)은 빼기 */
   const sec=seg.map((g,i)=>{if(ws[i].length)return '';if(f<0)return '';if(i<f)return i===k0?'(전주)':'';if(i>l)return i===l+1?'(후주)':'';
     let a=i;while(a>0&&!ws[a-1].length)a--;let b=i;while(b<seg.length-1&&!ws[b+1].length)b++;return a===i&&seg[b].e-seg[a].s>=64?'(간주)':''});
   const hp=sgHarp(),hpl=seg.map((g,i)=>{if(!hp)return '';const lastE=ws[i].length?Math.max(...ws[i].map(x=>+(W[x.k]&&W[x.k].e)||1e9)):-1;   /* 가사 있는 칸도 노래가 끝난 뒤 나오는 하모니카는 씀 (예: '요?' 뒤 바로 간주) */
