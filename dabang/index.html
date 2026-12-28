@@ -1355,7 +1355,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 18:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 18:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4027,7 +4027,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-edvt
 function edJjRows(m,xs,files){   /* 리듬악보 = 잔잔 (넣은 TXT) · 분석 (음원에서 만든 것) · 종합 (둘을 합친 곡연습 악보, 자동 저장) — 이름 + 날짜 */
   const sj=(m.analysis||[]).find(x=>/song\.json$/.test(x.file)),zg=(m.final||[]).find(g=>g.folder==='기타반주보정'),zt=zg&&(zg.files||[]).find(f=>/리듬악보\.txt$/.test(f.name));
   return `<div class="ed-sub"><div class="ed-subf">${xs.length?files:'<span class="nm">리듬악보 - 잔잔 -</span><span class="ed-none">없음 (TXT 추가 · 붙여넣기 · 잔잔으로 넣음)</span>'}${xs.length>=2?'<button class="ghost sm" data-edadd="jj" data-edi="5" title="잔잔 파일 두 개를 글자 그대로 나란히">⇄ 파일 비교</button>':''}</div></div>`+
-    `<div class="ed-sub"><div class="ed-subf"><span class="nm">리듬악보 - 분석 -</span>${sj?`<span class="mt">${esc(sj.made||'')}</span><button class="ghost sm" data-edadd="jj" data-edi="3" title="음원 분석만으로 만든 리듬악보">📄 보기</button>`:'<span class="ed-none">곡 분석 후</span>'}</div></div>`+
     `<div class="ed-sub"><div class="ed-subf"><span class="nm">리듬악보 - 종합 -</span>${zt?`<span class="mt">${esc(zt.made||'')} 자동 저장</span>`:'<span class="ed-none">없음</span>'}${sj&&xs.length?'<button class="ghost sm" data-edadd="jj" data-edi="4" title="왼쪽 종합 · 오른쪽 분석 또는 잔잔">⚖ 비교</button>':''}</div></div>`}
 const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · 영상 · 링크 &gt; 기타타브 &gt; 기타악보)<br>
   편집 (다음 단계): 코드 결정 — (기타타브 &gt; 기타악보 &gt; 음원 · 영상 · 링크) · 가사 결정 — (기타악보 &gt; 기타타브), 타이밍(노래 시작 · 박자 위치) · 주법 결정 — 지금 있는 반주 패턴 기능`;
