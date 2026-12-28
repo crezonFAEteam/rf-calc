@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 17:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 18:10';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4051,9 +4051,9 @@ function edState(msg){   /* 도우미가 없거나 예전 버전: 안내 + 뼈�
 const SG_HELPER_BUILD=20261214;   /* 이 앱에 맞는 도우미 설치본 판 — 도우미가 더 낮으면 새 설치 안내 */
 function edTab(t){ED.tab=t||ED.tab||'in';if(ED.tab==='an')ED.tab='in';store.set('chordcalc-edtab',ED.tab);
   document.querySelectorAll('[data-edtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.edtab===ED.tab));
-  document.querySelectorAll('#edBody .ed-pane').forEach(x=>x.hidden=x.dataset.pane!==ED.tab);{const bk=document.getElementById('edBack');if(bk)bk.hidden=ED.tab!=='ed'}}   /* 입력 / 편집 탭 나누기 없앰: 늘 입력 (편집 화면은 숨김 — 곡연습 악보는 자동 저장) */
+  document.querySelectorAll('#edBody .ed-pane').forEach(x=>x.hidden=x.dataset.pane!==ED.tab);{const bk=document.getElementById('edBack');if(bk)bk.hidden=ED.tab==='in'}}   /* 입력 / 편집 탭 나누기 없앰: 늘 입력 (편집 화면은 숨김 — 곡연습 악보는 자동 저장) */
 ED.tab='in';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-edtab]');if(b)edTab(b.dataset.edtab)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edtab]');if(b)edTab(b.dataset.edtab==='sh'&&ED.tab==='sh'?'in':b.dataset.edtab)});   /* ⚙ 다시 누르면 돌아옴 */
 async function edShow(){
   edTab();sgEl('edUpdBox').innerHTML='';
   let ping=null;if(!sgPhone())try{ping=await (await fetch(SG_HELPER+'/ping',{cache:'no-store',signal:AbortSignal.timeout(1500)})).json()}catch(e){}
