@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 11:58';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 12:01';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4538,18 +4538,18 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
   });
 }
 /* 📄 분석 악보: 원곡 분석(링크 · 음원)으로 만든 리듬악보를 글로 보기 (코드 · 받아 적은 가사 · 박자 숫자) — 보기 · 복사만, 저장 안 함 */
-function edAutoView(song){
+function edAutoView(song,has){
   return new Promise(res=>{const box=sgEl('edPick');let TXT='';box.hidden=false;
-    const bar=(x)=>`<div class="pk-bar" style="justify-content:flex-end">${x?`<button class="ghost sm" data-av="cp">📋 복사</button><button class="ghost sm" data-av="cmp" title="잔잔(넣은 리듬악보)과 나란히 비교 — 리듬악보가 없으면 잔잔에서 먼저 받음">⚖ 잔잔과 비교</button>`:''}<button class="ghost sm" data-av="x">닫기</button></div>`;
+    const bar=(x)=>`<div class="pk-bar" style="justify-content:flex-end">${x?`<button class="ghost sm" data-av="cp">📋 복사</button><button class="ghost sm" data-av="put" title="이 악보를 붙여넣기 창에 넣어 고친 뒤 리듬악보(TXT)로 저장">✎ 고쳐서 리듬악보로 넣기</button>${has?`<button class="ghost sm" data-av="cmp" title="넣어 둔 리듬악보(잔잔 등)와 나란히 비교">⚖ 잔잔과 비교</button>`:''}`:''}<button class="ghost sm" data-av="x">닫기</button></div>`;
     box.innerHTML=`<div><b>${esc(song)} — 📄 분석 악보</b><p class="pk-sum" id="avSay">원곡 분석 결과 읽는 중…</p>${bar(false)}</div>`;
     const done=v=>{box.hidden=true;box.innerHTML='';box.onclick=null;res(v)};
-    box.onclick=async e=>{const t=e.target.closest('[data-av]');if(!t)return;const a=t.dataset.av;if(a==='x')return done(false);if(a==='cmp')return done('cmp');
+    box.onclick=async e=>{const t=e.target.closest('[data-av]');if(!t)return;const a=t.dataset.av;if(a==='x')return done(false);if(a==='cmp')return done('cmp');if(a==='put')return done({put:TXT});
       if(a==='cp'){try{await navigator.clipboard.writeText(TXT);vnToast('복사했습니다',1200)}catch(er){vnToast('복사하지 못했습니다',1500)}}};
     const say=m=>{const x=box.querySelector('#avSay');if(x)x.innerHTML=m};
     const show=()=>{let R=null;try{R=ceRhyGen(false)}catch(er){console.error(er)}if(!R||!R.lines.length){say('원곡 분석으로 만든 악보가 없습니다 — 먼저 분석하세요.');return}
       TXT=R.lines.map(L=>{const cs=L.chords,nm=c=>String(Math.max(1,Math.round(c.len))),nn=c=>{try{return chAlias(c.n)}catch(er){return c.n}},w=cs.map(c=>Math.max(nn(c).length,nm(c).length)+2);let cl='',nl='';cs.forEach((c,q)=>{cl+=nn(c).padEnd(w[q]);nl+=nm(c).padEnd(w[q])});return [cl.replace(/\s+$/,''),L.ly||'[연주]',nl.replace(/\s+$/,'')].join('\n')}).join('\n\n')+'\n';
       const sec=CE.song&&CE.song.tempo?` · 빠르기 ${Math.round(CE.song.tempo)}`:'';
-      box.innerHTML=`<div class="av"><b>${esc(song)} — 📄 분석 악보</b><p class="pk-sum">원곡에서 읽은 코드 · 가사 · 박자 숫자 (${R.lines.length}줄${sec})</p><pre class="av-pre">${esc(TXT)}</pre>${bar(true)}</div>`};
+      box.innerHTML=`<div class="av"><b>${esc(song)} — 📄 분석 악보</b><p class="pk-sum">원곡에서 읽은 코드 · 가사 · 박자 숫자 (${R.lines.length}줄${sec})${has?'':' · 넣어 둔 리듬악보 없음'}</p><pre class="av-pre">${esc(TXT)}</pre>${bar(true)}</div>`};
     ceOpen(song,false,{quiet:true,say:m=>say(m),done:show}).then(ok=>{if(ok===false)say('원곡 분석 결과를 읽지 못했습니다 — 먼저 분석하세요.')}).catch(er=>say('읽지 못했습니다: '+esc(er.message||er)))});
 }
 /* ⇄ 파일 비교: 입력의 리듬악보 두 개(예: 원래 것 ↔ 고친 것)를 글자 그대로 나란히 — 묶음끼리 짝 · 다른 줄 분홍 · 다른 글자 빨강 (보기만) */
@@ -4599,9 +4599,10 @@ async function edAdd(k,i){
         if(x){const buf=await (await fetch(SG_HELPER+'/song/'+encodeURIComponent(song)+'/'+encodeURIComponent('입력')+'/'+encodeURIComponent(x.file),{cache:'no-store'})).arrayBuffer();pre=rhyDecode(buf).text.replace(/\r/g,'').replace(/\s+$/,'')+'\n';pnm=x.file.replace(/\.txt$/i,'').replace(/^리듬악보\s*-\s*/,'')}}catch(er){}
       if(await edPasteRhy(song,pre||undefined,pnm||undefined))return edLoad(song);return}
     if(a==='@cmp'){if(await edRhyCompare(song))return edLoad(song);return}
-    if(a==='@auto'){if(await edAutoView(song)!=='cmp')return;   /* 📄 분석 악보 → ⚖ 잔잔과 비교: 넣은 리듬악보가 없으면 잔잔부터 */
-      const has=((ED.list&&ED.list.inputs)||[]).some(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)&&x.use!==false);
-      if(!has){if(!await edZanzan(song))return;await edLoad(song)}if(await edRhyCompare(song))return edLoad(song);return}
+    if(a==='@auto'){const has=((ED.list&&ED.list.inputs)||[]).some(x=>(x.kind==='jj'||x.kind==='chords')&&/\.txt$/i.test(x.file)&&x.use!==false);   /* 📄 분석 악보: 잔잔(리듬악보) 있으면 ⚖ 비교 · 없으면 ✎ 고쳐서 리듬악보로 넣기 */
+      const r=await edAutoView(song,has);if(!r)return;
+      if(r==='cmp'){if(await edRhyCompare(song))return edLoad(song);return}
+      if(r.put!=null){if(await edPasteRhy(song,r.put,song+' 분석 악보'))return edLoad(song);return}return}
     if(a==='@fdiff'){await edRhyFileDiff(song);return}
     if(a==='@zz'){if(await edZanzan(song))return edLoad(song);return}
     if(a==='@adlib'){const t=document.getElementById('adSrc').value;if(!t.trim()){alert('애드립 탭의 코드 진행이 비어 있습니다.');return}
