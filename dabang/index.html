@@ -1356,7 +1356,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 15:21';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 15:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4383,10 +4383,11 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
   return new Promise(res=>{window.__cmpAway=null;try{sgCmpPill(false)}catch(er){}
     const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let SVD=false,fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},NSQ={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',MOV=null,PL=null,loop=false,UH=[],CF=new Set(),RF=new Set(),KF=null,RV='원음',J=[],JR=[];   /* RV: 오른쪽 = 원음 | 잔잔 · J/JR = 잔잔 원본 묶음 · 자리 */   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
     const MH=()=>{if(MOV!=null)return MOV;const m=(Ltxt0||(Q&&Q.txt)||'').match(/^\s*#.*(12\/8|3\/4).*$/m);return m?m[0].trim():''};   /* 3/4 표시 줄 (저장할 때 지킴) */
-    const done=v=>{window.__cmpAway=null;if(Q)try{sgVol()}catch(er){}try{sgCmpPill(false)}catch(er){}box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
+    const done=v=>{window.__cmpAway=null;box.onscroll=null;if(Q)try{sgVol()}catch(er){}try{sgCmpPill(false)}catch(er){}box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
       if(ed||w===onRs.w){onRs.w=w;return}onRs.w=w;if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};onRs.w=window.innerWidth;window.addEventListener('resize',onRs);
     box.innerHTML=`<div><b>${esc(song)} — ⚖ 원곡과 비교</b><p class="pk-sum" id="cmpSay">원곡 분석과 맞추는 중…</p><div class="pk-bar" style="justify-content:flex-end"><button class="ghost sm" data-pk="cancel">닫기</button></div></div>`;
     box.onclick=e=>{const t=e.target.closest('[data-pk]');if(t&&t.dataset.pk==='cancel')done(SVD)};
+    box.onscroll=()=>{if(box.classList.contains('cmp-full')&&(box.scrollTop||box.scrollLeft)){box.scrollTop=0;box.scrollLeft=0}};   /* 줄로 이동(scrollIntoView)할 때 창 전체가 밀려 위쪽이 잘리던 것 */
     const say=m=>{const x=box.querySelector('#cmpSay');if(x)x.innerHTML=m};
     const isCh=l=>{const t=l.trim().split(/[\s|]+/).filter(Boolean);return t.length&&t.every(x=>CH.test(chAlias(x)))},isNum=l=>/^[\d\s|]+$/.test(l.trim())&&/\d/.test(l),kind=l=>isCh(l)?'c':isNum(l)?'n':'t';
     const blocks=t=>{const o=[];let cur=[];String(t).replace(/\r/g,'').split('\n').forEach(l=>{if(/^\s*#/.test(l))return;if(!l.trim()){if(cur.length){o.push(cur);cur=[]}return}cur.push(l.replace(/\s+$/,''))});if(cur.length)o.push(cur);return o};
@@ -4524,8 +4525,8 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
         for(let a=1;a<LR.length;a++){if(!LR[a]||!LR[a].pk)continue;for(let b=a-1;b>=0;b--)if(LR[b]){if(LR[b].e>LR[a].s)LR[b]={...LR[b],e:Math.max(LR[b].s+1,LR[a].s)};break}}}   /* 앞 묶음은 그 가사 전에서 끝 */
       J=L.map(B=>B.slice());JR=LR.map(r=>r?{...r}:null);   /* 잔잔 원본 (오른쪽 「잔잔」 보기) */
       try{const d=document.createElement('div');d.innerHTML=ceRhyHtml(true);   /* 왼쪽 = 종합: 곡연습에 실제로 쓰는 악보 (자동으로 맞춘 전주 · 간주 · 후주 · 채운 절 포함, 저장되는 리듬악보.txt 와 같음) */
-        const ZB=[...d.querySelectorAll('.ce-rtx')].map(b=>{const g=b.querySelector('.ce-grid'),ls=(g?[...g.querySelectorAll('.ce-ln')].map(x=>x.textContent):(b.querySelector('pre')||{textContent:''}).textContent.split('\n')).map(l=>l.replace(/\u00a0/g,' ').replace(/\s+$/,'')).filter(l=>l.trim()&&!/^\s*♪/.test(l)),r=b.querySelector('[data-cerange]'),se=r?r.dataset.cerange.split(',').map(Number):[NaN,NaN];return {ls,s:se[0],e:se[1]}}).filter(x=>x.ls.length&&x.ls.some(isCh));
-        if(ZB.length){L=ZB.map(x=>x.ls);LR=ZB.map(x=>isFinite(x.s)&&isFinite(x.e)&&x.e>x.s?{s:x.s,e:x.e}:null)}}catch(er){console.error(er)}
+        const ZB=[...d.querySelectorAll('.ce-rtx')].map(b=>{const g=b.querySelector('.ce-grid'),ls=(g?[...g.querySelectorAll('.ce-ln')].map(x=>x.textContent):(b.querySelector('pre')||{textContent:''}).textContent.split('\n')).map(l=>l.replace(/\u00a0/g,' ').replace(/\s+$/,'')).filter(l=>l.trim()&&!/^\s*♪/.test(l)),r=b.querySelector('[data-cerange]'),se=r?r.dataset.cerange.split(',').map(Number):[NaN,NaN];return {ls,s:se[0],e:se[1]}}).filter(x=>x.ls.length);   /* 코드 없는 묶음(곡 앞 말소리 등)도 곡연습처럼 보이게 */
+        if(ZB.some(x=>x.ls.some(isCh))){L=ZB.map(x=>x.ls);LR=ZB.map(x=>isFinite(x.s)&&isFinite(x.e)&&x.e>x.s?{s:x.s,e:x.e}:null)}}catch(er){console.error(er)}
       /* 오른쪽 = 원곡에서 만든 리듬악보: 왼쪽 줄이 원곡에 놓인 바로 그 구간의 원곡 코드 · 받아 적은 가사 (숫자는 달라도 진행 · 타이밍은 같은 자리)
          왼쪽 줄이 없는 원곡 구간(반 마디 넘게)은 [전주] · [간주] · [후주] 묶음으로 */
       buildRight=()=>{const Rs=CE.rhy,k=Rs.k||2,tot=CE.song.bars*16,D=CE.D;
