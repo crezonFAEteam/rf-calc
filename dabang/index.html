@@ -1355,7 +1355,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-28 18:30';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-28 18:37';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4025,7 +4025,7 @@ function edMediaSub(m,lk){   /* 매체(링크 · 음원)에서 분석해 생긴 
     (sj?`<div class="ed-sub"><b>리듬악보 - 분석 -</b><div class="ed-subf"><span class="mt">${esc(sj.made||'')}</span><button class="ghost sm" data-edadd="jj" data-edi="3" title="음원 분석만으로 만든 리듬악보">📄 보기</button></div></div>`:'')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-edvt]');if(!b||!ED.song)return;setTab('song');if(SG.hqTitle!==ED.song)await sgOpenKey('p:'+ED.song+'/출력/음원분석');setTimeout(()=>{const c=document.querySelector('[data-sgvsel]');if(c&&[...c.options].some(o=>o.value==='vtab')){c.value='vtab';c.dispatchEvent(new Event('change',{bubbles:true}))}},300)});   /* TAB영상 보기 → 곡연습 영상 TAB */
 function edJjRows(m,xs,files){   /* 리듬악보 = 잔잔 (넣은 TXT) · 분석 (음원에서 만든 것) · 종합 (둘을 합친 곡연습 악보, 자동 저장) — 이름 + 날짜 */
-  const sj=(m.analysis||[]).find(x=>/song\.json$/.test(x.file)),zg=(m.final||[]).find(g=>g.folder==='기타반주보정'),zt=zg&&(zg.files||[]).find(f=>/리듬악보\.txt$/.test(f.name));
+  const sj=(m.analysis||[]).find(x=>/song\.json$/.test(x.file)),zg=(m.final||[]).find(g=>g.folder==='기타반주보정'),zt=zg&&((zg.files||[]).find(f=>f.name==='리듬악보 - 종합.txt')||(zg.files||[]).find(f=>f.name==='리듬악보.txt'));
   return `<div class="ed-sub"><div class="ed-subf">${xs.length?files:'<span class="nm">리듬악보 - 잔잔 -</span><span class="ed-none">없음 (TXT 추가 · 붙여넣기 · 잔잔으로 넣음)</span>'}${xs.length>=2?'<button class="ghost sm" data-edadd="jj" data-edi="5" title="잔잔 파일 두 개를 글자 그대로 나란히">⇄ 파일 비교</button>':''}</div></div>`+
     `<div class="ed-sub"><div class="ed-subf"><span class="nm">리듬악보 - 종합 -</span>${zt?`<span class="mt">${esc(zt.made||'')} 자동 저장</span>`:'<span class="ed-none">없음</span>'}${sj&&xs.length?'<button class="ghost sm" data-edadd="jj" data-edi="4" title="왼쪽 종합 · 오른쪽 분석 또는 잔잔">⚖ 비교</button>':''}</div></div>`}
 const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · 영상 · 링크 &gt; 기타타브 &gt; 기타악보)<br>
@@ -4129,7 +4129,7 @@ function edSum(m){   /* 한눈에: 입력 7종 · 출력 폴더 상태 */
 async function edAutoBk(song){   /* 곡연습 악보(반주보정 · 리듬악보) 자동 저장: 분석이 있으면 — 아직 없거나 · 분석이 더 새롭거나 · 리듬악보(잔잔 · TXT)를 넣고 빼거나 바꿨을 때 (편집 화면 없이) */
   const m=ED.list;if(!m||ED.song!==song||m.title!==song||ED.busy[song])return;ED.autoBk=ED.autoBk||{};
   const ins=(m.inputs||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file||'')),jj=ins.length>0,bkf=((m.final||[]).find(g=>g.folder==='기타반주보정')||{}).files||[],an=(m.analysis||[]).find(x=>/song\.json$/.test(x.file||''));
-  if(!an)return;const bm=(bkf.find(x=>/반주보정\.json$/.test(x.file||''))||{}).made||'',am=an.made||'',sig='v2|'+am+'|'+ins.map(x=>x.file+':'+(x.size||'')).sort().join('/'),key=song+'|'+sig;
+  if(!an)return;const bm=(bkf.find(x=>/반주보정\.json$/.test(x.file||''))||{}).made||'',am=an.made||'',sig='v3|'+am+'|'+ins.map(x=>x.file+':'+(x.size||'')).sort().join('/'),key=song+'|'+sig;
   let SIG={};try{SIG=JSON.parse(store.get('chordcalc-bksig')||'{}')||{}}catch(er){}
   const newer=(am&&bm&&am>bm)||ins.some(x=>x.added&&bm&&x.added>bm),need=!bkf.length||newer||SIG[song]!==sig;   /* v2 = 2절 채우기 — 판이 바뀌면 곡마다 한 번 자동으로 다시 저장 */
   if(!need){if(SIG[song]!==sig){SIG[song]=sig;store.set('chordcalc-bksig',JSON.stringify(SIG))}return}
@@ -4558,6 +4558,10 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
   });
 }
 /* 📄 분석 악보: 원곡 분석(링크 · 음원)으로 만든 리듬악보를 글로 보기 (코드 · 받아 적은 가사 · 박자 숫자) — 보기 · 복사만, 저장 안 함 */
+function ceAutoTxt(){   /* 리듬악보 - 분석 -: 음원에서 읽은 코드 · 받아 적은 가사만으로 (잔잔으로 고친 것 말고) */
+  let R=null;const D0=CE.D,LY0=CE.song&&CE.song.lyrics;try{if(D0)CE.D=D0.map(x=>({...x,name:x.audio||x.name}));if(CE.song&&CE.ww&&CE.ww.length)CE.song.lyrics=CE.ww;R=ceRhyGen(false)}catch(er){console.error(er)}finally{CE.D=D0;if(CE.song)CE.song.lyrics=LY0}
+  const txt=R&&R.lines.length?R.lines.map(L=>{const cs=L.chords,nm=c=>String(Math.max(1,Math.round(c.len))),nn=c=>{try{return chAlias(c.n)}catch(er){return c.n}},w=cs.map(c=>Math.max(nn(c).length,nm(c).length)+2);let cl='',nl='';cs.forEach((c,q)=>{cl+=nn(c).padEnd(w[q]);nl+=nm(c).padEnd(w[q])});return [cl.replace(/\s+$/,''),L.ly||'[연주]',nl.replace(/\s+$/,'')].join('\n')}).join('\n\n')+'\n':'';
+  return {R,txt}}
 function edAutoView(song,has){
   return new Promise(res=>{const box=sgEl('edPick');let TXT='';box.hidden=false;
     const bar=(x)=>`<div class="pk-bar" style="justify-content:flex-end">${x?`<button class="ghost sm" data-av="cp">📋 복사</button>${has?`<button class="ghost sm" data-av="cmp" title="넣어 둔 리듬악보(잔잔 등)와 나란히 비교">⚖ 잔잔과 비교</button>`:`<button class="ghost sm" data-av="put" title="이 원음 악보를 붙여넣기 창에 넣어 고친 뒤 잔잔 자리(리듬악보 TXT)로 저장">✎ 분석 악보를 잔잔으로 넣기</button>`}`:''}<button class="ghost sm" data-av="x">닫기</button></div>`;
@@ -4566,8 +4570,8 @@ function edAutoView(song,has){
     box.onclick=async e=>{const t=e.target.closest('[data-av]');if(!t)return;const a=t.dataset.av;if(a==='x')return done(false);if(a==='cmp')return done('cmp');if(a==='put')return done({put:TXT});
       if(a==='cp'){try{await navigator.clipboard.writeText(TXT);vnToast('복사했습니다',1200)}catch(er){vnToast('복사하지 못했습니다',1500)}}};
     const say=m=>{const x=box.querySelector('#avSay');if(x)x.innerHTML=m};
-    const show=()=>{let R=null;const D0=CE.D,LY0=CE.song&&CE.song.lyrics;try{if(D0)CE.D=D0.map(x=>({...x,name:x.audio||x.name}));if(CE.song&&CE.ww&&CE.ww.length)CE.song.lyrics=CE.ww;R=ceRhyGen(false)}catch(er){console.error(er)}finally{CE.D=D0;if(CE.song)CE.song.lyrics=LY0}   /* 순수 원음: 음원에서 읽은 코드 · 받아 적은 가사 (잔잔으로 고친 것 말고) */if(!R||!R.lines.length){say('원곡 분석으로 만든 악보가 없습니다 — 먼저 분석하세요.');return}
-      TXT=R.lines.map(L=>{const cs=L.chords,nm=c=>String(Math.max(1,Math.round(c.len))),nn=c=>{try{return chAlias(c.n)}catch(er){return c.n}},w=cs.map(c=>Math.max(nn(c).length,nm(c).length)+2);let cl='',nl='';cs.forEach((c,q)=>{cl+=nn(c).padEnd(w[q]);nl+=nm(c).padEnd(w[q])});return [cl.replace(/\s+$/,''),L.ly||'[연주]',nl.replace(/\s+$/,'')].join('\n')}).join('\n\n')+'\n';
+    const show=()=>{const A=ceAutoTxt(),R=A.R;if(!R||!R.lines.length){say('원곡 분석으로 만든 악보가 없습니다 — 먼저 분석하세요.');return}
+      TXT=A.txt;
       const sec=CE.song&&CE.song.tempo?` · 빠르기 ${Math.round(CE.song.tempo)}`:'';
       box.innerHTML=`<div class="av"><b>${esc(song)} — 📄 분석 악보</b><p class="pk-sum">원곡에서 읽은 코드 · 가사 · 박자 숫자 (${R.lines.length}줄${sec})${has?'':' · 넣어 둔 잔잔 없음'}</p><pre class="av-pre">${esc(TXT)}</pre>${bar(true)}</div>`};
     ceOpen(song,false,{quiet:true,say:m=>say(m),done:show}).then(ok=>{if(ok===false)say('원곡 분석 결과를 읽지 못했습니다 — 먼저 분석하세요.')}).catch(er=>say('읽지 못했습니다: '+esc(er.message||er)))});
@@ -5663,7 +5667,8 @@ async function ceSave(markDone){
   const post=(name,body)=>fetch(SG_HELPER+'/song-file?'+new URLSearchParams({song:CE.title,kind:'out',name}),{method:'POST',body:JSON.stringify(body,null,1)});
   const chords=D.map(x=>({s:x.s,name:x.name}));
   await post('반주보정.json',rec);
-  if(CE.rhy)await fetch(SG_HELPER+'/song-file?'+new URLSearchParams({song:CE.title,kind:'out',name:'리듬악보.txt'}),{method:'POST',body:'\ufeff'+ceRhyText()});   /* 완성 리듬악보 (전주 · 간주 · 후주 · 하모니카 포함) */
+  if(CE.rhy){const put=name=>fetch(SG_HELPER+'/song-file?'+new URLSearchParams({song:CE.title,kind:'out',name}),{method:'POST',body:'\ufeff'+ceRhyText()});const r=await put('리듬악보 - 종합.txt').catch(()=>null);if(!r||!r.ok)await put('리듬악보.txt')}   /* 리듬악보 - 종합 - (예전 도우미는 리듬악보.txt) */
+  try{const A=ceAutoTxt();if(A.txt)await fetch(SG_HELPER+'/song-file?'+new URLSearchParams({song:CE.title,kind:'out',name:'리듬악보 - 분석.txt'}),{method:'POST',body:'\ufeff'+A.txt})}catch(er){}   /* 리듬악보 - 분석 - 도 파일로 */   /* 완성 리듬악보 (전주 · 간주 · 후주 · 하모니카 포함) */
   await post('보정코드.json',{kind:'saygita-chordfix',version:1,from:CE.srcs.map(S=>S.file).join(' · '),made:rec.made,chords,
     changes:D.filter(x=>x.name!==x.audio).map(x=>({s:x.s,from:x.audio,to:x.name,kind:x.k,pick:x.pick}))});
   const d=new Date();CE.savedAt=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');CE.fresh=false;
