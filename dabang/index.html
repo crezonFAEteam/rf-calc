@@ -838,6 +838,12 @@ body.sg-fsb{overflow:hidden}
 #sgTab .rz-t.sg-lp .rz-c{color:#d6b8ff!important}
 #sgTab .ch.sg-lp{color:#d6b8ff!important;background:rgba(150,90,255,.35);border-radius:4px}
 #sgTab .ly.sg-lp i{color:#d6b8ff}
+#sgPrint{position:absolute;left:-20000px;top:0;background:#fff;color:#000;font-family:inherit}
+#sgPrint h1{font-size:17px;margin:0 0 2px}#sgPrint .pm{font-size:11px;margin:0 0 6px;color:#444}#sgPrint h2{font-size:13px;margin:10px 0 4px;padding-bottom:2px;border-bottom:1.5px solid #888}
+#sgPrint .p-fu{display:flex;flex-wrap:wrap;gap:4px 6px}#sgPrint .p-c{width:64px;text-align:center;font-size:12px;font-weight:800}#sgPrint .p-c svg{width:100%;height:auto;display:block}
+#sgPrint button,#sgPrint .rz-fsbar,#sgPrint .cs-pill,#sgPrint .tf-tick,#sgPrint .tfg-hd{display:none!important}#sgPrint .tfj-bxs{display:none!important}#sgPrint .tf-cur{margin:2px 0 0!important}#sgPrint .tfc-nm{font-size:11px!important;line-height:1.2}#sgPrint .tfc-nm small{font-size:9px!important}#sgPrint .tfb-tab{padding:2px 3px!important}#sgPrint .p-rz>:not(h2){zoom:.72}#sgPrint .tfb{break-inside:avoid}#sgPrint .tfb-ly{font-size:9px!important}
+#sgPrint,#sgPrint *{color:#000!important;background-color:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#bbb!important}
+@media print{@page{size:A4;margin:10mm}html,body{background:#fff!important}body>*:not(#sgPrint){display:none!important}#sgPrint{position:static;left:auto}}
 </style>
 </head>
 <body>
@@ -1047,7 +1053,7 @@ body.sg-fsb{overflow:hidden}
         <button id="edOpenDir" class="ghost sm" title="이 곡 폴더를 탐색기로 열기">📂 폴더</button>
         <button id="edRename" class="ghost sm" title="곡 이름(폴더 이름) 바꾸기">✏ 이름</button>
         <button id="edRemove" class="ghost sm" title="이 곡을 목록에서 지우기 (songAnalyze\_지운 곡 으로 옮김)">🗑 지우기</button>
-        <button id="edReload" class="ghost sm" title="폴더 다시 읽기">새로고침</button><button class="ghost sm" data-edtab="sh" title="설정 — 공유폴더 · 다른 기기 접속 · 도우미 새로 시작 · 다시 설치">⚙</button>
+        <button id="edReload" class="ghost sm" title="폴더 다시 읽기">새로고침</button><button class="ghost sm" data-sgpdf="1" title="이 곡의 운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로 (인쇄 창에서 PDF로 저장)">🖨 PDF</button><button class="ghost sm" data-edtab="sh" title="설정 — 공유폴더 · 다른 기기 접속 · 도우미 새로 시작 · 다시 설치">⚙</button>
       </div>
       <div class="chips ed-tabs" id="edBack" hidden><button class="chip" data-edtab="in">← 입력으로</button></div>
       <div id="edOff" class="ed-off" hidden></div>
@@ -1355,7 +1361,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 11:09';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 11:48';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6250,6 +6256,24 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
   el.innerHTML=`<div class="tabttl" style="cursor:default">📜 리듬악보 <span class="chips" style="display:inline-flex;margin-left:8px"><button class="chip" data-sgrz="flow" data-m="rhythm" aria-pressed="false">흐름 보기</button><button class="chip" data-sgrz="box" data-m="rhythm" aria-pressed="true">묶음 보기</button></span> — ${esc(R.file||'')}${(SG.kc.t||SG.kc.c)?' (조옮김 · 카포는 이 보기에 적용되지 않음)':''}</div><div class="ce-rtxs ce-rsheet sg-rhy">`+
     R.blocks.map((b,i)=>`<div class="ce-rtx${b.gen?' gen':''}" data-sgrb="${i}" data-s="${b.s}" data-e="${b.e}"><pre style="font-size:${(13*VN_RZ[(VN.rz||9)-1]).toFixed(1)}px">${b.pre}</pre></div>`).join('')+'</div>';
 }
+function sgPdf(){   /* 🖨 PDF: 운지 → 리듬악보 → 영상 TAB 을 A4 두 쪽 안팎으로 (인쇄 창에서 'PDF로 저장') */
+  const s=SG.song;if(!s)return;document.getElementById('sgPrint')?.remove();const v0=SG.view,T=sgEl('sgTab'),PW=718,PH=1040*2;
+  const box=document.createElement('div');box.id='sgPrint';document.body.appendChild(box);
+  const ttl=sgNm(s.title,s.folder,s.source).replace(SG_NK,''),L=fuList()||[];
+  box.innerHTML=`<h1>${esc(ttl)}</h1><p class="pm">${SG.kc.c?'카포 '+SG.kc.c+' · ':''}${SG.kc.t?'조옮김 '+(SG.kc.t>0?'+':'')+SG.kc.t+' · ':''}${s.tempo?'약 '+Math.round(s.tempo)+' BPM · ':''}${new Date().toLocaleDateString()}</p>`+
+    (L.length?`<h2>운지</h2><div class="p-fu">${L.map(o=>`<div class="p-c">${esc(o.n)}${o.v?chordBox(o.v):''}</div>`).join('')}</div>`:'')+'<div class="p-rz"></div><div class="p-vt"></div>';
+  const rz=box.querySelector('.p-rz'),vt=box.querySelector('.p-vt'),hasVt=!!(s.parts&&s.parts.vtab);
+  const build=w=>{box.style.width=w+'px';
+    try{SG.view='rhythm';sgRhyFlow();rz.innerHTML='<h2>리듬악보</h2>'+T.innerHTML}catch(e){rz.innerHTML=''}
+    if(hasVt){try{vt.innerHTML='<h2>영상 TAB</h2><div class="p-vtb"></div>';const b=vt.querySelector('.p-vtb');const nb=VN.blk;VN.blk=4;try{b.innerHTML=tabGridHTML(sgLick('vtab'),'p',-1,b)}finally{VN.blk=nb}const cs=[...b.querySelectorAll('.tfb')];for(let i=cs.length-1;i>0;i--){const t=cs[i].querySelector('.tf-cur');if(t&&/\d/.test(t.textContent))break;cs[i].remove()}try{tflFit(b)}catch(e){}}catch(e){vt.innerHTML=''}}
+    box.querySelectorAll('.on,.cur,.now').forEach(x=>x.classList.remove('on','cur','now'))};
+  build(PW);   /* A4 폭 그대로 · 영상 TAB 은 한 줄에 4마디 · 박 숫자 줄 빼고 */
+  SG.view=v0;try{sgRender()}catch(e){}
+  const t0=document.title;document.title=ttl;const done=()=>{document.title=t0;box.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print()}catch(e){done()}},50)}
+document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('[data-sgpdf]')))return;   /* 곡편집: PC 는 고른 곡 · 폰은 곡연습에서 연 곡 */
+  if(ED.song&&ED.list&&ED.list.title===ED.song&&!sgPhone()&&SG.hqTitle!==ED.song){try{vnToast('곡 여는 중…',1500);await sgOpenKey('p:'+ED.song+'/출력/음원분석')}catch(er){}}
+  if(!SG.song){alert('곡연습에서 곡을 먼저 여세요');return}sgPdf()});
 function sgYtId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:null}
 function sgYtSrc(){const L=(SG.song&&SG.song.links)||[],a=L.find(x=>x.k==='링크음원'&&sgYtId(x.u));return a?sgYtId(a.u):null}   /* 음원을 받은 그 영상만 (시간이 같음) */
 const YT_={};
