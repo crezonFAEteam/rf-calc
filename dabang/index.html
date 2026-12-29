@@ -841,7 +841,7 @@ body.sg-fsb{overflow:hidden}
 #sgPrint{position:absolute;left:-20000px;top:0;background:#fff;color:#000;font-family:inherit}
 #sgPrint h1{font-size:17px;margin:0 0 2px}#sgPrint .pm{font-size:11px;margin:0 0 6px;color:#444}#sgPrint h2{font-size:13px;margin:10px 0 4px;padding-bottom:2px;border-bottom:1.5px solid #888}
 #sgPrint .p-fu{display:flex;flex-wrap:wrap;gap:4px 6px}#sgPrint .p-c{width:64px;text-align:center;font-size:12px;font-weight:800}#sgPrint .p-c svg{width:100%;height:auto;display:block}
-#sgPrint .rz-hp,#sgPrint button,#sgPrint .rz-fsbar,#sgPrint .cs-pill,#sgPrint .tf-tick,#sgPrint .tfg-hd{display:none!important}#sgPrint .tfj-bxs{display:none!important}#sgPrint .tf-cur{margin:2px 0 0!important}#sgPrint .tfc-nm{font-size:11px!important;line-height:1.2}#sgPrint .tfc-nm small{font-size:9px!important}#sgPrint .tfb-tab{padding:2px 3px!important}#sgPrint .pl{font-size:10px;margin:0;color:#333;word-break:break-all}#sgPrint .p-pg{width:794px;box-sizing:border-box;padding:22px 22px 0}#sgPrint .p-pg2{break-before:page}#sgPrint .p-in{width:750px}#sgPrint .tf-cur{line-height:1.08!important;padding-top:0!important}#sgPrint .tfb{gap:0!important}#sgPrint .tfb-ly{line-height:1.1!important;margin-top:0!important}#sgPrint .tfb{break-inside:avoid}#sgPrint .tfb-ly{font-size:9px!important}
+#sgPrint .rz-hp,#sgPrint button,#sgPrint .rz-fsbar,#sgPrint .cs-pill,#sgPrint .tf-tick,#sgPrint .tfg-hd{display:none!important}#sgPrint .tfj-bxs{display:none!important}#sgPrint .tf-cur{margin:2px 0 0!important}#sgPrint .tfc-nm{font-size:11px!important;line-height:1.2}#sgPrint .tfc-nm small{font-size:9px!important}#sgPrint .tfb-tab{padding:2px 3px!important}#sgPrint .pl{font-size:10px;margin:0;color:#333;word-break:break-all}#sgPrint .p-pg{width:794px;box-sizing:border-box;padding:22px 22px 0}#sgPrint .p-pg2{break-before:page}#sgPrint .p-in{width:750px}#sgPrint .tf-cur{line-height:1.08!important;padding-top:0!important}#sgPrint .tfb{gap:0!important}#sgPrint .tfb-ly{line-height:1.1!important;margin-top:0!important}#sgPrint.c1 .tf-cur{line-height:1!important}#sgPrint.c1 .tfb-ly{font-size:8px!important;line-height:1.05!important}#sgPrint.c1 .tfc-nm{font-size:10px!important;line-height:1.1}#sgPrint.c2 .tf-cur{line-height:.9!important}#sgPrint.c2 .tfb-ly{font-size:7.5px!important;line-height:1!important}#sgPrint.c2 .tfb-tab{padding:1px 2px!important}#sgPrint .tfb{break-inside:avoid}#sgPrint .tfb-ly{font-size:9px!important}
 #sgPrint,#sgPrint *{color:#000!important;background-color:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:#bbb!important}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important}body>*:not(#sgPrint){display:none!important}#sgPrint{position:static;left:auto}}
 </style>
@@ -1361,7 +1361,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 13:14';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 13:20';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4047,14 +4047,15 @@ const ED_EMPTY={title:'',inputs:[],analysis:[],final:[{folder:'기타반주보�
 /* 📱 폰 곡편집 (PC 없이): 이 폰에서 간이 분석한 곡 — 리듬악보 넣기(붙여넣기 · 🎼 잔잔 · TXT) · ⚖ 원곡과 비교 · 곡연습 */
 async function edPhone(){const box=sgEl('edUpdBox');sgEl('p-edit').classList.add('ed-phone');   /* 폰: PC 용 곡 고르기 · 입력 칸은 숨김 */const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
   box.innerHTML=`<div class="ed-ph"><b>📱 폰 곡편집 (PC 없이)</b>
-    <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button></div>
-    ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="orig" data-k="${esc(x.key)}" title="처음 넣은 리듬악보 ↔ 고쳐 저장한 리듬악보">⇄ 원본과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button><button class="ghost sm" data-edph="del" data-k="${esc(x.key)}" data-t="${esc(x.title)}" title="이 폰에서 곡 지우기">🗑 삭제</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
+    <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button>${SG.song?`<button class="ghost sm" data-sgpdf="1" title="곡연습에서 연 곡의 운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로">🖨 PDF · ${esc(sgNm(SG.song.title,SG.song.folder,SG.song.source).replace(SG_NK,''))}</button>`:''}</div>
+    ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="orig" data-k="${esc(x.key)}" title="처음 넣은 리듬악보 ↔ 고쳐 저장한 리듬악보">⇄ 원본과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button><button class="ghost sm" data-edph="pdf" data-k="${esc(x.key)}" title="운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로">🖨 PDF</button><button class="ghost sm" data-edph="del" data-k="${esc(x.key)}" data-t="${esc(x.title)}" title="이 폰에서 곡 지우기">🗑 삭제</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
     <p class="mt" style="margin-top:6px">곡 분석(트랙 · 가사 · TAB) · PC 곡 목록 · 링크 분석은 PC 분석 도우미가 필요합니다.</p></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-edph]');if(!b)return;const a=b.dataset.edph;
   if(a==='new'){sgEl('sgFileIn').click();document.querySelector('[data-tab="song"]')?.click();return}
   if(a==='del'){if(!confirm(`'${b.dataset.t}' 을(를) 이 폰에서 지울까요?\n(분석 결과 · 넣은 리듬악보 · 맞춘 자리가 모두 지워집니다)`))return;const k=b.dataset.k;try{await sgDBdel(k);const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.key!==k);await sgDB.set('songIndex',idx);sgListFill()}catch(er){alert('지우지 못했습니다: '+(er.message||er))}edPhone();vnToast('지웠습니다',1200);return}
   try{await sgOpenKey('d:'+b.dataset.k)}catch(er){alert('곡을 열지 못했습니다: '+(er.message||er));return}
   if(a==='play'){document.querySelector('[data-tab="song"]')?.click();return}
+  if(a==='pdf'){sgPdf();return}
   if(a==='rhy'){sgRhyIn();return}
   if(a==='orig'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}if(!q.rhyTxt0||q.rhyTxt0===q.rhyTxt){alert('아직 고쳐 저장한 것이 없습니다 — 원본 그대로입니다.');return}edRhyFileDiff(q.title,{s:q,f:{'원본 (처음 넣은 것)':q.rhyTxt0,'수정본 (지금 쓰는 것)':q.rhyTxt}});return}
   if(a==='cmp'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt})}});
@@ -6271,7 +6272,7 @@ function sgPdf(){   /* 🖨 PDF: 운지 → 리듬악보 → 영상 TAB 을 A4 �
     const cs=[...b.querySelectorAll('.tfb')];for(let i=cs.length-1;i>0;i--){const t=cs[i].querySelector('.tf-cur');if(t&&/\d/.test(t.textContent))break;cs[i].remove()}};   /* 끝의 빈 마디 빼기 */
   /* 1쪽: 운지 + 리듬악보를 넘치지 않는 가장 큰 글자로 · 2쪽: 영상 TAB 을 한 쪽에 (한 줄 8마디부터, 넘치면 마디 수를 늘림) */
   if(rzEl)for(let z=1.3;z>=0.5;z-=0.03){rzEl.style.setProperty('--sgz',z,'important');rzEl.style.setProperty('--sgs',z,'important');if(P[0].scrollHeight<=AV)break}
-  if(b)for(const n of [8,9,10,11,12,14,16,18,20,24]){tabN(n);try{tflFit(b)}catch(e){}if(P[1].scrollHeight<=AV)break}
+  if(b)for(const [n,c] of [[8,0],[8,1],[8,2],[9,2],[10,2],[11,2],[12,2],[14,2],[16,2],[18,2],[20,2],[24,2]]){box.classList.toggle('c1',c===1);box.classList.toggle('c2',c===2);tabN(n);try{tflFit(b)}catch(e){}if(P[1].scrollHeight<=AV)break}   /* 8마디 그대로 칸 세로부터 줄이고, 그래도 넘칠 때만 마디 수를 늘림 */
   SG.view=v0;try{sgRender()}catch(e){}
   const t0=document.title;document.title=ttl;const done=()=>{document.title=t0;box.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch(e){done()}},50)}
