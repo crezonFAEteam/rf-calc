@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 15:13';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 16:07';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6259,13 +6259,22 @@ function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없
   el.innerHTML=`<div class="tabttl" style="cursor:default">📜 리듬악보 <span class="chips" style="display:inline-flex;margin-left:8px"><button class="chip" data-sgrz="flow" data-m="rhythm" aria-pressed="false">흐름 보기</button><button class="chip" data-sgrz="box" data-m="rhythm" aria-pressed="true">묶음 보기</button></span> — ${esc(R.file||'')}${(SG.kc.t||SG.kc.c)?' (조옮김 · 카포는 이 보기에 적용되지 않음)':''}</div><div class="ce-rtxs ce-rsheet sg-rhy">`+
     R.blocks.map((b,i)=>`<div class="ce-rtx${b.gen?' gen':''}" data-sgrb="${i}" data-s="${b.s}" data-e="${b.e}"><pre style="font-size:${(13*VN_RZ[(VN.rz||9)-1]).toFixed(1)}px">${b.pre}</pre></div>`).join('')+'</div>';
 }
+function sgPdfFb(K){   /* PDF 애드립 지판: 손 모양 키(카포 반영)의 장조 7음을 도수(1~7)로 · 펜타토닉(1 2 3 5 6) 진하게 · 4 · 7 흐리게 · 1 = 주황 */
+  const OP=[4,11,7,2,9,4],SC=[0,2,4,5,7,9,11],NF=15,X0=30,FW=44,SY=17,Y0=12,W=X0+FW*NF+8,H=Y0+SY*5+30;let g='';
+  for(let i=0;i<6;i++)g+=`<line x1="${X0}" y1="${Y0+i*SY}" x2="${X0+FW*NF}" y2="${Y0+i*SY}" stroke="#999" stroke-width="${0.8+i*0.25}"/>`;
+  for(let fr=0;fr<=NF;fr++)g+=`<line x1="${X0+fr*FW}" y1="${Y0}" x2="${X0+fr*FW}" y2="${Y0+SY*5}" stroke="${fr?'#aaa':'#333'}" stroke-width="${fr?1:3}"/>`;
+  [3,5,7,9,12,15].forEach(fr=>{g+=`<text x="${X0+(fr-0.5)*FW}" y="${Y0+SY*5+22}" font-size="11" text-anchor="middle" fill="#777">${fr}</text>`});
+  for(let i=0;i<6;i++)for(let fr=0;fr<=NF;fr++){const d=SC.indexOf(mod(OP[i]+fr-K));if(d<0)continue;const n=d+1,pe=n!==4&&n!==7,x=fr?X0+(fr-0.5)*FW:X0-14,y=Y0+i*SY;
+    g+=n===1?`<circle cx="${x}" cy="${y}" r="7.5" fill="#f0a63a" stroke="#000" stroke-width="1"/>`:pe?`<circle cx="${x}" cy="${y}" r="7.5" fill="#fff" stroke="#000" stroke-width="1"/>`:'';
+    g+=`<text x="${x}" y="${y+3.6}" font-size="${pe?10.5:9.5}" font-weight="${pe?800:400}" text-anchor="middle" fill="${pe?'#000':'#aaa'}">${n}</text>`}
+  return `<h2>애드립 지판 <small style="font-weight:400;font-size:11px">${nn(K)} 모양 · 진한 숫자 = 펜타토닉 (아무 음이나 써도 잘 어울림) · 흐린 4 · 7 = 지나가는 음 · 1 = 근음</small></h2><svg class="p-fb" viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`}
 function sgPdf(){   /* 🖨 PDF: 운지 → 리듬악보 → 영상 TAB 을 A4 두 쪽 안팎으로 (인쇄 창에서 'PDF로 저장') */
   const s=SG.song;if(!s)return;document.getElementById('sgPrint')?.remove();const v0=SG.view,T=sgEl('sgTab'),AV=1122-22-28,hasVt=!!(s.parts&&s.parts.vtab);
   const box=document.createElement('div');box.id='sgPrint';document.body.appendChild(box);
   const ttl=sgNm(s.title,s.folder,s.source).replace(SG_NK,''),L=fuList()||[];
   let k0=0;try{k0=sgKey0()}catch(e){}const TT=SG.kc.t||0,cp=SG.kc.c||0,lk=(s.links||[]).filter(x=>x&&/^https?:/.test(x.u||''));
   box.innerHTML=`<div class="p-pg"><div class="p-in"><h1>${esc(ttl)}</h1><p class="pm">원키 <b>${nn(k0)}</b> · 조정키 <b>${nn(mod(k0+TT))}</b>${TT?' ('+(TT>0?'+':'')+TT+')':''} · 카포 <b>${cp}</b>${cp?' ('+nn(mod(k0+TT-cp))+' 모양)':''}${s.tempo?' · 약 '+Math.round(s.tempo)+' BPM':''} · ${new Date().toLocaleDateString()}</p>${lk.map(x=>`<p class="pl">${esc(x.k||'링크')}: ${esc(x.u)}</p>`).join('')}`+
-    (L.length?`<h2>운지</h2><div class="p-fu">${L.map(o=>`<div class="p-c">${esc(o.n)}${o.v?chordBox(o.v):''}</div>`).join('')}</div>`:'')+'<div class="p-rz"></div></div></div>'+(hasVt?'<div class="p-pg p-pg2"><div class="p-in"><div class="p-vt"></div></div></div>':'');
+    (L.length?`<h2>운지</h2><div class="p-fu">${L.map(o=>`<div class="p-c">${esc(o.n)}${o.v?chordBox(o.v):''}</div>`).join('')}</div>`:'')+sgPdfFb(mod(k0+TT-cp))+'<div class="p-rz"></div></div></div>'+(hasVt?'<div class="p-pg p-pg2"><div class="p-in"><div class="p-vt"></div></div></div>':'');
   const P=box.querySelectorAll('.p-in'),rz=box.querySelector('.p-rz'),vt=box.querySelector('.p-vt');
   try{SG.view='rhythm';sgRhyFlow();rz.innerHTML='<h2>리듬악보</h2>'+T.innerHTML}catch(e){rz.innerHTML=''}
   box.querySelectorAll('.on,.cur,.now').forEach(x=>x.classList.remove('on','cur','now'));const rzEl=rz.querySelector('.rz');
