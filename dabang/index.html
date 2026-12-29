@@ -1361,7 +1361,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 14:13';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 14:21';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -2700,9 +2700,8 @@ function tabRender(lk,k,html,perIn,rg){
               const first=o0&&![...Array(Math.max(0,t-Math.max(o0.s,b*BAR))).keys()].some(k=>lk.stk[Math.max(o0.s,b*BAR)+k]);   /* 코드 바뀌고 첫 스트로크 = 운지 숫자 */
               const ri=v?v.findIndex(f=>f>=0):0,rb=ri<0?5:5-ri;
               if(first&&v&&(o0.s>b*BAR||lk.segs.some((x,n)=>x.start===o0.s&&!(n&&chName(lk.segs[n-1].c)===o0.name)))){const qi=SV.indexOf(o0),col=qi>0?TFJ_COL[(qi-1)%TFJ_COL.length]:'';for(let i=0;i<6;i++)if(v[i]>=0&&cells[5-i][x]==='-'){const tx=String(v[i]);for(let q=0;q<tx.length;q++)cells[5-i][x+q]=tx[q];marks[5-i][x]={len:tx.length,id:null,col}}}
-              else{const up=lk.stk[t]==='U',r0=up?0:1,re=up?Math.min(rb,2):rb;   /* 다운: 2번 줄~근음 줄 · 업: 1~3번 줄 — 그 줄의 운지 숫자 (옆 숫자와 붙으면 비움) · 1번 줄은 업만 · 안 치는 줄은 비움 */
-                const fr=(row,n)=>{for(let q=-1;q<=n;q++){const c=cells[row][x+q]||'';if(q>=0&&q<n?c!=='-':/\d/.test(c))return false}return true},put=(row,f)=>{const qi=SV.indexOf(o0),col=qi>0?TFJ_COL[(qi-1)%TFJ_COL.length]:'',tx=String(f);for(let q=0;q<tx.length;q++)cells[row][x+q]=tx[q];marks[row][x]={len:tx.length,id:null,col}};
-                for(let r=r0;r<=re;r++){if(cells[r][x]!=='-')continue;const fv=v?v[5-r]:-1;if(v&&fv<0)continue;if(v){if(fr(r,String(fv).length))put(r,fv)}else cells[r][x]='│'}}}
+              else{const up=lk.stk[t]==='U',fr=row=>cells[row][x]==='-'&&!/\d/.test(cells[row][x-1]||'')&&!/\d/.test(cells[row][x+1]||''),rn=v&&ri>=0&&!up&&fr(rb),u1=up&&v&&v[5]>=0&&fr(0),r0=up?(u1?1:0):1,re=up?Math.min(rb,2):rn?rb-1:rb;for(let r=r0;r<=re;r++)if(cells[r][x]==='-')cells[r][x]='│';   /* 다운: 2번 줄부터 근음 줄 위까지 선 + 근음 줄에 근음 숫자 (C = 5번 줄 3 · 1번 줄은 비움) · 업: 1번 줄에 1번 줄 숫자 + 2~3번 짧은 선 */
+                const put=(row,f)=>{const qi=SV.indexOf(o0),col=qi>0?TFJ_COL[(qi-1)%TFJ_COL.length]:'',tx=String(f);for(let q=0;q<tx.length;q++)if(cells[row][x+q]==='-')cells[row][x+q]=tx[q];marks[row][x]={len:tx.length,id:null,col}};if(rn)put(rb,v[ri]);if(u1)put(0,v[5])}}
             if(ts.length>1){const x2=j+1<ts.length?(ts[j+1]-b*BAR)*C+1:x;if(j+1<ts.length)for(let y=x;y<=x2;y++)bm[y]='▀';   /* 첫째 빔 = 박 안 전부 (8분) */
               const X=i=>(ts[i]-b*BAR)*C+1,D=i=>(i+1<ts.length?ts[i+1]:b*BAR+q+bt4)-ts[i];
               if(d===1){if(j+1<ts.length&&D(j+1)===1)for(let y=x;y<=x2;y++)b2[y]='▀';else if(!(j>0&&D(j-1)===1)){b2[x]='▀';if(C>1)b2[j>0?x-1:x+1]='▀'}}}})}   /* 둘째 빔: 16분끼리 잇고, 혼자인 16분은 짧게 */
