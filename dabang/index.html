@@ -1053,7 +1053,7 @@ body.sg-fsb{overflow:hidden}
         <button id="edOpenDir" class="ghost sm" title="이 곡 폴더를 탐색기로 열기">📂 폴더</button>
         <button id="edRename" class="ghost sm" title="곡 이름(폴더 이름) 바꾸기">✏ 이름</button>
         <button id="edRemove" class="ghost sm" title="이 곡을 목록에서 지우기 (songAnalyze\_지운 곡 으로 옮김)">🗑 지우기</button>
-        <button id="edReload" class="ghost sm" title="폴더 다시 읽기">새로고침</button><button class="ghost sm" data-sgpdf="1" title="이 곡의 운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로 (인쇄 창에서 PDF로 저장)">🖨 PDF</button><button class="ghost sm" data-edtab="sh" title="설정 — 공유폴더 · 다른 기기 접속 · 도우미 새로 시작 · 다시 설치">⚙</button>
+        <button id="edReload" class="ghost sm" title="폴더 다시 읽기">새로고침</button><button class="ghost sm" data-edtab="sh" title="설정 — 공유폴더 · 다른 기기 접속 · 도우미 새로 시작 · 다시 설치">⚙</button>
       </div>
       <div class="chips ed-tabs" id="edBack" hidden><button class="chip" data-edtab="in">← 입력으로</button></div>
       <div id="edOff" class="ed-off" hidden></div>
@@ -1091,6 +1091,7 @@ body.sg-fsb{overflow:hidden}
       <button id="sgOpen" class="ghost" title="휴대폰: saysay 의 곡 묶음 열기">📂 묶음</button>
       <button id="sgFileBtn" class="ghost" hidden title="폰에 있는 음원(mp3 · m4a …) · 영상(mp4 · mov …)을 골라 이 기기에서 바로 박자 · 코드 분석 — 영상은 소리만 (트랙 분리 · 가사 · TAB 은 PC 분석)">🎵 간이 분석</button>
       <button id="sgRecent" class="ghost sm" hidden>최근 곡</button>
+      <button id="sgPdfBtn" class="ghost sm" data-sgpdf="1" hidden title="이 곡의 운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로 (인쇄 창에서 'PDF로 저장')">🖨 PDF</button>
       <button id="sgUrl" class="ghost" hidden>🔗 링크로 분석</button>
       <button id="sgRec" class="ghost" hidden>🔴 탭 소리 녹음</button>
       <span id="sgRecT" class="sg-rect" hidden></span>
@@ -1361,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 14:21';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 14:28';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4048,15 +4049,14 @@ const ED_EMPTY={title:'',inputs:[],analysis:[],final:[{folder:'기타반주보�
 /* 📱 폰 곡편집 (PC 없이): 이 폰에서 간이 분석한 곡 — 리듬악보 넣기(붙여넣기 · 🎼 잔잔 · TXT) · ⚖ 원곡과 비교 · 곡연습 */
 async function edPhone(){const box=sgEl('edUpdBox');sgEl('p-edit').classList.add('ed-phone');   /* 폰: PC 용 곡 고르기 · 입력 칸은 숨김 */const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.quick&&!x.big).sort((a,b)=>(b.at||0)-(a.at||0));
   box.innerHTML=`<div class="ed-ph"><b>📱 폰 곡편집 (PC 없이)</b>
-    <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button>${SG.song?`<button class="ghost sm" data-sgpdf="1" title="곡연습에서 연 곡의 운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로">🖨 PDF · ${esc(sgNm(SG.song.title,SG.song.folder,SG.song.source).replace(SG_NK,''))}</button>`:''}</div>
-    ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="orig" data-k="${esc(x.key)}" title="처음 넣은 리듬악보 ↔ 고쳐 저장한 리듬악보">⇄ 원본과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button><button class="ghost sm" data-edph="pdf" data-k="${esc(x.key)}" title="운지 · 리듬악보 · 영상 TAB 을 A4 PDF 로">🖨 PDF</button><button class="ghost sm" data-edph="del" data-k="${esc(x.key)}" data-t="${esc(x.title)}" title="이 폰에서 곡 지우기">🗑 삭제</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
+    <div class="pk-bar"><button class="play sm" data-edph="new">🎵 음원 · 영상으로 새 곡 (간이 분석)</button></div>
+    ${idx.length?idx.map(x=>`<div class="ed-row"><div class="ed-k">${esc(x.title)}</div><div class="ed-files mt">${new Date(x.at||0).toLocaleDateString()}</div><div class="ed-act"><button class="ghost sm" data-edph="rhy" data-k="${esc(x.key)}">📜 리듬악보</button><button class="ghost sm" data-edph="cmp" data-k="${esc(x.key)}">⚖ 원곡과 비교</button><button class="ghost sm" data-edph="orig" data-k="${esc(x.key)}" title="처음 넣은 리듬악보 ↔ 고쳐 저장한 리듬악보">⇄ 원본과 비교</button><button class="ghost sm" data-edph="play" data-k="${esc(x.key)}">▶ 곡연습</button><button class="ghost sm" data-edph="del" data-k="${esc(x.key)}" data-t="${esc(x.title)}" title="이 폰에서 곡 지우기">🗑 삭제</button></div></div>`).join(''):'<p class="mt">아직 이 폰에서 간이 분석한 곡이 없습니다 — 위 단추로 음원을 열어 주세요.</p>'}
     <p class="mt" style="margin-top:6px">곡 분석(트랙 · 가사 · TAB) · PC 곡 목록 · 링크 분석은 PC 분석 도우미가 필요합니다.</p></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-edph]');if(!b)return;const a=b.dataset.edph;
   if(a==='new'){sgEl('sgFileIn').click();document.querySelector('[data-tab="song"]')?.click();return}
   if(a==='del'){if(!confirm(`'${b.dataset.t}' 을(를) 이 폰에서 지울까요?\n(분석 결과 · 넣은 리듬악보 · 맞춘 자리가 모두 지워집니다)`))return;const k=b.dataset.k;try{await sgDBdel(k);const idx=((await sgDB.get('songIndex'))||[]).filter(x=>x.key!==k);await sgDB.set('songIndex',idx);sgListFill()}catch(er){alert('지우지 못했습니다: '+(er.message||er))}edPhone();vnToast('지웠습니다',1200);return}
   try{await sgOpenKey('d:'+b.dataset.k)}catch(er){alert('곡을 열지 못했습니다: '+(er.message||er));return}
   if(a==='play'){document.querySelector('[data-tab="song"]')?.click();return}
-  if(a==='pdf'){sgPdf();return}
   if(a==='rhy'){sgRhyIn();return}
   if(a==='orig'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}if(!q.rhyTxt0||q.rhyTxt0===q.rhyTxt){alert('아직 고쳐 저장한 것이 없습니다 — 원본 그대로입니다.');return}edRhyFileDiff(q.title,{s:q,f:{'원본 (처음 넣은 것)':q.rhyTxt0,'수정본 (지금 쓰는 것)':q.rhyTxt}});return}
   if(a==='cmp'){const q=SG.song;if(!q||!q.rhyTxt){alert('먼저 [📜 리듬악보] 로 리듬악보를 넣어 주세요.');return}edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt})}});
@@ -5922,7 +5922,7 @@ function sgFix(song,fx){   /* 곡편집에서 악보 기준으로 고친 코드(
 }
 function sgRender(){
   setTimeout(()=>{try{sgSetSum();sgTopFold()}catch(e){}},0);
-  const s=SG.song;sgEl('sgMain').hidden=!s;sgEl('sgHelp').hidden=!!s;{const x=document.getElementById('sgCStrip');if(x)x.dataset.k=''}try{sgCStrip()}catch(e){}if(!s)return;
+  const s=SG.song;sgEl('sgMain').hidden=!s;{const pb=document.getElementById('sgPdfBtn');if(pb)pb.hidden=!s}sgEl('sgHelp').hidden=!!s;{const x=document.getElementById('sgCStrip');if(x)x.dataset.k=''}try{sgCStrip()}catch(e){}if(!s)return;
   try{sgLinksShow()}catch(e){}
   sgEl('sgTitle').textContent=sgNm(s.title,s.folder).replace(SG_NK,'');sgEl('sgTitle').title=s.title;try{sgListDate()}catch(er){}   /* '음원 - 405. ' 같은 파일 이름 앞부분은 빼고 */
   const chs=[...new Set(sgCh().map(c=>c.name))];
@@ -6277,9 +6277,8 @@ function sgPdf(){   /* 🖨 PDF: 운지 → 리듬악보 → 영상 TAB 을 A4 �
   SG.view=v0;try{sgRender()}catch(e){}
   const t0=document.title;document.title=ttl;const done=()=>{document.title=t0;box.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch(e){done()}},50)}
-document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('[data-sgpdf]')))return;   /* 곡편집: PC 는 고른 곡 · 폰은 곡연습에서 연 곡 */
-  if(ED.song&&ED.list&&ED.list.title===ED.song&&!sgPhone()&&SG.hqTitle!==ED.song){try{vnToast('곡 여는 중…',1500);await sgOpenKey('p:'+ED.song+'/출력/음원분석')}catch(er){}}
-  if(!SG.song){alert('곡연습에서 곡을 먼저 여세요');return}sgPdf()});
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-sgpdf]')))return;   /* 곡연습: 지금 연 곡 (PC · 폰) */
+  if(!SG.song){alert('곡을 먼저 여세요');return}sgPdf()});
 function sgYtId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:null}
 function sgYtSrc(){const L=(SG.song&&SG.song.links)||[],a=L.find(x=>x.k==='링크음원'&&sgYtId(x.u));return a?sgYtId(a.u):null}   /* 음원을 받은 그 영상만 (시간이 같음) */
 const YT_={};
