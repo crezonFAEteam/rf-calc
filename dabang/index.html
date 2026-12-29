@@ -1355,7 +1355,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 09:33';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 09:55';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -5062,9 +5062,9 @@ function ceRhyPlace(){
       for(const run of runs){let ra=run.a;while(ra>0&&!cov[ra-1])ra--;let rb=run.e;while(rb<NB&&!cov[rb])rb++;
         const LY=R.lines.map((L,i)=>i).filter(i=>R.lines[i].ly&&!R.lines[i].rep);
         for(let x=0;x<LY.length;x++){let tb=0;for(let y=x;y<LY.length;y++){if(y>x&&LY[y]!==LY[y-1]+1)break;tb+=lenB(R.lines[LY[y]]);if(tb>rb-ra)break;
-          for(let st=Math.max(ra,run.a-4);st<=Math.min(rb-tb,run.a+4);st++){let sm=0,nc=0,b0=st*16;
+          for(let st=Math.max(ra-1,run.a-4);st<=Math.min(rb-tb+1,run.a+4);st+=0.125){let sm=0,nc=0,b0=st*16;   /* 시작은 ⅛마디(2칸)씩 — 노래가 마디 중간에서 시작하는 곡 */
             for(let z=x;z<=y;z++){const L=R.lines[LY[z]];let u=0;for(const c of L.chords){const sl=b0+u+Math.floor(c.len*k/2);u+=c.len*k;const j=atI(sl);if(j<0)continue;nc++;sm+=simOf(D[j].name,c.n)}b0+=lenB(L)*16}
-            let cv=0;for(let b=st;b<st+tb;b++)if(BA[b]>0.5)cv++;const sc=nc?sm/nc:0;if(sc<0.6||cv<run.n*0.5)continue;
+            let cv=0;for(let b=Math.floor(st);b<Math.floor(st)+tb&&b<NB;b++)if(BA[b]>0.5)cv++;const sc=nc?sm/nc:0;if(cv<run.n*0.5||sc<0.6-0.2*Math.min(1,Math.max(0,(cv/run.n-0.5)/0.4)))continue;   /* 노래 구간을 거의 다 덮으면(90%↑) 코드가 40%만 맞아도 — 2절 코드가 흐리게 잡히는 곡 */
             const v=sc*4+cv*0.5-(tb-cv)*0.3;if(!pick||v>pick.v)pick={v,x,y,st,tb,LY}}}}
         if(pick)break}
       if(!pick)break;
