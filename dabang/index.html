@@ -1361,7 +1361,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 14:07';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 14:13';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4401,7 +4401,7 @@ function edZanzan(song){
    묶음(빈 줄로 나뉜 코드 · 가사 · 숫자)끼리 짝지어 나란히 · 다른 줄 분홍 · 다른 글자 빨강 · [← 원곡 것으로] 로 왼쪽 묶음을 바꿈 · 저장 = 왼쪽 글 → '(원곡 비교).txt' */
 function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 넣은 리듬악보} — PC 도우미 없이 */
   return new Promise(res=>{window.__cmpAway=null;try{sgCmpPill(false)}catch(er){}
-    const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let SVD=false,fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},NSQ={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',MOV=null,PL=null,loop=false,UH=[],CF=new Set(),RF=new Set(),KF=null,RV='원음',J=[],JR=[];   /* RV: 오른쪽 = 원음 | 잔잔 · J/JR = 잔잔 원본 묶음 · 자리 */   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
+    const box=Q?(document.getElementById('sgCmpBox')||(()=>{const b=document.createElement('div');b.id='sgCmpBox';b.className='ed-pick';b.hidden=true;document.body.appendChild(b);return b})()):sgEl('edPick');box.hidden=false;box.classList.add('cmp-full');const CEkeep=Q?{...CE}:null;box.style.zoom=uiz!==1?String(Math.round(1000/uiz)/1000):'';let SVD=false,fit=()=>{},buildRight=()=>{},NUD=-1,NSH={},NSQ={},onlyDiff=false,L=[],Rb=[],LR=[],RR=[],pairs=[],Ltxt0='',MOV=null,PL=null,loop=false,UH=[],CF=new Set(),RF=new Set(),KF=null,RV=(CE.rhy&&CE.rhy.file)?'잔잔':'원음',J=[],JR=[];   /* RV: 오른쪽 = 원음 | 잔잔 · J/JR = 잔잔 원본 묶음 · 자리 */   /* 전체 화면 · 앱 확대(%)와 상관없이 100% 로 */
     const MH=()=>{if(MOV!=null)return MOV;const m=(Ltxt0||(Q&&Q.txt)||'').match(/^\s*#.*(12\/8|3\/4).*$/m);return m?m[0].trim():''};   /* 3/4 표시 줄 (저장할 때 지킴) */
     const done=v=>{window.__cmpAway=null;box.onscroll=null;if(Q)try{sgVol()}catch(er){}try{sgCmpPill(false)}catch(er){}box.hidden=true;box.innerHTML='';box.classList.remove('cmp-full');box.style.zoom='';try{au.pause()}catch(er){}PL=null;try{if(document.fullscreenElement===box)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(er){}if(CEkeep)Object.assign(CE,CEkeep);window.removeEventListener('resize',onRs);res(v)},onRs=()=>{clearTimeout(onRs.t);onRs.t=setTimeout(()=>{try{const ae=document.activeElement,ed=ae&&box.contains(ae)&&(ae.isContentEditable||/TEXTAREA|INPUT/.test(ae.tagName)),w=window.innerWidth;   /* 폰: 고치려고 누르면 키보드가 올라와 높이만 바뀜 → 다시 그리지 않음 (고치던 칸 유지) */
       if(ed||w===onRs.w){onRs.w=w;return}onRs.w=w;if(L.length||Rb.length)draw();else fit()}catch(er){}},200)};onRs.w=window.innerWidth;window.addEventListener('resize',onRs);
@@ -4559,7 +4559,7 @@ function edRhyCompare(song,pick,Q){   /* Q: 폰 간이 분석 곡 {s: 곡, txt: 
         L.forEach((B,bi)=>{const r=LR[bi];if(!r)return;if(!B.some(l=>kind(l)==='t'&&!/^\s*[\[\(].*[\]\)]\s*$/.test(l)))return;   /* 연주 묶음은 왼쪽 자리 대신 원곡 연주 구간 전체(아래 gap)로 */
           gap(pe,r.s,false);const isI=!B.some(l=>kind(l)==='t'&&!/^\s*[\[\(].*[\]\)]\s*$/.test(l)),lab=isI?((B.find(l=>/^\s*[\[\(].*[\]\)]\s*$/.test(l))||'').replace(/[\[\]\(\)\s]/g,'')||secAt(Math.floor(r.s/16))||'연주'):null;
           const R2=blk(r.s,r.e,lab,Q?B.find(l=>kind(l)==='t'):null);if(R2){nb.push(R2);nr.push(r)}pe=Math.max(pe,r.e)});
-        gap(pe,tot,true);Rb=nb;RR=nr};{const bO=buildRight;buildRight=()=>{if(RV==='잔잔'){Rb=J.map(B=>B.slice());RR=JR.map(r=>r?{...r}:null);return}bO()}}buildRight();
+        gap(pe,tot,true);Rb=nb;RR=nr};{const bO=buildRight;buildRight=()=>{if(RV==='잔잔'&&J.length){Rb=J.map(B=>B.slice());RR=JR.map(r=>r?{...r}:null);return}bO()}}buildRight();
       if(!Rb.length){say('원곡 분석으로 리듬악보를 만들지 못했습니다.');return}draw();if(window.__cmpGo!=null){const g=window.__cmpGo;window.__cmpGo=null;requestAnimationFrame(()=>requestAnimationFrame(()=>goSlot(g)))}};
     if(Q){try{const qs=Q.s,base=qs.chords0||qs.chords;   /* 간이 분석 곡: 박자 · 코드만 (노래 트랙 · 받아 적기 없음) */
         CE.title=qs.title;CE.song=JSON.parse(JSON.stringify({...qs,chords:base,lyrics:[],lines:[],backing:null}));CE.D=base.map(c=>({s:c.s,name:c.name,audio:c.name,sug:{},k:'ok',pick:'audio'}));CE.vmap={};CE.sec={};CE.srcs=[];CE.rec=null;CE.ph=[];CE.wl=null;CE.ww=null;CE.vact=null;
@@ -6077,9 +6077,9 @@ function harpAuto(notes){let bk=0,bs=-1;for(let k=0;k<12;k++){const t=harpFold(n
 function harpKeyNow(notes){return SG.harpKey==='auto'?harpAuto(notes):+SG.harpKey}
 const harpLab=(x,p)=>x?`<span class="hp${x.d?' dr':''}">${x.h}${"'".repeat(x.b)}</span>`:`<span class="hp no" title="이 하모니카로 낼 수 없는 음">${nn(p)}</span>`;
 function sgHpOffMap(){try{return JSON.parse(store.get('chordcalc-hpoff')||'{}')||{}}catch(e){return {}}}
-function sgHpOff(){const t=SG.song&&SG.song.title;return !!(t&&sgHpOffMap()[t])}   /* 곡마다 하모니카 숨기기 (하모니카 없는 곡에서 노래를 잘못 읽은 것 등) */
+function sgHpOff(){const t=SG.song&&SG.song.title;return !(t&&sgHpOffMap()[t]===0)}   /* 곡마다 하모니카 번호: 기본은 숨김 · 「하모」 켠 곡만 보임 (0 = 켬 · 1 = 끔) */
 function sgHpHas(){const ps=SG.song&&SG.song.parts||{};return Object.keys(ps).some(k=>ps[k].kind==='harmonica')}
-function sgHpSet(on){const t=SG.song&&SG.song.title;if(!t)return;const m=sgHpOffMap();if(on)delete m[t];else m[t]=1;store.set('chordcalc-hpoff',JSON.stringify(m));SG._hp=null;try{sgRender()}catch(e){}}
+function sgHpSet(on){const t=SG.song&&SG.song.title;if(!t)return;const m=sgHpOffMap();m[t]=on?0:1;store.set('chordcalc-hpoff',JSON.stringify(m));SG._hp=null;try{sgRender()}catch(e){}}
 function sgHarp(){const ps=SG.song&&SG.song.parts||{},pid=Object.keys(ps).find(k=>ps[k].kind==='harmonica');if(!pid||sgHpOff())return null;
   const key=SG.song.title+'|'+SG.kc.t+'|'+SG.harpKey+'|'+SG.harpHoles;if(SG._hp&&SG._hp.key===key)return SG._hp;   /* 재생 중 매번 다시 계산하지 않게 */
   const n0=ps[pid].notes.map(n=>({...n,p:n.p+SG.kc.t})),k=harpKeyNow(n0),m=harpMap(k),f=harpFold(n0,m),notes=n0.map((n,i)=>({...n,p0:n.p,p:f.ps[i]}));return SG._hp={key,pid,notes,k,m,auto:harpAuto(n0)}}
