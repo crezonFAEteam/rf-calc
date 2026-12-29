@@ -1355,7 +1355,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-29 09:59';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-29 11:09';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -1782,8 +1782,9 @@ function fuSave(v){const s=SG.song;if(!s||!v||!FU.on)return;const o=(fuList()||[
 function fuList(){const s=SG.song;if(!s)return null;const k=(SG.kc.t||0)-(SG.kc.c||0),VO={},M=new Map();   /* 조옮김 · 카포 모양 · ♯/♭ 단추대로 */
   const VT={};for(const P of Object.values(s.parts||{}))if(P&&P.vo){const d=mod(sgTabOff(P)+k);for(const [x,v] of Object.entries(P.vo))if(Array.isArray(v)&&v.length===6){const y=sgTrName(x,d);   /* 영상 TAB 운지 → 지금 조표 · 카포 모양 이름 */
       if(!d){if(!VO[y])VO[y]=v;if(!VT[y])VT[y]=v;continue}const w=v.map(f=>f<0?f:f+d);if(Math.max(...w)<=15&&!VT[y])VT[y]=w}}   /* 모양이 다르면 그만큼 위로 옮긴 운지 (고르기에만) */
-  for(const c of (s.chords||[]).slice().sort((a,b)=>a.s-b.s)){const o0=String(c.name||'').trim();if(!o0||o0==='N')continue;const n=sgTrName(o0,k);if(M.has(n))continue;const m=o0.match(CH);if(!m)continue;
-    const r=mod(BASEPC[m[1]]+accv(m[2])+k),b=m[4]?mod(BASEPC[m[4]]+accv(m[5])+k):null,qi=fuQi(m[3]),sfx=m[3];const kk=fuKey(r,sfx,b),mine=(s.vmine||{})[kk];let v=VO[n]||null,own=!!v;
+  const vt=sgVtOn()?sgVtCh():null,k3=vt?k+vt.off:k;   /* 리듬악보에서 🎬 TAB 코드를 켰으면 그 코드 (악보에 보이는 코드와 같게) */
+  for(const c of (vt?vt.chords:(s.chords||[])).slice().sort((a,b)=>a.s-b.s)){const o0=String(c.name||'').trim();if(!o0||o0==='N')continue;const n=sgTrName(o0,k3);if(M.has(n))continue;const m=o0.match(CH);if(!m)continue;
+    const r=mod(BASEPC[m[1]]+accv(m[2])+k3),b=m[4]?mod(BASEPC[m[4]]+accv(m[5])+k3):null,qi=fuQi(m[3]),sfx=m[3];const kk=fuKey(r,sfx,b),mine=(s.vmine||{})[kk];let v=VO[n]||null,own=!!v;
     if(!v){try{v=(findVoicings(r,qi,b!=null&&b!==r?b:null)||[])[0]||null}catch(e){}}const def=v;if(Array.isArray(mine)&&mine.length===6){v=mine;own='mine'}M.set(n,{n,r,qi,b,sfx,v,own,def,kk,vt:VT[n]||null})}
   return [...M.values()]}
 function fuShow(){const box=document.querySelector('#fUsed .fu-in');if(!box)return;const L=fuList();
