@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-30 09:57';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-30 10:16';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6226,12 +6226,9 @@ function sgCmpFrom(sl){if(Date.now()-(sgCmpFrom.t||0)<1200)return;sgCmpFrom.t=Da
   if(q&&q.rhyTxt){window.__cmpGo=sl;edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt});return}vnToast(q&&q.folder&&!q.quick?'폰에서 비교하려면 이 곡 zip 을 한 번 다시 열어 주세요':'이 곡은 비교할 리듬악보가 없습니다',2400)}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#p-song .rz-t,#p-song .sg-c[data-b]');if(!c||!SG.song)return;e.preventDefault();sgCmpFrom(c.dataset.rs!=null?+c.dataset.rs:+c.dataset.b*4)});
 function sgRzSave(){try{store.set('chordcalc-rz',JSON.stringify(SG.rz))}catch(e){}}
-function sgLyCell(L,g,beats,gr){   /* 코드 칸 안 가사 자리: 종합(리듬악보 글)과 같은 규칙 — 1칸 = 16분음표, 한글 한 글자 = 2칸 (0.45em = 1칸) */
-  if(!gr)return L.map((x,j)=>`<i data-w="${x.k}"${j===0&&x.s>g.s+1?` style="margin-left:calc(var(--bw)*${Math.min(beats-0.5,(x.s-g.s)/4).toFixed(2)})"`:''}>${esc(x.t)}</i>`).join(' ');
-  let cur=g.s;return L.map((x,j)=>{const at=x.s!=null?Math.max(g.s,x.s):cur,m=j?Math.max(0.6,at-cur):Math.max(0,at-cur);let w=0;for(const ch of String(x.t))w+=ceVW(ch);cur+=m+w;return `<i data-w="${x.k}" style="margin-left:${(m*0.45).toFixed(2)}em">${esc(x.t)}</i>`}).join('')}
 function sgRhyFlow(mode){
-  mode=mode||'rhythm';const s=SG.song,el=sgEl(mode==='sheet'?'sgSheet':'sgTab'),tot=s.bars*16,W=s.lyrics||[];
-  const RB=mode==='rhythm'&&s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks,br=(!!(RB&&RB.length)&&!SG._pdf)||SG.rz.br===true,LS=(RB?RB.map(b=>b.s):(s.lines||[]).map(l=>l.s)).filter(x=>x>0).sort((a,b)=>a-b);
+  mode=mode||'rhythm';const s=SG.song,el=sgEl(mode==='sheet'?'sgSheet':'sgTab'),tot=s.bars*16,W=s.lyrics||[],br=SG.rz.br===true;
+  const RB=mode==='rhythm'&&s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks,LS=(RB?RB.map(b=>b.s):(s.lines||[]).map(l=>l.s)).filter(x=>x>0).sort((a,b)=>a-b);
   const C=sgCh();if(!C.length){el.innerHTML='<p class="sdesc">코드가 없습니다.</p>';return}
   const RE=RB&&s.backing.rhythm.man?Math.max(0,...RB.filter(b=>!b.gen).map(b=>b.e)):0,end=RE>0&&RE<tot?RE:tot;   /* 입력 리듬악보 곡: 마지막 줄에서 끝 (뒤는 음원 코드로 채우지 않음) */
   let seg=C.filter(c=>c.s<end).map((c,i,A)=>({s:c.s,e:i+1<A.length?A[i+1].s:end,n:c.name}));if(seg[0].s>0)seg.unshift({s:0,e:seg[0].s,n:''});seg=seg.reduce((o,g)=>{const q=o[o.length-1];if(q&&q.n===g.n)q.e=g.e;else o.push({...g});return o},[]);   /* 같은 코드가 이어지면 하나로 */
@@ -6239,8 +6236,8 @@ function sgRhyFlow(mode){
   const t128=/^#.*(12\/8|3\/4)/m.test(String(s.rhyTxt||''))||!!(s.backing&&s.backing.rhythm&&s.backing.rhythm.m3)||+(s.meter&&s.meter.n)===3;   /* 원음이 3/4 면 화면 숫자도 3/4 (리듬악보에 표시가 없어도 — 자리 잡기는 그대로) */   /* 12/8 곡: 숫자를 12/8 로 (8 → 12) */
   {const inB=x=>Array.isArray(RB)&&RB.some(b=>!b.gen&&x>=b.s&&x<b.e),o=[];seg.forEach(g=>{const q=o[o.length-1];if(g.e-g.s<4&&q&&(!inB(g.s)||g.n===q.n)){q.e=g.e;return}if(q&&q.e-q.s<4&&o.length===1&&!q.n){g={...g,s:q.s};o.pop()}o.push({...g})});if(o.length>1&&o[0].e-o[0].s<4){o[1].s=o[0].s;o.shift()}seg=o}   /* 리듬악보 줄 사이 1박보다 짧은 틈(음원 코드로 채워진 것)은 앞 코드에 합침 — 숫자 1 · 0.5 가 안 나오게 (리듬악보 코드는 그대로) */
   const ws=seg.map(()=>[]),at=p=>seg.findIndex(g=>p>=g.s-0.5&&p<g.e-0.5);W.forEach((w,k)=>{const ls=LS.find(x=>w.s>=x-4&&w.s<x),p=ls!=null?ls:w.s;const i=at(p);   /* 줄 첫 낱말이 1박 안쪽 앞(못갖춘마디)이면 그 줄 칸에 */if(i<0)return;
-    const ch=[...String(w.w)];if(!Array.isArray(w.y)||w.y.length!==ch.length){ws[i].push({k,t:w.w,s:p});return}   /* 낱말 가운데서 코드가 바뀌면 그 글자부터 다음 칸 (원곡 비교와 같게) */
-    let cur=i,t='',ts=p;ch.forEach((c,j)=>{const n=j?Math.max(cur,at(w.y[j])):i;if(n!==cur&&n>=0){if(t)ws[cur].push({k,t,s:ts});t='';cur=n;ts=w.y[j]}t+=c});if(t)ws[cur].push({k,t,s:ts})});
+    const ch=[...String(w.w)];if(!Array.isArray(w.y)||w.y.length!==ch.length){ws[i].push({k,t:w.w});return}   /* 낱말 가운데서 코드가 바뀌면 그 글자부터 다음 칸 (원곡 비교와 같게) */
+    let cur=i,t='';ch.forEach((c,j)=>{const n=j?Math.max(cur,at(w.y[j])):i;if(n!==cur&&n>=0){if(t)ws[cur].push({k,t});t='';cur=n}t+=c});if(t)ws[cur].push({k,t})});
   let f=ws.findIndex(x=>x.length);const l=ws.length-1-[...ws].reverse().findIndex(x=>x.length);
   let k0=0;while(k0<seg.length-1&&!seg[k0].n&&(!ws[k0].length||seg[k0].e-seg[k0].s>=32))k0++;if(f>=0&&f<k0)f=ws.findIndex((x,i)=>i>=k0&&x.length);   /* 앞쪽 코드 없는 칸: 가사도 없거나, 2마디 넘으면(말소리) 빼기 */   /* 앞쪽 코드 · 가사 없는 칸(노래와 상관없는 곳)은 빼기 */
   const sec=seg.map((g,i)=>{if(ws[i].length)return '';if(f<0)return '';if(i<f)return i===k0?'(전주)':'';if(i>l)return i===l+1?'(후주)':'';
@@ -6251,13 +6248,10 @@ function sgRhyFlow(mode){
   seg.forEach((g,i)=>{if(i<k0&&!hpl[i])return;if(br&&li<LS.length&&LS[li]<=g.s+2&&rows[rows.length-1].length){rows.push([])}while(li<LS.length&&LS[li]<=g.s+2)li++;
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
     const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2)*(t128?1.5:1);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
-    const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:sgLyCell(ws[i],g,beats,br))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
-    rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}" style="min-width:calc(var(--bw)*${Math.min(beats,8)})"><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l"${br?` style="min-width:${((g.e-g.s)*0.45).toFixed(1)}em"`:''}>${ly||'&nbsp;'}</span></span>`)});
+    const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:ws[i].map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' '))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
+    rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}"${mode==='rhythm'?'':` style="min-width:calc(var(--bw)*${Math.min(beats,8)})"`}><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l">${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
   el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
-  if(mode==='rhythm'&&br){const z=el.querySelector('.rz'),b=VN_RZ[(VN.rz||9)-1];   /* 종합 한 줄이 한 줄에 들어가게 글자를 줄임 (가사 줄 기준 · 보통 줄보다 1.4배 넘게 긴 줄은 빼고 · 62%로도 안 들어가면(폰) 줄이지 않고 꺾음 · 글자 크기를 직접 바꾸면 그대로) */
-    const need=()=>{const ww=[...z.querySelectorAll('.rz-row')].filter(r=>r.querySelector('.rz-l i[data-w]')).map(r=>[...r.children].reduce((a,c)=>a+c.offsetWidth,0)).sort((x,y)=>x-y),md=ww[ww.length>>1]||1;return Math.max(1,...ww.filter(x=>x<=md*1.4))};
-    const RW=z&&((z.querySelector('.rz-row')||z).clientWidth-3);if(RW>0&&(!VN.rz||VN.rz===9)&&need()*0.62<=RW){let f=1;for(let k=0;k<3;k++){const n=need();if(n<=RW)break;f=Math.max(0.62,f*RW/n*0.995);z.style.setProperty('--sgz',b*f);z.style.setProperty('--sgs',b*f);if(f<=0.62)break}}}
 }
 function sgRhyView(){   /* 곡편집에서 저장한 완성 리듬악보 — 없으면 분석 결과로 자동 */
   return sgRhyFlow();   /* 묶음 보기 없앰 */
@@ -6289,7 +6283,7 @@ function sgPdf(){   /* 🖨 PDF: 운지 → 리듬악보 → 영상 TAB 을 A4 �
   box.innerHTML=`<div class="p-pg"><div class="p-in"><h1>${esc(ttl)}</h1><p class="pm">원키 <b>${nn(k0)}</b> · 조정키 <b>${nn(mod(k0+TT))}</b>${TT?' ('+(TT>0?'+':'')+TT+')':''} · 카포 <b>${cp}</b>${cp?' ('+nn(mod(k0+TT-cp))+' 모양)':''}${s.tempo?' · 약 '+Math.round(s.tempo)+' BPM':''} · ${new Date().toLocaleDateString()}</p>${lk.map(x=>`<p class="pl">${esc(x.k||'링크')}: ${esc(x.u)}</p>`).join('')}`+
     (L.length?`<h2>운지</h2><div class="p-fu">${L.map(o=>`<div class="p-c">${esc(o.n)}${o.v?chordBox(o.v):''}</div>`).join('')}</div>`:'')+sgPdfFb(mod(k0+TT-cp),!!(SG._k0&&SG._k0.minor),L,cp)+'<div class="p-rz"></div></div></div>'+(hasVt?'<div class="p-pg p-pg2"><div class="p-in"><div class="p-vt"></div></div></div>':'')+FT;   /* 바닥글: 인쇄 때 종이 기준 고정 → 쪽마다 같은 자리 */
   const P=box.querySelectorAll('.p-in'),rz=box.querySelector('.p-rz'),vt=box.querySelector('.p-vt');
-  try{SG.view='rhythm';SG._pdf=1;try{sgRhyFlow()}finally{SG._pdf=0}rz.innerHTML='<h2>리듬악보</h2>'+T.innerHTML}catch(e){rz.innerHTML=''}
+  try{SG.view='rhythm';sgRhyFlow();rz.innerHTML='<h2>리듬악보</h2>'+T.innerHTML}catch(e){rz.innerHTML=''}
   box.querySelectorAll('.on,.cur,.now').forEach(x=>x.classList.remove('on','cur','now'));const rzEl=rz.querySelector('.rz');
   const b=hasVt?(vt.innerHTML='<h2>영상 TAB</h2><div class="p-vtb"></div>',vt.querySelector('.p-vtb')):null,lkv=hasVt?sgLick('vtab'):null,nb=VN.blk;
   const fg0=store.get('chordcalc-tabfing');const tabN=(n,bx)=>{if(!b)return;VN.blk=n;VN.blkMax=n;store.set('chordcalc-tabfing',bx?'1':'0');tabRender.ud=1;try{b.innerHTML=tabGridHTML(lkv,'p',-1,b)}catch(e){b.innerHTML=''}finally{tabRender.ud=0;VN.blk=nb;VN.blkMax=0;store.set('chordcalc-tabfing',fg0==null?'0':fg0)}
