@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-30 10:34';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-30 10:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6233,7 +6233,7 @@ function sgLyCell(L,g,gp){   /* 코드 칸 안 가사 자리: 종합과 같은 �
   return L.map((x,j)=>{const at=Math.max(0,((x.s!=null?x.s:g.s)-g.s)*U),m=Math.max(j?0.3:0,at-cur);cur+=m+ew(x.t);return `<i data-w="${x.k}" style="margin-left:${m.toFixed(2)}em">${esc(x.t)}</i>`}).join('')}
 function sgRhyFlow(mode){
   mode=mode||'rhythm';const s=SG.song,el=sgEl(mode==='sheet'?'sgSheet':'sgTab'),tot=s.bars*16,W=s.lyrics||[],br=SG.rz.br===true;
-  const RB=mode==='rhythm'&&s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks,gp=!!(RB&&RB.length)&&!SG._pdf,LS=(RB?RB.map(b=>b.s):(s.lines||[]).map(l=>l.s)).filter(x=>x>0).sort((a,b)=>a-b);
+  const RB=mode==='rhythm'&&s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks,gp=!!(RB&&RB.length)&&!SG._pdf,RK=RB&&RB.length?(+(String(s.backing.rhyPos||'').match(/^(\d+):/)||[])[1]||2):2,LS=(RB?RB.map(b=>b.s):(s.lines||[]).map(l=>l.s)).filter(x=>x>0).sort((a,b)=>a-b);
   const C=sgCh();if(!C.length){el.innerHTML='<p class="sdesc">코드가 없습니다.</p>';return}
   const RE=RB&&s.backing.rhythm.man?Math.max(0,...RB.filter(b=>!b.gen).map(b=>b.e)):0,end=RE>0&&RE<tot?RE:tot;   /* 입력 리듬악보 곡: 마지막 줄에서 끝 (뒤는 음원 코드로 채우지 않음) */
   let seg=C.filter(c=>c.s<end).map((c,i,A)=>({s:c.s,e:i+1<A.length?A[i+1].s:end,n:c.name}));if(seg[0].s>0)seg.unshift({s:0,e:seg[0].s,n:''});seg=seg.reduce((o,g)=>{const q=o[o.length-1];if(q&&q.n===g.n)q.e=g.e;else o.push({...g});return o},[]);   /* 같은 코드가 이어지면 하나로 */
@@ -6252,7 +6252,7 @@ function sgRhyFlow(mode){
   const rows=[[]];let li=0;
   seg.forEach((g,i)=>{if(i<k0&&!hpl[i])return;if(br&&li<LS.length&&LS[li]<=g.s+2&&rows[rows.length-1].length){rows.push([])}while(li<LS.length&&LS[li]<=g.s+2)li++;
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
-    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2)*(t128?1.5:1);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
+    const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(RK>2?1:2,Math.round(Math.max(2,Math.round((g.e-g.s)/4-0.01)*2)*2/RK))*(t128?1.5:1);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
     const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:sgLyCell(ws[i],g,gp))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
     rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}"${mode==='rhythm'?'':` style="min-width:calc(var(--bw)*${Math.min(beats,8)})"`}><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l"${gp?` style="min-width:${((g.e-g.s)*0.25).toFixed(1)}em"`:''}>${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
