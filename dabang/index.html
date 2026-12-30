@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-30 10:31';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-30 10:34';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4139,7 +4139,7 @@ function edSum(m){   /* 한눈에: 입력 7종 · 출력 폴더 상태 */
 async function edAutoBk(song){   /* 곡연습 악보(반주보정 · 리듬악보) 자동 저장: 분석이 있으면 — 아직 없거나 · 분석이 더 새롭거나 · 리듬악보(잔잔 · TXT)를 넣고 빼거나 바꿨을 때 (편집 화면 없이) */
   const m=ED.list;if(!m||ED.song!==song||m.title!==song||ED.busy[song])return;ED.autoBk=ED.autoBk||{};
   const ins=(m.inputs||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file||'')),jj=ins.length>0,bkf=((m.final||[]).find(g=>g.folder==='기타반주보정')||{}).files||[],an=(m.analysis||[]).find(x=>/song\.json$/.test(x.file||''));
-  if(!an)return;const bm=(bkf.find(x=>/반주보정\.json$/.test(x.file||''))||{}).made||'',am=an.made||'',sig='v6|'+am+'|'+ins.map(x=>x.file+':'+(x.size||'')).sort().join('/'),key=song+'|'+sig;
+  if(!an)return;const bm=(bkf.find(x=>/반주보정\.json$/.test(x.file||''))||{}).made||'',am=an.made||'',sig='v7|'+am+'|'+ins.map(x=>x.file+':'+(x.size||'')).sort().join('/'),key=song+'|'+sig;
   let SIG={};try{SIG=JSON.parse(store.get('chordcalc-bksig')||'{}')||{}}catch(er){}
   const newer=(am&&bm&&am>bm)||ins.some(x=>x.added&&bm&&x.added>bm),need=!bkf.length||newer||SIG[song]!==sig;   /* v2 = 2절 채우기 — 판이 바뀌면 곡마다 한 번 자동으로 다시 저장 */
   if(!need){if(SIG[song]!==sig){SIG[song]=sig;store.set('chordcalc-bksig',JSON.stringify(SIG))}return}
@@ -5057,10 +5057,11 @@ function ceRhyPlace(){
      → 리듬악보의 그 줄을 원곡에 맞게 고침: 원곡 구간(앞 줄 끝 ~ 다음 줄 시작) 그대로 · 코드와 박 수는 원곡(음원 분석)에서 */
   R.secDiff=[];if(R.pos&&R.lines.length>1){const k=R.k||2,lenOf=L=>L.chords.reduce((a,c)=>a+c.len,0)*k;
     for(let i=0;i<R.lines.length-1;i++){const L=R.lines[i];if(L.ly)continue;const e=R.pos[i]*16+lenOf(L),sn=R.pos[i+1]*16;if(e-sn<8&&sn-e<16&&!(i===0&&R.pos[0]>=1))continue;   /* 첫 줄(전주)이 곡 처음보다 늦게 시작해도 */
-      const st=i===0?0:Math.min(sn-16,Math.ceil((R.pos[i-1]*16+lenOf(R.lines[i-1]))/16)*16);if(!(sn-st>=16))continue;
+      let st=i===0?0:Math.min(sn-16,Math.ceil((R.pos[i-1]*16+lenOf(R.lines[i-1]))/16)*16);if(!(sn-st>=16))continue;
       if(lenOf(L)<=sn-st&&sn-st-lenOf(L)<=32){R.pos[i]=(sn-lenOf(L))/16;continue}   /* 원곡 구간이 1~2마디 더 길 뿐이면: 리듬악보 줄은 그대로 두고 다음 줄 바로 앞으로 옮김 (음원 코드로 다시 쓰지 않음) */
       const segs=[];for(let q=0;q<D.length;q++){const a=Math.max(st,D[q].s),b=Math.min(sn,q+1<D.length?D[q+1].s:tot);if(b>a){const l=segs[segs.length-1];if(l&&l.n===D[q].name&&l.b===a)l.b=b;else segs.push({n:D[q].name,a,b})}}
-      if(!segs.length)continue;let acc=0;const tu=Math.round((sn-st)/k),cs=segs.map((x,m)=>{let u=m===segs.length-1?tu-acc:Math.max(1,Math.round((x.b-x.a)/k));acc+=u;return {n:x.n,len:Math.max(1,u),ly:''}});
+      if(!segs.length)continue;if(i===0&&segs[0].a-st>=16)st=Math.min(sn-16,Math.floor(segs[0].a/16)*16);   /* 전주: 곡 맨 앞 조용한 곳(코드 없음)은 빼고 첫 코드 마디부터 — 예전엔 그 길이가 마지막 코드에 붙어 다음 노래 줄까지 덮음 (옛사랑) */
+      let acc=0;const tu=Math.round((sn-st)/k),cs=segs.map((x,m)=>{let u=m===segs.length-1?tu-acc:Math.max(1,Math.round((x.b-x.a)/k));acc+=u;return {n:x.n,len:Math.max(1,u),ly:''}});
       const was=L.chords.map(c=>c.n).join(' ');L.chords=cs;{const w=cs.map(c=>Math.max(c.n.length,String(c.len).length)+3);L.cl=cs.map((c,m)=>c.n.padEnd(w[m])).join('');L.nl=cs.map((c,m)=>String(c.len).padEnd(w[m])).join('')}L.src='원곡(음원 분석)';L.was=was;R.pos[i]=st/16;
       R.secDiff.push(((L.label||'').replace(/[\[\]]/g,'').trim()||(i===0?'전주':'간주'))+' '+(st/16+1)+'~'+(sn/16)+'마디')}}
   /* 리듬악보에 없는 반복: 노래 소리가 있는데(3마디 넘게) 어떤 줄도 덮지 않은 곳 → 리듬악보의 이어진 노래 줄 묶음 중 원곡 코드와 가장 맞는 것을 되풀이해 넣음 */
