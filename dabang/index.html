@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-30 10:25';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-30 10:31';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -6226,9 +6226,10 @@ function sgCmpFrom(sl){if(Date.now()-(sgCmpFrom.t||0)<1200)return;sgCmpFrom.t=Da
   if(q&&q.rhyTxt){window.__cmpGo=sl;edRhyCompare(q.title,null,{s:q,txt:q.rhyTxt});return}vnToast(q&&q.folder&&!q.quick?'폰에서 비교하려면 이 곡 zip 을 한 번 다시 열어 주세요':'이 곡은 비교할 리듬악보가 없습니다',2400)}
 document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#p-song .rz-t,#p-song .sg-c[data-b]');if(!c||!SG.song)return;e.preventDefault();sgCmpFrom(c.dataset.rs!=null?+c.dataset.rs:+c.dataset.b*4)});
 function sgRzSave(){try{store.set('chordcalc-rz',JSON.stringify(SG.rz))}catch(e){}}
-function sgLyCell(L,g,gp){   /* 코드 칸 안 가사 자리 — 종합(리듬악보 글)과 같은 규칙: 1칸 = 16분음표, 한글 한 글자 = 2칸 (0.45em = 1칸) */
+function sgLyCell(L,g,gp){   /* 코드 칸 안 가사 자리: 종합과 같은 박 비율로 (1칸 = 16분음표 = 0.25em) · 칸은 빽빽하게 · 글자가 겹치면 겹치지 않을 만큼만 뒤로 */
   if(!gp)return L.map(x=>`<i data-w="${x.k}">${esc(x.t)}</i>`).join(' ');
-  let cur=g.s;return L.map((x,j)=>{const at=x.s!=null?Math.max(g.s,x.s):cur,m=j?Math.max(0.6,at-cur):Math.max(0,at-cur);let w=0;for(const ch of String(x.t))w+=ceVW(ch);cur+=m+w;return `<i data-w="${x.k}" style="margin-left:${(m*0.45).toFixed(2)}em">${esc(x.t)}</i>`}).join('')}
+  const U=0.25,ew=t=>{let w=0;for(const ch of String(t))w+=ceVW(ch)>1?1:ch===' '?0.3:0.55;return w};let cur=0;
+  return L.map((x,j)=>{const at=Math.max(0,((x.s!=null?x.s:g.s)-g.s)*U),m=Math.max(j?0.3:0,at-cur);cur+=m+ew(x.t);return `<i data-w="${x.k}" style="margin-left:${m.toFixed(2)}em">${esc(x.t)}</i>`}).join('')}
 function sgRhyFlow(mode){
   mode=mode||'rhythm';const s=SG.song,el=sgEl(mode==='sheet'?'sgSheet':'sgTab'),tot=s.bars*16,W=s.lyrics||[],br=SG.rz.br===true;
   const RB=mode==='rhythm'&&s.backing&&s.backing.rhythm&&s.backing.rhythm.blocks,gp=!!(RB&&RB.length)&&!SG._pdf,LS=(RB?RB.map(b=>b.s):(s.lines||[]).map(l=>l.s)).filter(x=>x>0).sort((a,b)=>a-b);
@@ -6252,7 +6253,7 @@ function sgRhyFlow(mode){
     if(br&&sec[i]&&rows[rows.length-1].length)rows.push([]);
     const beats=Math.max(1,Math.round((g.e-g.s)/4)),len=Math.max(2,Math.round((g.e-g.s)/4-0.01)*2)*(t128?1.5:1);   /* 숫자 = 짝수 (2 · 4 · 6 · 8 · 12 · 16) */
     const ly=(sec[i]?`<span class="rz-sec">${sec[i]}</span>`:sgLyCell(ws[i],g,gp))+(hpl[i]?(sec[i]||ws[i].length?' ':'')+hpl[i]:'');
-    rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}"${mode==='rhythm'?'':` style="min-width:calc(var(--bw)*${Math.min(beats,8)})"`}><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l"${gp?` style="min-width:${((g.e-g.s)*0.45).toFixed(1)}em"`:''}>${ly||'&nbsp;'}</span></span>`)});
+    rows[rows.length-1].push(`<span class="rz-t" data-rs="${g.s}" data-re="${g.e}"${mode==='rhythm'?'':` style="min-width:calc(var(--bw)*${Math.min(beats,8)})"`}><i class="rz-n">${len}</i><b class="rz-c">${esc(g.n||'·')}</b><span class="rz-d">${'<i></i>'.repeat(Math.min(beats,16))}</span><span class="rz-l"${gp?` style="min-width:${((g.e-g.s)*0.25).toFixed(1)}em"`:''}>${ly||'&nbsp;'}</span></span>`)});
   el.classList.toggle('sg-fs',mode==='rhythm'&&!!SG.fs);document.body.classList.toggle('sg-fsb',mode==='rhythm'&&!!SG.fs);
   el.innerHTML=`${mode==='rhythm'?`<div class="rz-fsbar">${sgEdBtns()}<button class="rz-fsp" data-rzplay="1" title="재생 / 멈춤">${SG.playing?'❚❚':'▶'}</button><button class="rz-lp" data-rzlp="1" title="지금 화면 구간 반복" aria-pressed="${!!(SG.seg&&SG.seg.scr)}">🔁</button><button class="rz-fs" data-rzfs="1" title="${SG.fs?'원래 크기':'악보 전체 화면'}">${SG.fs?'⤡':'⤢'}</button></div>`:`<div class="rz-fsbar">${sgEdBtns()}</div>`}${mode==='sheet'?`<div class="tabttl" style="cursor:default"><span class="chips" style="display:inline-flex"><button class="chip" data-sgrz="flow" data-m="${mode}" aria-pressed="true">흐름 보기</button><button class="chip" data-sgrz="box" data-m="${mode}" aria-pressed="false">칸 보기</button></span></div>`:''}<div class="rz sg-rhy${mode==='rhythm'?' jz':''}${mode==='rhythm'&&store.get('chordcalc-zzc')!=='0'?' zzc':''}"${mode==='rhythm'?` style="--sgz:${VN_RZ[(VN.rz||9)-1]};--sgs:${VN_RZ[(VN.rz||9)-1]}"`:''}>`+rows.map(r=>`<div class="rz-row">${r.join('')}</div>`).join('')+'</div>';
 }
