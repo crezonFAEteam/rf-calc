@@ -544,7 +544,7 @@ body[data-page="edit"] #boardScroll,body[data-page="edit"] .board-bar,body[data-
 .ed-none{color:var(--muted)}
 .ed-act{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.ed-ph .ed-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.ed-ph .ed-k{flex:0 1 auto}.ed-ph .ed-files{flex:1 1 auto}.ed-ph .ed-act{flex:1 1 100%;justify-content:flex-start}
 .ed-rule{font-size:.78rem;color:var(--muted);line-height:1.5;margin:2px 0}
-.ed-sub{padding-left:12px;border-left:3px solid var(--line);margin:4px 0}
+.ed-sub{padding-left:12px;border-left:3px solid var(--line);margin:4px 0}.ed-jg{font-size:.82em;font-weight:600;color:var(--muted);margin:12px 0 2px}.ed-jg:first-child{margin-top:2px}.ed-sub.zh{border-left-color:#3a8f5c}
 .ed-warn{color:#b06d00}
 .ed-prog{font-size:.85rem;margin-top:4px}
 @media (max-width:640px){.ed-row{grid-template-columns:1fr auto;align-items:center}.ed-k{grid-column:1;grid-row:1}.ed-act{grid-column:2;grid-row:1}.ed-files{grid-column:1/-1;grid-row:2}.ed-files:has(>.ed-none:only-child){display:none}}
@@ -1362,7 +1362,7 @@ let actx=null;
 try{document.documentElement.classList.toggle('zz-on',localStorage.getItem('chordcalc-zzc')!=='0')}catch(e){document.documentElement.classList.add('zz-on')}
 try{document.documentElement.classList.toggle('rz-nonum',localStorage.getItem('chordcalc-rznum')==='0')}catch(e){}
 try{if(sessionStorage.getItem('sg-vshow')){sessionStorage.removeItem('sg-vshow');window.addEventListener('load',()=>setTimeout(()=>{try{vnToast('앱 판 '+APP_VER,4000)}catch(e){alert('앱 판 '+APP_VER)}},600))}}catch(e){}   /* 제목을 눌러 새로 받은 뒤 판 날짜를 보여 줌 */
-const APP_VER='2026-12-30 10:39';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
+const APP_VER='2026-12-30 11:56';   /* 앱 판 (아이패드 등에서 새 판인지 확인용) */
 let audioUnlocked=false;
 function audioUnlock(){
   const mic=(typeof TU!=='undefined'&&TU.on)||(typeof st!=='undefined'&&st.tab==='tune');   /* 조율기: 마이크엔 '녹음+재생'이 필요 */
@@ -4036,8 +4036,8 @@ function edMediaSub(m,lk){   /* 매체(링크 · 음원)에서 분석해 생긴 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-edvt]');if(!b||!ED.song)return;setTab('song');if(SG.hqTitle!==ED.song)await sgOpenKey('p:'+ED.song+'/출력/음원분석');setTimeout(()=>{const c=document.querySelector('[data-sgvsel]');if(c&&[...c.options].some(o=>o.value==='vtab')){c.value='vtab';c.dispatchEvent(new Event('change',{bubbles:true}))}},300)});   /* TAB영상 보기 → 곡연습 영상 TAB */
 function edJjRows(m,xs,files){   /* 리듬악보 = 잔잔 (넣은 TXT) · 분석 (음원에서 만든 것) · 종합 (둘을 합친 곡연습 악보, 자동 저장) — 이름 + 날짜 */
   const sj=(m.analysis||[]).find(x=>/song\.json$/.test(x.file)),zg=(m.final||[]).find(g=>g.folder==='기타반주보정'),zt=zg&&((zg.files||[]).find(f=>f.name==='리듬악보 - 종합.txt')||(zg.files||[]).find(f=>f.name==='리듬악보.txt'));
-  return `<div class="ed-sub"><div class="ed-subf">${xs.length?files:'<span class="nm">리듬악보 - 잔잔 -</span><span class="ed-none">없음 (TXT 추가 · 붙여넣기 · 잔잔으로 넣음)</span>'}${xs.length>=2?'<button class="ghost sm" data-edadd="jj" data-edi="5" title="잔잔 파일 두 개를 글자 그대로 나란히">⇄ 파일 비교</button>':''}</div></div>`+
-    `<div class="ed-sub"><div class="ed-subf"><span class="nm">리듬악보 - 종합 -</span>${zt?`<span class="mt">${esc(zt.made||'')} 자동 저장</span>`:'<span class="ed-none">없음</span>'}${sj&&xs.length?'<button class="ghost sm" data-edadd="jj" data-edi="4" title="왼쪽 종합 · 오른쪽 분석 또는 잔잔">⚖ 비교</button>':''}</div></div>`}
+  return `<div class="ed-jg">① 최종 잔잔 만들기</div><div class="ed-sub"><div class="ed-subf">${xs.length?files:'<span class="nm">리듬악보 - 잔잔 -</span><span class="ed-none">없음 (TXT 추가 · 붙여넣기 · 잔잔으로 넣음)</span>'}${xs.length>=2?'<button class="ghost sm" data-edadd="jj" data-edi="5" title="잔잔 파일 두 개를 글자 그대로 나란히">⇄ 파일 비교</button>':''}</div></div>`+
+    `<div class="ed-jg">② 종합 = 최종 잔잔 + 분석 → 곡연습에 쓰임</div><div class="ed-sub zh"><div class="ed-subf"><span class="nm">리듬악보 - 종합 -</span>${zt?`<span class="mt">${esc(zt.made||'')} 자동 저장</span>`:'<span class="ed-none">없음</span>'}${sj&&xs.length?'<button class="ghost sm" data-edadd="jj" data-edi="4" title="왼쪽 종합 · 오른쪽 분석 또는 잔잔">⚖ 비교</button>':''}${zt&&sj?'<button class="ghost sm" data-edzre="1" title="종합을 빼고 잔잔 + 분석으로 다시 만듦">빼기</button>':''}</div></div>`}
 const ED_RULES=`전주 · 간주 · 후주 결정 — 우선순위 (음원 · 영상 · 링크 &gt; 기타타브 &gt; 기타악보)<br>
   편집 (다음 단계): 코드 결정 — (기타타브 &gt; 기타악보 &gt; 음원 · 영상 · 링크) · 가사 결정 — (기타악보 &gt; 기타타브), 타이밍(노래 시작 · 박자 위치) · 주법 결정 — 지금 있는 반주 패턴 기능`;
 const edFmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
@@ -4136,16 +4136,16 @@ function edSum(m){   /* 한눈에: 입력 7종 · 출력 폴더 상태 */
     <span class="lb">입력</span><div class="ed-chips">${ED_KINDS.map(K=>c(has(K.k),K.n)).join('')}</div>
     <span class="lb">출력</span><div class="ed-chips">${c(an.some(x=>/song\.json$/.test(x.file)),'음원분석'+(stale?' ⚠ 다시':''),stale)}${c(fin('기타반주보정')>0,'기타반주보정')}${c(fin('기타솔로')>0,'기타솔로')}${c(ph['상태']==='최신','휴대폰 묶음'+(ph['상태']&&ph['상태']!=='최신'&&ph['상태']!=='아직 없음'?' ⚠ 다시':''),ph['상태']&&ph['상태']!=='최신'&&ph['상태']!=='아직 없음')}${c(/^복사됨/.test(ph['공유']||''),'공유폴더')}</div>`;
 }
-async function edAutoBk(song){   /* 곡연습 악보(반주보정 · 리듬악보) 자동 저장: 분석이 있으면 — 아직 없거나 · 분석이 더 새롭거나 · 리듬악보(잔잔 · TXT)를 넣고 빼거나 바꿨을 때 (편집 화면 없이) */
+async function edAutoBk(song,fresh){   /* 곡연습 악보(반주보정 · 리듬악보) 자동 저장: 분석이 있으면 — 아직 없거나 · 분석이 더 새롭거나 · 리듬악보(잔잔 · TXT)를 넣고 빼거나 바꿨을 때 (편집 화면 없이) */
   const m=ED.list;if(!m||ED.song!==song||m.title!==song||ED.busy[song])return;ED.autoBk=ED.autoBk||{};
   const ins=(m.inputs||[]).filter(x=>(x.kind==='jj'||x.kind==='chords')&&x.use!==false&&/\.txt$/i.test(x.file||'')),jj=ins.length>0,bkf=((m.final||[]).find(g=>g.folder==='기타반주보정')||{}).files||[],an=(m.analysis||[]).find(x=>/song\.json$/.test(x.file||''));
   if(!an)return;const bm=(bkf.find(x=>/반주보정\.json$/.test(x.file||''))||{}).made||'',am=an.made||'',sig='v7|'+am+'|'+ins.map(x=>x.file+':'+(x.size||'')).sort().join('/'),key=song+'|'+sig;
   let SIG={};try{SIG=JSON.parse(store.get('chordcalc-bksig')||'{}')||{}}catch(er){}
-  const newer=(am&&bm&&am>bm)||ins.some(x=>x.added&&bm&&x.added>bm),need=!bkf.length||newer||SIG[song]!==sig;   /* v2 = 2절 채우기 — 판이 바뀌면 곡마다 한 번 자동으로 다시 저장 */
+  const newer=(am&&bm&&am>bm)||ins.some(x=>x.added&&bm&&x.added>bm),need=!bkf.length||newer||SIG[song]!==sig||!!fresh;   /* v2 = 2절 채우기 — 판이 바뀌면 곡마다 한 번 자동으로 다시 저장 */
   if(!need){if(SIG[song]!==sig){SIG[song]=sig;store.set('chordcalc-bksig',JSON.stringify(SIG))}return}
-  if(ED.autoBk[key])return;ED.autoBk[key]=1;
+  if(ED.autoBk[key]&&!fresh)return;ED.autoBk[key]=1;
   const prev=ED.bkQ||Promise.resolve();let rel;ED.bkQ=new Promise(r=>rel=r);await prev.catch(()=>{});   /* 자동 저장은 한 번에 한 곡씩 (겹치면 앞 곡 내용이 다른 곡에 저장될 수 있음) */
-  try{vnToast(jj?'잔잔 리듬악보를 곡연습 악보에 맞추는 중…':'곡연습 악보 만드는 중…',2500);await new Promise((y,n)=>{let did=false;ceOpen(song,false,{quiet:true,say:()=>{},done:()=>{if(did)return;did=true;if(CE.title!==song){n(new Error('다른 곡이 열림 — 저장 안 함'));return}ceSave().then(y,n)}}).then(v=>{if(v===false)n(new Error('편집을 열지 못함'))},n)});   /* done 이 두 번 불려도 저장은 한 번 */
+  try{vnToast(jj?'잔잔 리듬악보를 곡연습 악보에 맞추는 중…':'곡연습 악보 만드는 중…',2500);await new Promise((y,n)=>{let did=false;ceOpen(song,!!fresh,{quiet:true,say:()=>{},done:()=>{if(did)return;did=true;if(CE.title!==song){n(new Error('다른 곡이 열림 — 저장 안 함'));return}ceSave().then(y,n)}}).then(v=>{if(v===false)n(new Error('편집을 열지 못함'))},n)});   /* done 이 두 번 불려도 저장은 한 번 */
     SIG[song]=sig;store.set('chordcalc-bksig',JSON.stringify(SIG));vnToast(jj?'✔ 잔잔 가사 · 코드를 곡연습 악보에 반영했습니다':'✔ 곡연습 악보를 만들었습니다',3000);if(ED.song===song)await edLoad(song)}catch(er){console.error(er);delete ED.autoBk[key]}finally{rel()}
 }
 async function edTabPoll(song){   /* 자동 링크타브 상태 → 링크음원 줄에 '읽는 중 % · 포함 ✓ · 없음' */
@@ -4717,6 +4717,7 @@ sgEl('p-edit').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const song=ED.song;
   if(b.dataset.edopen){if(song)edApi('/open',{song,sub:b.dataset.edopen},'').catch(er=>alert(er.message||er));return}
   if(sgEl('p-edit').classList.contains('ed-dis')&&!b.closest('.ed-top'))return;
+  if(b.dataset.edzre){if(song&&confirm('종합을 빼고 잔잔 + 분석으로 다시 만들까요?'))edAutoBk(song,true);return}   /* 종합 빼기 = 저장된 결정 무시하고 처음부터 다시 만듦 */
   if(b.dataset.edadd)return edAdd(b.dataset.edadd,+b.dataset.edi);
   if(b.dataset.edsharedir)return edShareDir();
   if(b.dataset.edlan!=null)return edLanSet(b.dataset.edlan==='1');
